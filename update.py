@@ -71,7 +71,7 @@ r = run("git add -A && git diff --cached --quiet")
 if r.returncode == 0:
     print("no changes — nothing to push")
     sys.exit(0)
-r = run('git commit -m "dashboard sync: %d trades, equity $%.2f (%s)"' % (len(trades), eq, now.strftime("%H:%M WIB")))
+r = run("git commit -m 'dashboard sync: %d trades, equity $%.2f (%s)'" % (len(trades), eq, now.strftime("%H:%M WIB")))
 print(r.stdout.strip().splitlines()[-1] if r.stdout.strip() else "")
 r = run("git push origin main")
 print(r.stdout.strip() or r.stderr.strip())
