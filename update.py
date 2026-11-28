@@ -16,6 +16,25 @@ WIB = timezone(timedelta(hours=7))
 def run(cmd, **kw):
     return subprocess.run(cmd, shell=True, cwd=BASE, capture_output=True, text=True, **kw)
 
+def close_date(text, m, n):
+    """Date (WIB) a trade closed: from its close-candle time in the tracker.
+    A close just happened (monitor runs every 15 min), so if the close-candle
+    time is still ahead of now it must be yesterday."""
+    now = datetime.now(WIB)
+    tm = None
+    paren_end = text.find(')', m.end())
+    seg = text[m.end():paren_end if paren_end != -1 else m.end() + 200]
+    tm = re.search(r'(\d{2}):(\d{2}) candle', seg)
+    if not tm:
+        seg2 = text[m.end():m.end() + 3000]
+        tm = (re.search(rf'TRADE #{n}\s+CLOSED[^\n]{{0,200}}?(?:TP|SL) hit (?:on the )?(\d{{2}}):(\d{{2}})', seg2)
+              or re.search(rf'TRADE #{n}\s+CLOSED[^\n]{{0,200}}?(\d{{2}}):(\d{{2}}) candle', seg2))
+    if tm:
+        hh, mm = int(tm.group(1)), int(tm.group(2))
+        if (hh, mm) > (now.hour, now.minute):
+            return (now - timedelta(days=1)).strftime("%Y-%m-%d")
+    return now.strftime("%Y-%m-%d")
+
 trades = [tuple(t) for t in json.load(open(os.path.join(BASE, "trades.json")))]
 max_n = max(t[0] for t in trades)
 text = open(TRACKER).read()
@@ -25,11 +44,11 @@ found = {}
 for m in re.finditer(r'TRADE #(\d+)\s+CLOSED\s+(TP|SL)\s+([+-]\$[\d.]+)\s*\((\w+)\s+(LONG|SHORT)', text):
     n = int(m.group(1))
     if n > max_n and n not in found:
-        found[n] = (n, "v6", m.group(4), m.group(5), m.group(2), float(m.group(3).replace("$", "").replace("+", "")))
+        found[n] = (n, "v6", m.group(4), m.group(5), m.group(2), float(m.group(3).replace("$", "").replace("+", "")), close_date(text, m, n))
 for m in re.finditer(r'TRADE #(\d+)\s+CLOSED\s+(TP|SL)\s+([+-]\$[\d.]+)[^\n]{0,80}?(\w+)\s+(LONG|SHORT)\s+entry', text):
     n = int(m.group(1))
     if n > max_n and n not in found:
-        found[n] = (n, "v6", m.group(4), m.group(5), m.group(2), float(m.group(3).replace("$", "").replace("+", "")))
+        found[n] = (n, "v6", m.group(4), m.group(5), m.group(2), float(m.group(3).replace("$", "").replace("+", "")), close_date(text, m, n))
 new = [found[k] for k in sorted(found)]
 if new:
     trades.extend(new)

@@ -9,24 +9,29 @@ trades = [tuple(t) for t in json.load(open(os.path.join(BASE, "trades.json")))]
 eq = 100.0
 rows_data = []
 curve = [(0, 100.0)]
-for n, v, coin, d, res, pnl in trades:
+for n, v, coin, d, res, pnl, dt in trades:
     eq = round(eq + pnl, 2)
     curve.append((n, eq))
-    rows_data.append({"n": n, "v": v, "coin": coin, "dir": d, "result": res, "pnl": pnl, "eq": eq})
+    rows_data.append({"n": n, "v": v, "coin": coin, "dir": d, "result": res, "pnl": pnl, "eq": eq, "date": dt})
 wins = sum(1 for t in trades if t[4] == "TP")
 losses = len(trades) - wins
 peak = max(e for _, e in curve)
 assert abs(eq - (100.0 + sum(t[5] for t in trades))) < 1e-9
 avg_win = sum(t[5] for t in trades if t[4] == "TP") / wins
 
+v6_tr = [t for t in trades if t[1] == "v6"]
+v6_ev = sum(t[5] for t in v6_tr) / len(v6_tr) if v6_tr else 0.0
+v6_w = sum(1 for t in v6_tr if t[4] == "TP")
+v6_l = len(v6_tr) - v6_w
+
 data = {
     "updatedAt": __import__("datetime").datetime.now(__import__("datetime").timezone(__import__("datetime").timedelta(hours=7))).strftime("%Y-%m-%dT%H:%M:%S+07:00"),
     "updatedLabel": __import__("datetime").datetime.now(__import__("datetime").timezone(__import__("datetime").timedelta(hours=7))).strftime("%d %b %Y, %H:%M WIB"),
-    "equity": 122.50, "peak": 137.50, "target": 500, "start": 100.0,
+    "equity": eq, "peak": peak, "target": 500, "start": 100.0,
     "trades": rows_data,
     "wins": wins, "losses": losses,
     "avgWin": round(avg_win, 2), "avgLoss": -3.00,
-    "v6": {"w": 3, "l": 4, "ev": 0.86},
+    "v6": {"w": v6_w, "l": v6_l, "ev": round(v6_ev, 2)},
     "status": "FLAT",
     "cooldownUntil": "15:35 WIB",
     "deadline": "30 Des 2026 08:26 WIB",
@@ -73,13 +78,17 @@ svg = f'''<svg viewBox="0 0 {W} {H}" style="width:100%;height:auto;display:block
 <text x="{W-PR}" y="{H-8}" font-size="11" fill="#5c6675" text-anchor="end">Trade #{len(trades)}</text>
 </svg>'''
 
+def fmt_date(iso):
+    y, m, d = iso.split("-")
+    return f"{int(d)} {['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'][int(m)-1]}"
+
 rows_html = ""
 for t in reversed(rows_data):
     cls = "win" if t["result"] == "TP" else "loss"
-    sign = "+" if t["pnl"] > 0 else ""
-    rows_html += (f'<tr><td class="num">{t["n"]}</td><td>{t["v"]}</td><td>{t["coin"]}</td><td>{t["dir"]}</td>'
+    sign = "+" if t["pnl"] > 0 else "-" if t["pnl"] < 0 else ""
+    rows_html += (f'<tr><td class="num">{t["n"]}</td><td class="mono">{fmt_date(t["date"])}</td><td>{t["v"]}</td><td>{t["coin"]}</td><td>{t["dir"]}</td>'
                   f'<td><span class="pill {cls}">{t["result"]}</span></td>'
-                  f'<td class="num {cls}">{sign}${t["pnl"]:.2f}</td><td class="num">${t["eq"]:.2f}</td></tr>\n')
+                  f'<td class="num {cls}">{sign}${abs(t["pnl"]):.2f}</td><td class="num">${t["eq"]:.2f}</td></tr>\n')
 
 snap = json.dumps(data)
 html = """<!DOCTYPE html>
@@ -133,6 +142,24 @@ td.num,th.num{text-align:right}
 .foot{margin-top:18px;padding-top:14px;border-top:1px solid var(--line);font-size:11.5px;color:var(--dim);line-height:1.6}
 #mkt td.up{color:var(--grn)} #mkt td.dn{color:var(--red)}
 .dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.calnav{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.calnav button{background:var(--panel2);border:1px solid var(--line);color:var(--txt);border-radius:6px;padding:5px 11px;cursor:pointer;font-size:12.5px;font-weight:600}
+.calnav button:disabled{opacity:.35;cursor:default}
+.calnav b{flex:1;text-align:center;font-size:14px}
+.calgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.calgrid .dow{font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);text-align:center;padding:3px 0}
+.day{background:var(--panel2);border:1px solid var(--line);border-radius:8px;min-height:68px;padding:7px 8px;text-align:left}
+.day.has{cursor:pointer}
+.day.has:hover{border-color:var(--blu)}
+.day.sel{border-color:var(--grn);box-shadow:0 0 0 1px var(--grn)}
+.day.today{outline:1px solid var(--amb);outline-offset:-1px}
+.day .dn{font-size:11px;color:var(--mut);font-weight:600}
+.day .dp{font-size:13px;font-weight:700;margin-top:3px}
+.day .dc{font-size:10.5px;color:var(--dim);margin-top:1px}
+.day.future{opacity:.35}
+.day.empty{background:transparent;border-color:transparent}
+.daydetail{margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
+.daydetail table{font-size:12.5px}
 @media(max-width:760px){.grid{grid-template-columns:repeat(2,1fr)}.card .v{font-size:20px}.clock{margin-left:0}}
 </style></head><body><div class="wrap">
 <header>
@@ -186,8 +213,18 @@ __SVG__
 <tr><td><b>Total</b></td><td class="mono"><b>#1&ndash;#43</b></td><td class="num"><b>17</b></td><td class="num"><b>26</b></td><td class="num"><b>39.5%</b></td><td class="num"><b>+$22.50</b></td><td class="num"><b>+$0.52</b></td></tr>
 </tbody></table></section>
 
+<section class="panel"><h2>Kalender PNL <span class="tag" id="calSummary"></span></h2>
+<div class="calnav">
+<button id="calPrev" onclick="calNav(-1)">&lsaquo; Sebelumnya</button>
+<b id="calTitle">November 2026</b>
+<button id="calNext" onclick="calNav(1)">Berikutnya &rsaquo;</button>
+</div>
+<div class="calgrid" id="calGrid"></div>
+<div class="daydetail" id="calDetail"></div>
+</section>
+
 <section class="panel"><h2>Riwayat Trade <span class="tag">__N__ trade &middot; terbaru di atas &middot; scroll untuk riwayat lama</span></h2>
-<div class="tscroll"><table><thead><tr><th class="num">#</th><th>Ver.</th><th>Coin</th><th>Arah</th><th>Hasil</th><th class="num">PNL</th><th class="num">Equity</th></tr></thead>
+<div class="tscroll"><table><thead><tr><th class="num">#</th><th>Tanggal</th><th>Ver.</th><th>Coin</th><th>Arah</th><th>Hasil</th><th class="num">PNL</th><th class="num">Equity</th></tr></thead>
 <tbody>
 __ROWS__
 </tbody></table></div></section>
@@ -209,6 +246,96 @@ function rsi(closes,period){ period=period||14; if(closes.length<period+1) retur
     else { ag=(ag*(period-1))/period; al=(al*(period-1)-c)/period; } }
   if(al===0) return 100; return 100-(100/(1+ag/al)); }
 function regime(r){ if(r==null) return "&ndash;"; if(r>=70) return '<span class="red">Overbought</span>'; if(r<=30) return '<span class="grn">Oversold</span>'; return '<span class="mut">Netral</span>'; }
+var MONTHS_ID=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+var calCur=null, calSel=null;
+function isoDate(y,m,d){ return y+"-"+String(m+1).padStart(2,"0")+"-"+String(d).padStart(2,"0"); }
+function fmtSigned(n){ return (n>0?"+":n<0?"-":"")+"$"+Math.abs(n).toFixed(2); }
+function wibToday(){
+  try{ return new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Jakarta",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date()); }
+  catch(e){ var n=new Date(); return isoDate(n.getFullYear(),n.getMonth(),n.getDate()); }
+}
+function dailyMap(){
+  var m={};
+  (SNAPSHOT.trades||[]).forEach(function(t){
+    if(!t.date) return;
+    var d=m[t.date]||(m[t.date]={n:0,w:0,pnl:0,list:[]});
+    d.n++; if(t.result==="TP") d.w++; d.pnl+=t.pnl; d.list.push(t);
+  });
+  return m;
+}
+function calBounds(){
+  var keys=Object.keys(dailyMap()).sort();
+  var first=keys.length?keys[0]:"2026-11-22";
+  var t=wibToday();
+  return {min:{y:+first.slice(0,4),m:+first.slice(5,7)-1}, max:{y:+t.slice(0,4),m:+t.slice(5,7)-1}, last:keys.length?keys[keys.length-1]:null};
+}
+function calInit(){
+  var b=calBounds();
+  calCur={y:b.max.y,m:b.max.m};
+  if(b.last){ calCur={y:+b.last.slice(0,4),m:+b.last.slice(5,7)-1}; }
+  calSel=b.last;
+  renderCalendar();
+}
+function calNav(dir){
+  var b=calBounds();
+  var nm=calCur.m+dir, ny=calCur.y;
+  if(nm<0){nm=11;ny--;} if(nm>11){nm=0;ny++;}
+  if(ny<b.min.y||(ny===b.min.y&&nm<b.min.m)) return;
+  if(ny>b.max.y||(ny===b.max.y&&nm>b.max.m)) return;
+  calCur={y:ny,m:nm};
+  var dm=dailyMap(), sel=null, prefix=isoDate(ny,nm,1).slice(0,7);
+  Object.keys(dm).sort().forEach(function(k){ if(k.slice(0,7)===prefix) sel=k; });
+  calSel=sel;
+  renderCalendar();
+}
+function renderCalendar(){
+  if(!calCur) return;
+  var dm=dailyMap(), b=calBounds();
+  var y=calCur.y, mo=calCur.m;
+  document.getElementById("calTitle").textContent=MONTHS_ID[mo]+" "+y;
+  document.getElementById("calPrev").disabled=(y===b.min.y&&mo===b.min.m);
+  document.getElementById("calNext").disabled=(y===b.max.y&&mo===b.max.m);
+  var prefix=isoDate(y,mo,1).slice(0,7);
+  var mn=0,mw=0,mp=0;
+  Object.keys(dm).forEach(function(k){ if(k.slice(0,7)===prefix){ mn+=dm[k].n; mw+=dm[k].w; mp+=dm[k].pnl; } });
+  document.getElementById("calSummary").textContent=mn? (mn+" trade \u00b7 "+mw+"W/"+(mn-mw)+"L \u00b7 net "+fmtSigned(mp)) : "belum ada trade";
+  var startDow=(new Date(y,mo,1).getDay()+6)%7;
+  var daysInMonth=new Date(y,mo+1,0).getDate();
+  var today=wibToday();
+  var html=["Sen","Sel","Rab","Kam","Jum","Sab","Min"].map(function(d){return '<div class="dow">'+d+'</div>';}).join("");
+  for(var i=0;i<startDow;i++) html+='<div class="day empty"></div>';
+  for(var d=1;d<=daysInMonth;d++){
+    var iso=isoDate(y,mo,d), info=dm[iso];
+    var cls="day"+(info?" has":"")+(iso===today?" today":"")+(iso>today?" future":"")+(iso===calSel?" sel":"");
+    var inner='<div class="dn">'+d+'</div>';
+    if(info){
+      inner+='<div class="dp '+(info.pnl>=0?"grn":"red")+'">'+fmtSigned(info.pnl)+'</div>'
+        +'<div class="dc">'+info.n+' trade \u00b7 '+info.w+'W/'+(info.n-info.w)+'L</div>';
+    }
+    html+= info ? '<div class="'+cls+'" data-date="'+iso+'" onclick="calSelect(this.dataset.date)">'+inner+'</div>' 
+                : '<div class="'+cls+'">'+inner+'</div>';
+  }
+  document.getElementById("calGrid").innerHTML=html;
+  renderDayDetail();
+}
+function calSelect(iso){ calSel=iso; renderCalendar(); }
+function renderDayDetail(){
+  var el=document.getElementById("calDetail");
+  if(!calSel){ el.innerHTML='<p class="note">Klik tanggal yang ada tradenya untuk melihat rincian.</p>'; return; }
+  var dm=dailyMap(), info=dm[calSel];
+  if(!info){ el.innerHTML='<p class="note">Tidak ada trade pada tanggal ini.</p>'; return; }
+  var parts=calSel.split("-");
+  var label=parts[2].replace(/^0/,"")+" "+MONTHS_ID[+parts[1]-1]+" "+parts[0];
+  var rows=info.list.map(function(t){
+    var cls=t.result==="TP"?"win":"loss";
+    return '<tr><td class="num">#'+t.n+'</td><td>'+t.coin+'</td><td>'+t.dir+'</td>'
+      +'<td><span class="pill '+cls+'">'+t.result+'</span></td>'
+      +'<td class="num '+cls+'">'+fmtSigned(t.pnl)+'</td>'
+      +'<td class="num">$'+t.eq.toFixed(2)+'</td></tr>';
+  }).join("");
+  el.innerHTML='<p style="font-size:13px;margin-bottom:8px"><b>'+label+'</b> &middot; <span class="mut">'+info.n+' trade, '+info.w+'W/'+(info.n-info.w)+'L, net <b class="'+(info.pnl>=0?"grn":"red")+'">'+fmtSigned(info.pnl)+'</b></span></p>'
+    +'<table><thead><tr><th class="num">#</th><th>Coin</th><th>Arah</th><th>Hasil</th><th class="num">PNL</th><th class="num">Equity</th></tr></thead><tbody>'+rows+'</tbody></table>';
+}
 function renderMarket(snap, live){
   var tb=document.getElementById("mktBody"); var html="";
   COINS.forEach(function(sym){
@@ -258,12 +385,15 @@ async function loadData(){
     if(!r.ok) return;
     var d=await r.json();
     if(d && d.updatedAt && d.updatedAt>SNAPSHOT.updatedAt){
+      SNAPSHOT=d;
       document.getElementById("kEq").textContent="$"+d.equity.toFixed(2);
       document.getElementById("updLabel").textContent=d.updatedLabel||d.updatedAt;
+      if(calCur) renderCalendar();
     }
   }catch(e){}
 }
 renderMarket(SNAPSHOT.marketSnapshot, null);
+calInit();
 fetchLive(); setInterval(fetchLive,30000);
 tick(); setInterval(tick,1000);
 loadData();
@@ -271,8 +401,6 @@ loadData();
 </body></html>"""
 n_tr = len(trades)
 pnl_tot = eq - 100.0
-v6_tr = [t for t in trades if t[1] == "v6"]
-v6_ev = sum(t[5] for t in v6_tr) / len(v6_tr) if v6_tr else 0.0
 toks = {"__N__": str(n_tr), "__W__": str(wins), "__L__": str(losses),
  "__EQ__": f"${eq:.2f}", "__PNL__": f"+${pnl_tot:.2f}" if pnl_tot >= 0 else f"${pnl_tot:.2f}",
  "__PNLP__": f"{pnl_tot:+.1f}", "__PEAK__": f"${peak:.2f}", "__PEAKN__": str(peak_i),
