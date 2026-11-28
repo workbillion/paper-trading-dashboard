@@ -21,6 +21,9 @@ padding:8px 14px;border-radius:999px;cursor:pointer;backdrop-filter:blur(6px)}
 #clock{margin-left:auto;font-size:12.5px;color:#8a94a3;background:rgba(18,22,28,.88);
 padding:8px 12px;border-radius:999px;border:1px solid #2a3340}
 #clock b{color:#e6e9ec;font-family:ui-monospace,Menlo,Consolas,monospace}
+#fundChip{font-size:12.5px;color:#8a94a3;background:rgba(18,22,28,.88);
+padding:8px 12px;border-radius:999px;border:1px solid #2a3340}
+#fundChip b{color:#0ecb81;font-family:ui-monospace,Menlo,Consolas,monospace}
 .live-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#0ecb81;margin-right:6px;animation:pl 1.6s infinite}
 @keyframes pl{0%,100%{opacity:1}50%{opacity:.25}}
 #hint{position:fixed;left:16px;bottom:14px;font-size:12px;color:#8a94a3;z-index:5;
@@ -41,6 +44,7 @@ background:#0b0e11;text-align:center;padding:20px}
   <button class="btn aff" data-room="affiliate">2 · Zupin Media Affiliate</button>
   <button class="btn vid" data-room="video">3 · Zupin Media Video</button>
   <button class="btn" id="btn2d">2D Trade ↗</button>
+  <div id="fundChip">FUND RAISING · <b id="fundTotal">Rp 0</b></div>
   <div id="clock"><span class="live-dot"></span>WIB <b id="clockTime">--:--:--</b></div>
 </div>
 <div id="hint">Drag untuk memutar &nbsp;·&nbsp; Scroll untuk zoom &nbsp;·&nbsp; Klik lantai ruangan untuk masuk</div>
@@ -77,7 +81,12 @@ const SNAPSHOT = {
       { t: 'MCB jeglek', d: '28 Nov 18:00 · 54,8 dtk · VO clone Bodi' },
       { t: 'Rice cooker', d: '28 Nov 07:00 · tayang' },
       { t: 'Presto meledak?', d: '27 Nov · tayang' } ],
-    note: 'Repliz Premium habis 13 Des 2026 · Watermark @keposebentarid' }
+    note: 'Repliz Premium habis 13 Des 2026 · Watermark @keposebentarid' },
+  fund: { total: 0, updated: '28 Nov 2026',
+    rooms: {
+      trade: { label: 'Zupin Trade', amount: 0, note: 'Paper trading — belum uang asli' },
+      affiliate: { label: 'Zupin Media Affiliate', amount: 0, note: '25 Nov: 4 klik, 0 pesanan, Rp0 komisi' },
+      video: { label: 'Zupin Media Video', amount: 0, note: 'Belum monetisasi' } } }
 };
 const COINS = ['BTC','ENA','DOGE','SUI','XRP','LINK'];
 const ACCENT = { trade: 0x0ecb81, affiliate: 0xf0b90b, video: 0x2e86ff };
@@ -303,10 +312,22 @@ Object.entries(ROOMS).forEach(([room, info]) => {
   plant(x - 5.1, -8.2); plant(x + 5.1, 2.2);
 });
 
+/* ---------- FUND RAISING BOARD (lobby) ---------- */
+const fundBoard = screen(11, 2.4, 1400, 300);
+fundBoard.position.set(0, 3.4, 8.5);
+scene.add(fundBoard);
+screens.fund_board = fundBoard;
+[-5, 5].forEach(px => {
+  const pole = new THREE.Mesh(new THREE.BoxGeometry(0.12, 2.2, 0.12), MAT.bezel);
+  pole.position.set(px, 1.1, 8.5); pole.castShadow = true;
+  scene.add(pole);
+});
+
 /* ---------- SCREEN PAINTERS ---------- */
 function fmtMoney(n, dec = 2) {
   return (n < 0 ? '-$' : '$') + Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec });
 }
+function fmtIDR(n) { return 'Rp ' + (n || 0).toLocaleString('id-ID'); }
 function paintTradeMain(s, d) {
   const { ctx, canvas, tex } = s.userData, W = canvas.width, H = canvas.height;
   paintScreenBase(ctx, W, H, 'ZUPIN TRADE — Paper Trading', ACCENT_CSS.trade);
@@ -342,7 +363,7 @@ function paintTradeMain(s, d) {
     ctx.beginPath(); ctx.arc(X(tr.length - 1), Y(tr[tr.length - 1].eq), 6, 0, 7); ctx.fill();
   }
   ctx.fillStyle = '#5c6675'; ctx.font = '500 20px system-ui, sans-serif';
-  ctx.fillText('Equity curve · #' + (tr.length || 0) + ' trade · ' + (d.updated || ''), 28, H - 16);
+  ctx.fillText('Equity curve · #' + (tr.length || 0) + ' trade · ' + (d.updated || '') + '   ·   Pendapatan real: ' + fmtIDR(fund().total), 28, H - 16);
   tex.needsUpdate = true;
 }
 function paintMarket(s, live) {
@@ -407,6 +428,8 @@ function paintAffMain(s) {
     ctx.fillStyle = '#8a94a3'; ctx.font = '500 24px system-ui, sans-serif';
     ctx.fillText(a.followers + ' followers · ' + a.note, x + 24, y + 66);
   });
+  ctx.fillStyle = '#5c6675'; ctx.font = '500 22px system-ui, sans-serif';
+  ctx.fillText('Komisi masuk (real): ' + fmtIDR(fund().rooms.affiliate.amount) + '   ·   Target Rp500rb/hari', 28, H - 20);
   tex.needsUpdate = true;
 }
 function paintAffProducts(s) {
@@ -439,7 +462,7 @@ function paintVidMain(s) {
     ctx.fillText(v.d, x + 24, y + 66);
   });
   ctx.fillStyle = '#8a94a3'; ctx.font = '500 22px system-ui, sans-serif';
-  ctx.fillText(V.note, 28, H - 20);
+  ctx.fillText(V.note + '   ·   Pendapatan real: ' + fmtIDR(fund().rooms.video.amount), 28, H - 20);
   tex.needsUpdate = true;
 }
 function paintVidPipe(s) {
@@ -453,8 +476,42 @@ function paintVidPipe(s) {
   });
   tex.needsUpdate = true;
 }
-function paintAll(tradeData, live) {
+function paintFundBoard(s, f) {
+  const { ctx, canvas, tex } = s.userData, W = canvas.width, H = canvas.height;
+  ctx.fillStyle = '#0e1319'; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = '#f0b90b'; ctx.fillRect(0, 0, W, 10);
+  ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+  ctx.fillStyle = '#e6e9ec'; ctx.font = '700 62px system-ui, sans-serif';
+  ctx.fillText('FUND RAISING', 36, 62);
+  ctx.textAlign = 'right';
+  ctx.fillStyle = f.total > 0 ? '#0ecb81' : '#8a94a3';
+  ctx.font = '700 72px system-ui, sans-serif';
+  ctx.fillText(fmtIDR(f.total), W - 36, 66);
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#8a94a3'; ctx.font = '500 26px system-ui, sans-serif';
+  ctx.fillText('Total pendapatan real · 3 kantor · per ' + (f.updated || ''), 36, 118);
+  const cols = [['trade', 'TRADE'], ['affiliate', 'AFFILIATE'], ['video', 'VIDEO']];
+  const cw = (W - 72) / 3;
+  cols.forEach(([key, label], i) => {
+    const x = 36 + i * cw;
+    const r = f.rooms[key];
+    ctx.fillStyle = '#161b22'; ctx.fillRect(x, 150, cw - 24, 120);
+    ctx.fillStyle = ACCENT_CSS[key]; ctx.fillRect(x, 150, 6, 120);
+    ctx.fillStyle = '#8a94a3'; ctx.font = '700 24px system-ui, sans-serif';
+    ctx.fillText(label, x + 22, 182);
+    ctx.fillStyle = '#e6e9ec'; ctx.font = '700 40px system-ui, sans-serif';
+    ctx.fillText(fmtIDR(r.amount), x + 22, 224);
+    ctx.fillStyle = '#5c6675'; ctx.font = '500 20px system-ui, sans-serif';
+    ctx.fillText(r.note, x + 22, 252);
+  });
+  tex.needsUpdate = true;
+}
+function paintAll(tradeData, live, fundD) {
+  const f = Object.assign({}, SNAPSHOT.fund, fundD || {});
   const d = Object.assign({}, SNAPSHOT.trade, tradeData || {});
+  paintFundBoard(screens.fund_board, f);
+  const chip = document.getElementById('fundTotal');
+  if (chip) chip.textContent = fmtIDR(f.total);
   paintTradeMain(screens.trade_main, d);
   paintMarket(screens.trade_desk_a_1, live);
   paintMarket(screens.trade_desk_b_1, live);
@@ -496,7 +553,8 @@ function paintAffSchedule(s) {
 }
 
 /* ---------- LIVE DATA ---------- */
-let tradeData = null, liveMarket = null;
+let tradeData = null, liveMarket = null, fundData = null;
+function fund() { return Object.assign({}, SNAPSHOT.fund, fundData || {}); }
 function rsi(closes, period = 14) {
   if (closes.length < period + 1) return null;
   let g = 0, l = 0;
@@ -520,6 +578,10 @@ async function fetchLive() {
     }
   } catch (e) { /* keep snapshot */ }
   try {
+    const rf = await fetch('fund.json?t=' + Date.now());
+    if (rf.ok) fundData = await rf.json();
+  } catch (e) { /* keep snapshot */ }
+  try {
     const syms = COINS.map(c => c + 'USDT');
     const t = await fetch('https://data-api.binance.vision/api/v3/ticker/24hr?symbols=' + encodeURIComponent(JSON.stringify(syms))).then(r => r.json());
     const live = {};
@@ -532,7 +594,7 @@ async function fetchLive() {
     }));
     liveMarket = live;
   } catch (e) { /* keep snapshot */ }
-  paintAll(tradeData, liveMarket);
+  paintAll(tradeData, liveMarket, fundData);
 }
 
 /* ---------- CAMERA / NAVIGATION ---------- */
