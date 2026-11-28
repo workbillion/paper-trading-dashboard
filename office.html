@@ -221,16 +221,6 @@ box(0.3, 4, 12, MAT.wallDark, 6, 2, -3);
 const screens = {};   // key -> screen mesh (for repainting)
 const roomFloors = []; // raycast targets for click-to-enter
 
-function roomSign(room, title, sub) {
-  const tex = textTexture(
-    [{ text: title, font: '700 96px system-ui, sans-serif', color: '#e6e9ec' },
-     { text: sub, font: '500 44px system-ui, sans-serif', color: '#8a94a3', gap: 92 }],
-    { w: 1024, h: 300, accent: ACCENT_CSS[room] });
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 2.1),
-    new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }));
-  m.position.set(ROOM_X[room], 3.1, 2.9);
-  scene.add(m);
-}
 function desk(x, z, rotY = 0) {
   const g = new THREE.Group();
   const top = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.12, 1.8), MAT.deskTop);
@@ -288,7 +278,6 @@ const ROOMS = {
 };
 Object.entries(ROOMS).forEach(([room, info]) => {
   const x = ROOM_X[room];
-  roomSign(room, info.title, info.sub);
   // floor hit-plane for click-to-enter
   const hit = new THREE.Mesh(new THREE.PlaneGeometry(11.4, 11.7),
     new THREE.MeshBasicMaterial({ visible: false }));
