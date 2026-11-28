@@ -60,6 +60,14 @@ else:
 cd = re.search(r'M4 [Cc][Oo][Oo][Ll][Dd][Oo][Ww][Nn][^\n]{0,80}?(\d{2}:\d{2})\s*WIB', text)
 if cd:
     meta["cooldownUntil"] = cd.group(1) + " WIB"
+# no-op if no new trades and status/cooldown unchanged (avoids timestamp-only commits)
+try:
+    prev = json.load(open(os.path.join(BASE, "meta.json")))
+except Exception:
+    prev = {}
+if not new and prev.get("status") == meta["status"] and prev.get("cooldownUntil") == meta.get("cooldownUntil"):
+    print("no changes — nothing to push")
+    sys.exit(0)
 json.dump(meta, open(os.path.join(BASE, "meta.json"), "w"), indent=1)
 
 # --- rebuild + push if changed ---
