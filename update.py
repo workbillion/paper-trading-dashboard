@@ -73,6 +73,7 @@ if r.returncode == 0:
     sys.exit(0)
 r = run("git commit -m 'dashboard sync: %d trades, equity $%.2f (%s)'" % (len(trades), eq, now.strftime("%H:%M WIB")))
 print(r.stdout.strip().splitlines()[-1] if r.stdout.strip() else "")
+run("git pull --rebase origin main")
 r = run("git push origin main")
 print(r.stdout.strip() or r.stderr.strip())
 print("pushed OK" if r.returncode == 0 else "PUSH FAILED")
