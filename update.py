@@ -59,8 +59,16 @@ if new:
 eq = 100.0
 for t in trades:
     eq = round(eq + t[5], 2)
-m = re.search(r'Equity \$([\d.]+)', text)
-tracker_eq = float(m.group(1)) if m else None
+# Tracker trade-close lines read "Equity $X -> $Y" (X = before, Y = after);
+# a plain "Equity $X" (verdict lines) means X is current. The tracker is
+# newest-first, so the FIRST match is the latest entry — but a plain
+# re.search for "Equity $" grabs X (the OLD equity) on a close line.
+m = re.search(r'Equity \$(\d+(?:\.\d+)?) -> \$(\d+(?:\.\d+)?)', text)
+if m:
+    tracker_eq = float(m.group(2))
+else:
+    m = re.search(r'Equity \$(\d+(?:\.\d+)?)', text)
+    tracker_eq = float(m.group(1)) if m else None
 print(f"trades={len(trades)} new={len(new)} computed_equity=${eq:.2f} tracker_equity=${tracker_eq}")
 if tracker_eq is not None and abs(eq - tracker_eq) > 0.005:
     print(f"ABORT: computed equity ${eq:.2f} != tracker ${tracker_eq:.2f} — not pushing")
