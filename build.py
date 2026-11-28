@@ -2,8 +2,9 @@
 """Build dashboard v2 (professional dark terminal style + live market via Binance in-browser).
 Data: verified trade list from TRACKER.md. Outputs index.html + data.json."""
 import json
-
 import os
+from datetime import datetime, timezone, timedelta
+WIB = timezone(timedelta(hours=7))
 BASE = os.path.dirname(os.path.abspath(__file__))
 trades = [tuple(t) for t in json.load(open(os.path.join(BASE, "trades.json")))]
 eq = 100.0
@@ -33,7 +34,7 @@ data = {
     "avgWin": round(avg_win, 2), "avgLoss": -3.00,
     "v6": {"w": v6_w, "l": v6_l, "ev": round(v6_ev, 2)},
     "status": "FLAT",
-    "cooldownUntil": "15:35 WIB",
+    "cooldownUntil": "",
     "deadline": "30 Des 2026 08:26 WIB",
     "marketSnapshot": {
         "BTC": {"price": 59678.29, "rsi": 44.3},
@@ -121,7 +122,7 @@ border:1px solid #123f31;background:#0d1f18;padding:3px 9px;border-radius:999px;
 .panel h2{font-size:13px;font-weight:650;letter-spacing:.02em;margin-bottom:12px;display:flex;align-items:center;gap:10px}
 .panel h2 .tag{margin-left:auto;font-size:10.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--mut)}
 .bar{height:8px;background:#1a2029;border-radius:5px;overflow:hidden}
-.bar>i{display:block;height:100%;background:var(--grn);width:24.5%}
+.bar>i{display:block;height:100%;background:var(--grn)}
 table{width:100%;border-collapse:collapse;font-size:13px}
 th{font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);text-align:left;
 padding:6px 8px;border-bottom:1px solid var(--line)}
@@ -160,7 +161,29 @@ td.num,th.num{text-align:right}
 .day.empty{background:transparent;border-color:transparent}
 .daydetail{margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
 .daydetail table{font-size:12.5px}
-@media(max-width:760px){.grid{grid-template-columns:repeat(2,1fr)}.card .v{font-size:20px}.clock{margin-left:0}}
+.xscroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:760px){
+.wrap{padding:14px 10px 40px}
+.panel{padding:13px 12px}
+h1{font-size:17px}
+.grid{grid-template-columns:repeat(2,1fr)}
+.card{padding:11px 12px}.card .v{font-size:20px}
+.clock{margin-left:0}
+table{font-size:12px} th,td{padding:6px 6px}
+.calnav button{padding:8px 12px}
+.calgrid{gap:4px}
+.day{min-height:56px;padding:5px 3px}
+.day .dp{font-size:11px}
+.day .dc{font-size:9px}
+.calgrid .dow{font-size:9px}
+}
+@media(max-width:480px){
+.day .dc{display:none}
+.day{min-height:48px}
+.day .dp{font-size:10.5px;letter-spacing:-.02em}
+.panel h2{flex-wrap:wrap}
+.panel h2 .tag{margin-left:0}
+}
 </style></head><body><div class="wrap">
 <header>
 <h1>Paper Trading <span>/ BTC Top-20 Futures</span></h1>
@@ -175,18 +198,18 @@ td.num,th.num{text-align:right}
 <div class="card"><div class="l">Win Rate</div><div class="v num">__WR__%</div><div class="s">__W__W / __L__L &middot; __N__ trade</div></div>
 <div class="card"><div class="l">Avg Win / Loss</div><div class="v num" style="font-size:19px">__AW__ / &minus;$3.00</div><div class="s">EV __EV__/trade &middot; v6 EV __V6EV__</div></div>
 <div class="card"><div class="l">Target $500</div><div class="v num">__TPROG__%</div><div class="s">sisa __TREMAIN__ &middot; stop $70</div></div>
-<div class="card"><div class="l">Posisi</div><div class="v" style="font-size:19px">FLAT</div><div class="s">M4 cooldown s/d 15:35 WIB</div></div>
+<div class="card"><div class="l">Posisi</div><div class="v" style="font-size:19px">__STATUS__</div><div class="s">__STATUS_SUB__</div></div>
 </section>
 
 <section class="panel"><h2>Equity Curve <span class="tag">Trade #0 &ndash; #__N__ &middot; 22&ndash;28 Nov 2026</span></h2>
 __SVG__
-<div style="margin-top:12px"><div class="bar"><i></i></div>
-<p class="note" style="margin-top:8px">Progress ke target $500: <b style="color:var(--txt)">24.5%</b> &middot; $122.50 dari $500. Target naik +$100 setiap tercapai. Garis putus-putus = modal awal $100.</p></div>
+<div style="margin-top:12px"><div class="bar"><i style="width:__TPROG__%"></i></div>
+<p class="note" style="margin-top:8px">Progress ke target $500: <b style="color:var(--txt)">__TPROG__%</b> &middot; __EQ__ dari $500. Target naik +$100 setiap tercapai. Garis putus-putus = modal awal $100.</p></div>
 </section>
 
 <section class="panel"><h2>Market — Live dari Binance <span class="tag" id="mktStatus">menghubungkan&hellip;</span></h2>
-<table id="mkt"><thead><tr><th>Coin</th><th class="num">Harga (USDT)</th><th class="num">24j</th><th class="num">RSI 5m</th><th>Rezim</th></tr></thead>
-<tbody id="mktBody"><tr><td colspan="5" class="mut">Memuat harga live&hellip;</td></tr></tbody></table>
+<div class="xscroll"><table id="mkt"><thead><tr><th>Coin</th><th class="num">Harga (USDT)</th><th class="num">24j</th><th class="num">RSI 5m</th><th>Rezim</th></tr></thead>
+<tbody id="mktBody"><tr><td colspan="5" class="mut">Memuat harga live&hellip;</td></tr></tbody></table></div>
 <p class="note" style="margin-top:10px">Harga &amp; RSI dihitung langsung di browser kamu dari Binance public API, refresh tiap 30 detik. Kalau koneksi ke Binance gagal, tampil nilai snapshot terakhir.</p>
 </section>
 
@@ -205,13 +228,13 @@ __SVG__
 </div></section>
 
 <section class="panel"><h2>Per Strategi — Live <span class="tag">Forward Test</span></h2>
-<table><thead><tr><th>Strategi</th><th>Trade</th><th class="num">W</th><th class="num">L</th><th class="num">WR</th><th class="num">Net</th><th class="num">EV/trade</th></tr></thead><tbody>
+<div class="xscroll"><table><thead><tr><th>Strategi</th><th>Trade</th><th class="num">W</th><th class="num">L</th><th class="num">WR</th><th class="num">Net</th><th class="num">EV/trade</th></tr></thead><tbody>
 <tr><td>v3 &middot; MR + breakout</td><td class="mono">#1&ndash;#5</td><td class="num">2</td><td class="num">3</td><td class="num">40.0%</td><td class="num">+$1.50</td><td class="num">+$0.30</td></tr>
 <tr><td>v4 &middot; konfirmasi + swing SL</td><td class="mono">#6&ndash;#7</td><td class="num">0</td><td class="num">2</td><td class="num">0%</td><td class="num">&minus;$6.00</td><td class="num">&minus;$3.00</td></tr>
 <tr><td>v5 &middot; MR murni, SL 0.30% / TP 0.60%</td><td class="mono">#8&ndash;#36</td><td class="num">12</td><td class="num">17</td><td class="num">41.4%</td><td class="num">+$21.00</td><td class="num">+$0.72</td></tr>
-<tr><td><b>v6 &middot; aktif</b> — MR + M1&ndash;M4, SL 0.60% / TP 1.20%</td><td class="mono">#37&ndash;#43</td><td class="num">3</td><td class="num">4</td><td class="num">42.9%</td><td class="num">+$6.00</td><td class="num">+$0.86</td></tr>
-<tr><td><b>Total</b></td><td class="mono"><b>#1&ndash;#43</b></td><td class="num"><b>17</b></td><td class="num"><b>26</b></td><td class="num"><b>39.5%</b></td><td class="num"><b>+$22.50</b></td><td class="num"><b>+$0.52</b></td></tr>
-</tbody></table></section>
+<tr><td><b>v6 &middot; aktif</b> — MR + M1&ndash;M4, SL 0.60% / TP 1.20%</td><td class="mono">#37&ndash;#44</td><td class="num">3</td><td class="num">5</td><td class="num">37.5%</td><td class="num">+$3.00</td><td class="num">+$0.38</td></tr>
+<tr><td><b>Total</b></td><td class="mono"><b>#1&ndash;#44</b></td><td class="num"><b>17</b></td><td class="num"><b>27</b></td><td class="num"><b>38.6%</b></td><td class="num"><b>+$19.50</b></td><td class="num"><b>+$0.44</b></td></tr>
+</tbody></table></div></section>
 
 <section class="panel"><h2>Kalender PNL <span class="tag" id="calSummary"></span></h2>
 <div class="calnav">
@@ -334,7 +357,7 @@ function renderDayDetail(){
       +'<td class="num">$'+t.eq.toFixed(2)+'</td></tr>';
   }).join("");
   el.innerHTML='<p style="font-size:13px;margin-bottom:8px"><b>'+label+'</b> &middot; <span class="mut">'+info.n+' trade, '+info.w+'W/'+(info.n-info.w)+'L, net <b class="'+(info.pnl>=0?"grn":"red")+'">'+fmtSigned(info.pnl)+'</b></span></p>'
-    +'<table><thead><tr><th class="num">#</th><th>Coin</th><th>Arah</th><th>Hasil</th><th class="num">PNL</th><th class="num">Equity</th></tr></thead><tbody>'+rows+'</tbody></table>';
+    +'<div class="xscroll"><table><thead><tr><th class="num">#</th><th>Coin</th><th>Arah</th><th>Hasil</th><th class="num">PNL</th><th class="num">Equity</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
 }
 function renderMarket(snap, live){
   var tb=document.getElementById("mktBody"); var html="";
@@ -401,7 +424,28 @@ loadData();
 </body></html>"""
 n_tr = len(trades)
 pnl_tot = eq - 100.0
+# ---- status card: posisi + cooldown (dinamis dari meta.json, bukan hardcode) ----
+_status = data.get("status", "FLAT")
+_cd_until = (data.get("cooldownUntil") or "").replace(" WIB", "")
+_cd_active = False
+if _cd_until:
+    try:
+        _ch, _cm = map(int, _cd_until.split(":"))
+        _now = datetime.now(WIB)
+        _delta = ((_ch * 60 + _cm) - (_now.hour * 60 + _now.minute)) % 1440
+        _cd_active = 0 < _delta <= 180  # cooldown M4 = 3 jam; kalau habis dalam 3 jam ke depan, masih aktif
+    except Exception:
+        _cd_active = False
+if _status.startswith("OPEN"):
+    _sp = _status.split()
+    _status_v, _status_s = " ".join(_sp[:2]), " ".join(_sp[2:])
+    if _cd_active:
+        _status_s += (" · " if _status_s else "") + "M4 cooldown s/d " + _cd_until + " WIB"
+else:
+    _status_v = "FLAT"
+    _status_s = ("M4 cooldown s/d " + _cd_until + " WIB") if _cd_active else "tidak ada cooldown aktif"
 toks = {"__N__": str(n_tr), "__W__": str(wins), "__L__": str(losses),
+ "__STATUS__": _status_v, "__STATUS_SUB__": _status_s,
  "__EQ__": f"${eq:.2f}", "__PNL__": f"+${pnl_tot:.2f}" if pnl_tot >= 0 else f"${pnl_tot:.2f}",
  "__PNLP__": f"{pnl_tot:+.1f}", "__PEAK__": f"${peak:.2f}", "__PEAKN__": str(peak_i),
  "__WR__": f"{wins / n_tr * 100:.1f}", "__AW__": f"+${avg_win:.2f}",
