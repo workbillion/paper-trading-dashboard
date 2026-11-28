@@ -1,0 +1,79 @@
+#!/usr/bin/env python3
+"""Sync zupin.tech dashboard with the paper-trading tracker.
+- Parses TRACKER.md for newly CLOSED trades (v6 era), appends to trades.json.
+- Recomputes equity; ABORTS (no push) if it disagrees with the tracker's latest equity.
+- Derives open-position status + M4 cooldown from the latest scan entry.
+- Rebuilds index.html + data.json (build.py) and pushes to GitHub when changed.
+Run every 15 min via cron. Exits 0 on no-op, 1 on verification failure.
+"""
+import json, os, re, subprocess, sys
+from datetime import datetime, timezone, timedelta
+
+BASE = os.path.dirname(os.path.abspath(__file__))
+TRACKER = "/home/hatch/workspace/btc-paper-trading/TRACKER.md"
+WIB = timezone(timedelta(hours=7))
+
+def run(cmd, **kw):
+    return subprocess.run(cmd, shell=True, cwd=BASE, capture_output=True, text=True, **kw)
+
+trades = [tuple(t) for t in json.load(open(os.path.join(BASE, "trades.json")))]
+max_n = max(t[0] for t in trades)
+text = open(TRACKER).read()
+
+# --- find newly closed trades ---
+found = {}
+for m in re.finditer(r'TRADE #(\d+)\s+CLOSED\s+(TP|SL)\s+([+-]\$[\d.]+)\s*\((\w+)\s+(LONG|SHORT)', text):
+    n = int(m.group(1))
+    if n > max_n and n not in found:
+        found[n] = (n, "v6", m.group(4), m.group(5), m.group(2), float(m.group(3).replace("$", "").replace("+", "")))
+for m in re.finditer(r'TRADE #(\d+)\s+CLOSED\s+(TP|SL)\s+([+-]\$[\d.]+)[^\n]{0,80}?(\w+)\s+(LONG|SHORT)\s+entry', text):
+    n = int(m.group(1))
+    if n > max_n and n not in found:
+        found[n] = (n, "v6", m.group(4), m.group(5), m.group(2), float(m.group(3).replace("$", "").replace("+", "")))
+new = [found[k] for k in sorted(found)]
+if new:
+    trades.extend(new)
+    trades.sort(key=lambda t: t[0])
+    json.dump([list(t) for t in trades], open(os.path.join(BASE, "trades.json"), "w"), indent=1)
+
+# --- verify equity against tracker ---
+eq = 100.0
+for t in trades:
+    eq = round(eq + t[5], 2)
+m = re.search(r'Equity \$([\d.]+)', text)
+tracker_eq = float(m.group(1)) if m else None
+print(f"trades={len(trades)} new={len(new)} computed_equity=${eq:.2f} tracker_equity=${tracker_eq}")
+if tracker_eq is not None and abs(eq - tracker_eq) > 0.005:
+    print(f"ABORT: computed equity ${eq:.2f} != tracker ${tracker_eq:.2f} — not pushing")
+    sys.exit(1)
+
+# --- status: open position? cooldown? ---
+now = datetime.now(WIB)
+meta = {"updatedAt": now.strftime("%Y-%m-%dT%H:%M:%S+07:00"),
+        "updatedLabel": now.strftime("%d %b %Y, %H:%M WIB")}
+open_m = re.search(r'TRADE #(\d+)\s+OPEN\b[^\n]{0,120}?(\w+)\s+(LONG|SHORT)', text)
+closed_m = re.search(r'TRADE #(\d+)\s+CLOSED\s+(TP|SL)', text)
+if open_m and (not closed_m or int(open_m.group(1)) > int(closed_m.group(1))):
+    meta["status"] = f"OPEN #{open_m.group(1)} {open_m.group(2)} {open_m.group(3)}"
+else:
+    meta["status"] = "FLAT"
+cd = re.search(r'M4 [Cc][Oo][Oo][Ll][Dd][Oo][Ww][Nn][^\n]{0,80}?(\d{2}:\d{2})\s*WIB', text)
+if cd:
+    meta["cooldownUntil"] = cd.group(1) + " WIB"
+json.dump(meta, open(os.path.join(BASE, "meta.json"), "w"), indent=1)
+
+# --- rebuild + push if changed ---
+r = run("python3 build.py")
+print(r.stdout.strip())
+if r.returncode != 0:
+    print("build failed:", r.stderr[-500:]); sys.exit(1)
+r = run("git add -A && git diff --cached --quiet")
+if r.returncode == 0:
+    print("no changes — nothing to push")
+    sys.exit(0)
+r = run('git commit -m "dashboard sync: %d trades, equity $%.2f (%s)"' % (len(trades), eq, now.strftime("%H:%M WIB")))
+print(r.stdout.strip().splitlines()[-1] if r.stdout.strip() else "")
+r = run("git push origin main")
+print(r.stdout.strip() or r.stderr.strip())
+print("pushed OK" if r.returncode == 0 else "PUSH FAILED")
+sys.exit(0 if r.returncode == 0 else 1)

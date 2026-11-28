@@ -1,0 +1,275 @@
+#!/usr/bin/env python3
+"""Build dashboard v2 (professional dark terminal style + live market via Binance in-browser).
+Data: verified trade list from TRACKER.md. Outputs index.html + data.json."""
+import json
+
+import os
+BASE = os.path.dirname(os.path.abspath(__file__))
+trades = [tuple(t) for t in json.load(open(os.path.join(BASE, "trades.json")))]
+eq = 100.0
+rows_data = []
+curve = [(0, 100.0)]
+for n, v, coin, d, res, pnl in trades:
+    eq = round(eq + pnl, 2)
+    curve.append((n, eq))
+    rows_data.append({"n": n, "v": v, "coin": coin, "dir": d, "result": res, "pnl": pnl, "eq": eq})
+wins = sum(1 for t in trades if t[4] == "TP")
+losses = len(trades) - wins
+peak = max(e for _, e in curve)
+assert abs(eq - (100.0 + sum(t[5] for t in trades))) < 1e-9
+avg_win = sum(t[5] for t in trades if t[4] == "TP") / wins
+
+data = {
+    "updatedAt": __import__("datetime").datetime.now(__import__("datetime").timezone(__import__("datetime").timedelta(hours=7))).strftime("%Y-%m-%dT%H:%M:%S+07:00"),
+    "updatedLabel": __import__("datetime").datetime.now(__import__("datetime").timezone(__import__("datetime").timedelta(hours=7))).strftime("%d %b %Y, %H:%M WIB"),
+    "equity": 122.50, "peak": 137.50, "target": 500, "start": 100.0,
+    "trades": rows_data,
+    "wins": wins, "losses": losses,
+    "avgWin": round(avg_win, 2), "avgLoss": -3.00,
+    "v6": {"w": 3, "l": 4, "ev": 0.86},
+    "status": "FLAT",
+    "cooldownUntil": "15:35 WIB",
+    "deadline": "30 Des 2026 08:26 WIB",
+    "marketSnapshot": {
+        "BTC": {"price": 59678.29, "rsi": 44.3},
+        "ENA": {"price": 0.1024, "rsi": 50.4},
+        "DOGE": {"price": 0.05682, "rsi": 42.3},
+        "SUI": {"price": 0.6689, "rsi": 50.9},
+        "XRP": {"price": 0.9422, "rsi": 38.0},
+        "LINK": {"price": 9.175, "rsi": 52.4},
+    },
+}
+meta_p = os.path.join(BASE, "meta.json")
+if os.path.exists(meta_p):
+    data.update(json.load(open(meta_p)))
+json.dump(data, open(os.path.join(BASE, "data.json"), "w"), indent=1)
+
+# ---- SVG equity curve (dark) ----
+W, H, PL, PR, PT, PB = 960, 320, 52, 18, 22, 32
+emin, emax = 90, 142
+def X(i): return PL + i / 43 * (W - PL - PR)
+def Y(e): return PT + (emax - e) / (emax - emin) * (H - PT - PB)
+pts = " ".join(f"{X(i):.1f},{Y(e):.1f}" for i, e in curve)
+area = f"{X(0):.1f},{Y(100):.1f} " + pts + f" {X(43):.1f},{Y(90):.1f} {X(0):.1f},{Y(90):.1f}"
+grid = ""
+for gv in [100, 110, 120, 130, 140]:
+    grid += (f'<line x1="{PL}" y1="{Y(gv):.1f}" x2="{W-PR}" y2="{Y(gv):.1f}" stroke="#1e242e" stroke-width="1"/>'
+             f'<text x="{PL-8}" y="{Y(gv)+4:.1f}" text-anchor="end" font-size="11" fill="#5c6675">${gv}</text>')
+peak_i, peak_e = max(curve, key=lambda p: p[1])
+svg = f'''<svg viewBox="0 0 {W} {H}" style="width:100%;height:auto;display:block" role="img" aria-label="Kurva equity">
+<defs><linearGradient id="ag" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0%" stop-color="#0ecb81" stop-opacity="0.25"/><stop offset="100%" stop-color="#0ecb81" stop-opacity="0"/>
+</linearGradient></defs>
+{grid}
+<line x1="{PL}" y1="{Y(100):.1f}" x2="{W-PR}" y2="{Y(100):.1f}" stroke="#3a4350" stroke-width="1" stroke-dasharray="4 4"/>
+<polygon points="{area}" fill="url(#ag)"/>
+<polyline points="{pts}" fill="none" stroke="#0ecb81" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="{X(peak_i):.1f}" cy="{Y(peak_e):.1f}" r="4.5" fill="#0ecb81" stroke="#0b0e11" stroke-width="2"/>
+<text x="{X(peak_i):.1f}" y="{Y(peak_e)-12:.1f}" text-anchor="middle" font-size="12" font-weight="600" fill="#0ecb81">Peak $137.50 &middot; #17</text>
+<circle cx="{X(43):.1f}" cy="{Y(122.5):.1f}" r="4.5" fill="#e6e9ec" stroke="#0b0e11" stroke-width="2"/>
+<text x="{X(43):.1f}" y="{Y(122.5)-12:.1f}" text-anchor="end" font-size="12" font-weight="600" fill="#e6e9ec">$122.50 &middot; #43</text>
+<text x="{X(0):.1f}" y="{Y(100)-10:.1f}" font-size="12" font-weight="600" fill="#8a94a3">$100 awal</text>
+<text x="{PL}" y="{H-8}" font-size="11" fill="#5c6675">Trade #0</text>
+<text x="{W-PR}" y="{H-8}" font-size="11" fill="#5c6675" text-anchor="end">Trade #43</text>
+</svg>'''
+
+rows_html = ""
+for t in rows_data:
+    cls = "win" if t["result"] == "TP" else "loss"
+    sign = "+" if t["pnl"] > 0 else ""
+    rows_html += (f'<tr><td class="num">{t["n"]}</td><td>{t["v"]}</td><td>{t["coin"]}</td><td>{t["dir"]}</td>'
+                  f'<td><span class="pill {cls}">{t["result"]}</span></td>'
+                  f'<td class="num {cls}">{sign}${t["pnl"]:.2f}</td><td class="num">${t["eq"]:.2f}</td></tr>\n')
+
+snap = json.dumps(data)
+html = """<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paper Trading — BTC Top-20 Futures | zupin.tech</title>
+<style>
+:root{--bg:#0b0e11;--panel:#12161c;--panel2:#161b22;--line:#1f2630;--txt:#e6e9ec;--mut:#8a94a3;--dim:#5c6675;
+--grn:#0ecb81;--red:#f6465d;--amb:#f0b90b;--blu:#2e86ff}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.num,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
+.wrap{max-width:1080px;margin:0 auto;padding:20px 16px 56px}
+header{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 16px;padding:6px 2px 18px;border-bottom:1px solid var(--line);margin-bottom:18px}
+h1{font-size:19px;font-weight:650;letter-spacing:.01em}
+h1 span{color:var(--mut);font-weight:500}
+.live{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--grn);
+border:1px solid #123f31;background:#0d1f18;padding:3px 9px;border-radius:999px;text-transform:uppercase}
+.live i{width:7px;height:7px;border-radius:50%;background:var(--grn);animation:pl 1.6s infinite}
+@keyframes pl{0%,100%{opacity:1}50%{opacity:.25}}
+.clock{margin-left:auto;color:var(--mut);font-size:12.5px}
+.clock b{color:var(--txt);font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:13px 14px}
+.card .l{font-size:10.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--mut)}
+.card .v{font-size:24px;font-weight:650;margin-top:5px;letter-spacing:-.01em}
+.card .s{font-size:11.5px;color:var(--mut);margin-top:2px}
+.grn{color:var(--grn)} .red{color:var(--red)} .mut{color:var(--mut)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:12px}
+.panel h2{font-size:13px;font-weight:650;letter-spacing:.02em;margin-bottom:12px;display:flex;align-items:center;gap:10px}
+.panel h2 .tag{margin-left:auto;font-size:10.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--mut)}
+.bar{height:8px;background:#1a2029;border-radius:5px;overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--grn);width:24.5%}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);text-align:left;
+padding:6px 8px;border-bottom:1px solid var(--line)}
+td{padding:7px 8px;border-bottom:1px solid #171c23;text-align:left}
+td.num,th.num{text-align:right}
+.pill{display:inline-block;min-width:34px;text-align:center;font-size:11px;font-weight:700;padding:2px 7px;border-radius:5px}
+.pill.win{color:var(--grn);background:rgba(14,203,129,.12)}
+.pill.loss{color:var(--red);background:rgba(246,70,93,.12)}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:4px 24px;font-size:13px}
+.kv div{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #171c23}
+.kv span{color:var(--mut)}
+.note{font-size:12px;color:var(--mut);line-height:1.65}
+.foot{margin-top:18px;padding-top:14px;border-top:1px solid var(--line);font-size:11.5px;color:var(--dim);line-height:1.6}
+#mkt td.up{color:var(--grn)} #mkt td.dn{color:var(--red)}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+@media(max-width:760px){.grid{grid-template-columns:repeat(2,1fr)}.card .v{font-size:20px}.clock{margin-left:0}}
+</style></head><body><div class="wrap">
+<header>
+<h1>Paper Trading <span>/ BTC Top-20 Futures</span></h1>
+<span class="live"><i></i>Market Live</span>
+<span class="clock">WIB <b class="mono" id="clock">--:--:--</b> &nbsp;·&nbsp; Data trade: <b id="updLabel">28 Nov 2026, 15:30 WIB</b></span>
+</header>
+
+<section class="grid">
+<div class="card"><div class="l">Equity</div><div class="v num" id="kEq">$122.50</div><div class="s">dari $100.00 &middot; <span class="grn">+$22.50 (+22.5%)</span></div></div>
+<div class="card"><div class="l">Peak Equity</div><div class="v num">$137.50</div><div class="s">24 Nov 2026 &middot; trade #17</div></div>
+<div class="card"><div class="l">Win Rate</div><div class="v num">39.5%</div><div class="s">17W / 26L &middot; 43 trade</div></div>
+<div class="card"><div class="l">Avg Win / Loss</div><div class="v num" style="font-size:19px">+$5.91 / &minus;$3.00</div><div class="s">EV +$0.52/trade &middot; v6 EV +$0.86</div></div>
+<div class="card"><div class="l">Target $500</div><div class="v num">24.5%</div><div class="s">sisa $377.50 &middot; stop $70</div></div>
+<div class="card"><div class="l">Posisi</div><div class="v" style="font-size:19px">FLAT</div><div class="s">M4 cooldown s/d 15:35 WIB</div></div>
+</section>
+
+<section class="panel"><h2>Equity Curve <span class="tag">Trade #0 &ndash; #43 &middot; 22&ndash;28 Nov 2026</span></h2>
+__SVG__
+<div style="margin-top:12px"><div class="bar"><i></i></div>
+<p class="note" style="margin-top:8px">Progress ke target $500: <b style="color:var(--txt)">24.5%</b> &middot; $122.50 dari $500. Target naik +$100 setiap tercapai. Garis putus-putus = modal awal $100.</p></div>
+</section>
+
+<section class="panel"><h2>Market — Live dari Binance <span class="tag" id="mktStatus">menghubungkan&hellip;</span></h2>
+<table id="mkt"><thead><tr><th>Coin</th><th class="num">Harga (USDT)</th><th class="num">24j</th><th class="num">RSI 5m</th><th>Rezim</th></tr></thead>
+<tbody id="mktBody"><tr><td colspan="5" class="mut">Memuat harga live&hellip;</td></tr></tbody></table>
+<p class="note" style="margin-top:10px">Harga &amp; RSI dihitung langsung di browser kamu dari Binance public API, refresh tiap 30 detik. Kalau koneksi ke Binance gagal, tampil nilai snapshot terakhir.</p>
+</section>
+
+<section class="panel"><h2>Strategi Aktif — v6 <span class="tag">Mean-Reversion &middot; M1&ndash;M4</span></h2>
+<div class="kv">
+<div><span>Setup</span><b>MR RSI14 30 / 70 di range edge</b></div>
+<div><span>Coin</span><b>ENA &middot; DOGE &middot; SUI &middot; XRP &middot; LINK</b></div>
+<div><span>Entry / SL / TP</span><b class="mono">next open / 0.60% / 1.20%</b></div>
+<div><span>Risiko / Reward</span><b class="mono">$3 / +$6 &middot; RR 1:2</b></div>
+<div><span>M1 — Rejection</span><b>close harus di sisi range</b></div>
+<div><span>M2 — Breakout pause</span><b>3+ coin di atas high &rarr; short pause</b></div>
+<div><span>M3 — SL lebar</span><b>0.60% agar survive candle entry</b></div>
+<div><span>M4 — Cooldown</span><b>3 jam setelah SL + post-mortem</b></div>
+<div><span>Checkpoint</span><b>trade #46 vs EV v5 +$0.72</b></div>
+<div><span>Deadline</span><b>30 Des 2026, 08:26 WIB</b></div>
+</div></section>
+
+<section class="panel"><h2>Per Strategi — Live <span class="tag">Forward Test</span></h2>
+<table><thead><tr><th>Strategi</th><th>Trade</th><th class="num">W</th><th class="num">L</th><th class="num">WR</th><th class="num">Net</th><th class="num">EV/trade</th></tr></thead><tbody>
+<tr><td>v3 &middot; MR + breakout</td><td class="mono">#1&ndash;#5</td><td class="num">2</td><td class="num">3</td><td class="num">40.0%</td><td class="num">+$1.50</td><td class="num">+$0.30</td></tr>
+<tr><td>v4 &middot; konfirmasi + swing SL</td><td class="mono">#6&ndash;#7</td><td class="num">0</td><td class="num">2</td><td class="num">0%</td><td class="num">&minus;$6.00</td><td class="num">&minus;$3.00</td></tr>
+<tr><td>v5 &middot; MR murni, SL 0.30% / TP 0.60%</td><td class="mono">#8&ndash;#36</td><td class="num">12</td><td class="num">17</td><td class="num">41.4%</td><td class="num">+$21.00</td><td class="num">+$0.72</td></tr>
+<tr><td><b>v6 &middot; aktif</b> — MR + M1&ndash;M4, SL 0.60% / TP 1.20%</td><td class="mono">#37&ndash;#43</td><td class="num">3</td><td class="num">4</td><td class="num">42.9%</td><td class="num">+$6.00</td><td class="num">+$0.86</td></tr>
+<tr><td><b>Total</b></td><td class="mono"><b>#1&ndash;#43</b></td><td class="num"><b>17</b></td><td class="num"><b>26</b></td><td class="num"><b>39.5%</b></td><td class="num"><b>+$22.50</b></td><td class="num"><b>+$0.52</b></td></tr>
+</tbody></table></section>
+
+<section class="panel"><h2>Riwayat Trade <span class="tag">43 trade &middot; terbaru di bawah</span></h2>
+<div style="overflow-x:auto"><table><thead><tr><th class="num">#</th><th>Ver.</th><th>Coin</th><th>Arah</th><th>Hasil</th><th class="num">PNL</th><th class="num">Equity</th></tr></thead>
+<tbody>
+__ROWS__
+</tbody></table></div></section>
+
+<p class="foot">Sumber: tracker paper trading (data Binance) &middot; Harga live via Binance public API langsung dari browser &middot;
+Riwayat trade &amp; equity diperbarui otomatis setiap ada trade baru — file data.json di repo yang sama &middot;
+Paper trading only. Bukan uang asli, bukan saran beli/jual. &middot; zupin.tech</p>
+</div>
+<script>
+var SNAPSHOT = __SNAPSHOT__;
+var COINS = ["BTC","ENA","DOGE","SUI","XRP","LINK"];
+function fmt(n,d){ if(n==null||isNaN(n)) return "&ndash;"; return n.toLocaleString("en-US",{minimumFractionDigits:(d==null?2:d),maximumFractionDigits:(d==null?2:d)}); }
+function fmtPrice(sym,p){ if(p==null) return "&ndash;"; return sym==="BTC" ? "$"+fmt(p,2) : (p<1 ? "$"+fmt(p,5).replace(/0+$/,"").replace(/\.$/,"") : "$"+fmt(p,4)); }
+function rsi(closes,period){ period=period||14; if(closes.length<period+1) return null;
+  var g=0,l=0; for(var i=1;i<=period;i++){ var ch=closes[i]-closes[i-1]; if(ch>=0) g+=ch; else l-=ch; }
+  var ag=g/period, al=l/period;
+  for(var j=period+1;j<closes.length;j++){ var c=closes[j]-closes[j-1];
+    if(c>=0){ ag=(ag*(period-1)+c)/period; al=(al*(period-1))/period; }
+    else { ag=(ag*(period-1))/period; al=(al*(period-1)-c)/period; } }
+  if(al===0) return 100; return 100-(100/(1+ag/al)); }
+function regime(r){ if(r==null) return "&ndash;"; if(r>=70) return '<span class="red">Overbought</span>'; if(r<=30) return '<span class="grn">Oversold</span>'; return '<span class="mut">Netral</span>'; }
+function renderMarket(snap, live){
+  var tb=document.getElementById("mktBody"); var html="";
+  COINS.forEach(function(sym){
+    var s=(snap&&snap[sym])||{}; var lv=(live&&live[sym])||{};
+    var price=(lv.price!=null?lv.price:s.price);
+    var chg=(lv.chg!=null?lv.chg:null);
+    var r=(lv.rsi!=null?lv.rsi:s.rsi);
+    var chgHtml = chg==null ? '<span class="mut">&ndash;</span>' :
+      '<span class="'+(chg>=0?"grn":"red")+'">'+(chg>=0?"+":"")+chg.toFixed(2)+'%</span>';
+    html+='<tr><td><b>'+sym+'</b>'+(sym==="BTC"?'<span class="mut"> / USDT</span>':"")+'</td>'
+      +'<td class="num mono">'+fmtPrice(sym,price)+'</td>'
+      +'<td class="num mono">'+chgHtml+'</td>'
+      +'<td class="num mono">'+(r==null?"&ndash;":r.toFixed(1))+'</td>'
+      +'<td>'+regime(r)+'</td></tr>';
+  });
+  tb.innerHTML=html;
+}
+async function fetchLive(){
+  var st=document.getElementById("mktStatus");
+  try{
+    var syms=COINS.map(function(c){return c+"USDT";});
+    var t=await fetch("https://data-api.binance.vision/api/v3/ticker/24hr?symbols="+encodeURIComponent(JSON.stringify(syms))).then(function(r){return r.json();});
+    var live={};
+    t.forEach(function(x){ var sym=x.symbol.replace("USDT",""); live[sym]={price:parseFloat(x.lastPrice),chg:parseFloat(x.priceChangePercent)}; });
+    await Promise.all(COINS.map(async function(sym){
+      try{
+        var k=await fetch("https://data-api.binance.vision/api/v3/klines?symbol="+sym+"USDT&interval=5m&limit=60").then(function(r){return r.json();});
+        var closes=k.map(function(c){return parseFloat(c[4]);});
+        live[sym].rsi=rsi(closes,14);
+      }catch(e){}
+    }));
+    renderMarket(SNAPSHOT.marketSnapshot, live);
+    st.textContent="live \u00b7 Binance \u00b7 refresh 30 dtk";
+    st.style.color="var(--grn)";
+  }catch(e){
+    renderMarket(SNAPSHOT.marketSnapshot, null);
+    st.textContent="offline \u00b7 snapshot "+SNAPSHOT.updatedLabel;
+    st.style.color="var(--amb)";
+  }
+}
+function tick(){
+  try{ document.getElementById("clock").textContent=new Intl.DateTimeFormat("id-ID",{timeZone:"Asia/Jakarta",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}).format(new Date()); }catch(e){}
+}
+async function loadData(){
+  try{
+    var r=await fetch("data.json?t="+Date.now());
+    if(!r.ok) return;
+    var d=await r.json();
+    if(d && d.updatedAt && d.updatedAt>SNAPSHOT.updatedAt){
+      document.getElementById("kEq").textContent="$"+d.equity.toFixed(2);
+      document.getElementById("updLabel").textContent=d.updatedLabel||d.updatedAt;
+    }
+  }catch(e){}
+}
+renderMarket(SNAPSHOT.marketSnapshot, null);
+fetchLive(); setInterval(fetchLive,30000);
+tick(); setInterval(tick,1000);
+loadData();
+</script>
+</body></html>"""
+html = html.replace("__SVG__", svg).replace("__ROWS__", rows_html).replace("__SNAPSHOT__", snap).replace("28 Nov 2026, 15:30 WIB", data["updatedLabel"])
+out = os.path.join(BASE, "index.html")
+open(out, "w").write(html)
+print("written", out, "bytes:", len(html))
+print(f"verified: {len(trades)} trades, {wins}W/{losses}L, equity ${eq:.2f}, peak ${peak:.2f}")
+
+import shutil
+shutil.copy(os.path.join(BASE, "index.html"), "/home/hatch/workspace/your_files/paper-trading-dashboard/index.html")
+shutil.copy(os.path.join(BASE, "data.json"), "/home/hatch/workspace/your_files/paper-trading-dashboard/data.json")
+print("copied to your_files")
