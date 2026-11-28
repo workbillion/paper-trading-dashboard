@@ -1,6 +1,6 @@
 {
- "updatedAt": "2026-11-28T15:46:34+07:00",
- "updatedLabel": "28 Nov 2026, 15:46 WIB",
+ "updatedAt": "2026-11-28T16:11:30+07:00",
+ "updatedLabel": "28 Nov 2026, 16:11 WIB",
  "equity": 122.5,
  "peak": 137.5,
  "target": 500,
@@ -403,7 +403,7 @@
   "l": 4,
   "ev": 0.86
  },
- "status": "FLAT",
+ "status": "OPEN #44 XRP LONG",
  "cooldownUntil": "15:35 WIB",
  "deadline": "30 Des 2026 08:26 WIB",
  "marketSnapshot": {
