@@ -588,6 +588,7 @@ const clock = new THREE.Clock();
 function animate() {
   requestAnimationFrame(animate);
   const dt = Math.min(clock.getDelta(), 0.05);
+  updateAgents(clock.elapsedTime, dt);
   if (fly) {
     fly.t += dt / fly.dur;
     const k = ease(Math.min(fly.t, 1));
@@ -603,6 +604,147 @@ addEventListener('resize', () => {
   camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight);
 });
+
+/* ---------- AGENTS AT WORK ---------- */
+function roundRectPath(g, x, y, w, h, r) {
+  g.beginPath();
+  g.moveTo(x + r, y);
+  g.arcTo(x + w, y, x + w, y + h, r);
+  g.arcTo(x + w, y + h, x, y + h, r);
+  g.arcTo(x, y + h, x, y, r);
+  g.arcTo(x, y, x + w, y, r);
+  g.closePath();
+}
+function nameTag(line1, line2, accent) {
+  const c = document.createElement('canvas');
+  c.width = 512; c.height = 168;
+  const g = c.getContext('2d');
+  g.fillStyle = 'rgba(10,13,16,0.85)';
+  roundRectPath(g, 6, 6, 500, 156, 28); g.fill();
+  g.strokeStyle = accent; g.lineWidth = 4;
+  roundRectPath(g, 6, 6, 500, 156, 28); g.stroke();
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillStyle = '#ffffff'; g.font = '700 50px system-ui, sans-serif';
+  g.fillText(line1, 256, 62);
+  g.fillStyle = '#9aa5b3'; g.font = '500 38px system-ui, sans-serif';
+  g.fillText(line2, 256, 118);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }));
+  sp.scale.set(2.3, 0.75, 1);
+  return sp;
+}
+function buildAgent({ shirt, skin = 0xe8b98a, hair = 0x232323, seated = true, tag }) {
+  const g = new THREE.Group();
+  const shirtMat = new THREE.MeshStandardMaterial({ color: shirt, roughness: 0.85 });
+  const skinMat = new THREE.MeshStandardMaterial({ color: skin, roughness: 0.7 });
+  const hairMat = new THREE.MeshStandardMaterial({ color: hair, roughness: 0.95 });
+  const pantsMat = new THREE.MeshStandardMaterial({ color: 0x2a2f38, roughness: 0.9 });
+  const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.26, 0.42, 6, 12), shirtMat);
+  torso.position.y = seated ? 0.95 : 1.08; torso.castShadow = true; g.add(torso);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.21, 18, 14), skinMat);
+  head.position.y = seated ? 1.5 : 1.66; head.castShadow = true; g.add(head);
+  const hairM = new THREE.Mesh(new THREE.SphereGeometry(0.215, 18, 14, 0, Math.PI * 2, 0, Math.PI * 0.55), hairMat);
+  hairM.position.y = head.position.y + 0.03; g.add(hairM);
+  [-0.07, 0.07].forEach(dx => {
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.022, 8, 6),
+      new THREE.MeshBasicMaterial({ color: 0x111111 }));
+    eye.position.set(dx, head.position.y + 0.02, 0.19);
+    g.add(eye);
+  });
+  function arm(side) {
+    const pivot = new THREE.Group();
+    pivot.position.set(0.3 * side, seated ? 1.22 : 1.34, 0);
+    const a = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.055, 0.5, 10), shirtMat);
+    a.position.y = -0.25; a.castShadow = true; pivot.add(a);
+    const hand = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 8), skinMat);
+    hand.position.y = -0.52; pivot.add(hand);
+    g.add(pivot);
+    return pivot;
+  }
+  const armL = arm(-1), armR = arm(1);
+  armL.rotation.x = -1.1; armR.rotation.x = -1.1;
+  let legL = null, legR = null;
+  if (seated) {
+    [-1, 1].forEach(s => {
+      const thigh = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.16, 0.5), pantsMat);
+      thigh.position.set(0.13 * s, 0.62, 0.22); thigh.castShadow = true; g.add(thigh);
+      const calf = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.5, 0.15), pantsMat);
+      calf.position.set(0.13 * s, 0.32, 0.44); calf.castShadow = true; g.add(calf);
+      const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.09, 0.3), MAT.bezel);
+      shoe.position.set(0.13 * s, 0.05, 0.5); g.add(shoe);
+    });
+  } else {
+    function leg(side) {
+      const pivot = new THREE.Group();
+      pivot.position.set(0.14 * side, 0.8, 0);
+      const l = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.06, 0.72, 10), pantsMat);
+      l.position.y = -0.36; l.castShadow = true; pivot.add(l);
+      const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.08, 0.28), MAT.bezel);
+      shoe.position.set(0, -0.72, 0.05); pivot.add(shoe);
+      g.add(pivot);
+      return pivot;
+    }
+    legL = leg(-1); legR = leg(1);
+  }
+  if (tag) {
+    const sp = nameTag(tag[0], tag[1], tag[2]);
+    sp.position.y = seated ? 2.05 : 2.25;
+    g.add(sp);
+  }
+  g.userData = { torso, head, armL, armR, legL, legR, seated, phase: Math.random() * 10 };
+  return g;
+}
+const seatedAgents = [];
+[['trade', 0x0aa86a, 'TRADING AGENT', 'Sunny · Zupin Trade'],
+ ['affiliate', 0xd9a406, 'AFFILIATE AGENT', 'Sunny · Zupin Media'],
+ ['video', 0x2e6fd8, 'VIDEO AGENT', 'Sunny · Kepo Sebentar']].forEach(([room, shirt, t1, t2]) => {
+  const a = buildAgent({ shirt, seated: true, tag: [t1, t2, ACCENT_CSS[room]] });
+  a.position.set(ROOM_X[room] - 2.4, 0, -5.7);
+  a.rotation.y = Math.PI;
+  scene.add(a);
+  seatedAgents.push(a);
+  // coffee cup on the desk
+  const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.07, 0.17, 12),
+    new THREE.MeshStandardMaterial({ color: 0xf5f0e6, roughness: 0.5 }));
+  cup.position.set(ROOM_X[room] - 2.4 + 1.55, 0.93, -6.45);
+  cup.castShadow = true; scene.add(cup);
+  const coffee = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.02, 12),
+    new THREE.MeshStandardMaterial({ color: 0x3b2416, roughness: 0.3 }));
+  coffee.position.set(ROOM_X[room] - 2.4 + 1.55, 1.0, -6.45); scene.add(coffee);
+});
+// roaming supervisor in the lobby
+const walker = buildAgent({ shirt: 0xe8e8e8, skin: 0xd9a066, hair: 0x3a2a1a, seated: false,
+  tag: ['SUPERVISOR', 'Sunny · cek semua ruangan', '#e6e9ec'] });
+walker.position.set(-14, 0, 6);
+scene.add(walker);
+const walkerState = { x: -14, dir: 1, speed: 1.15 };
+function updateAgents(t, dt) {
+  seatedAgents.forEach(a => {
+    const u = a.userData, tt = t + u.phase;
+    u.armL.rotation.x = -1.1 + Math.sin(tt * 6.5) * 0.16;
+    u.armR.rotation.x = -1.1 + Math.sin(tt * 6.5 + Math.PI) * 0.16;
+    u.head.rotation.y = Math.sin(tt * 0.35) * 0.32;
+    u.head.rotation.x = 0.06 + Math.sin(tt * 0.9) * 0.05;
+    u.torso.rotation.x = 0.05 + Math.sin(tt * 1.2) * 0.02;
+  });
+  const w = walker.userData;
+  walkerState.x += walkerState.dir * walkerState.speed * dt;
+  if (walkerState.x > 14) walkerState.dir = -1;
+  if (walkerState.x < -14) walkerState.dir = 1;
+  walker.position.x = walkerState.x;
+  walker.position.z = 6;
+  const targetRot = walkerState.dir > 0 ? Math.PI / 2 : -Math.PI / 2;
+  let d = targetRot - walker.rotation.y;
+  while (d > Math.PI) d -= Math.PI * 2;
+  while (d < -Math.PI) d += Math.PI * 2;
+  walker.rotation.y += d * Math.min(1, dt * 4);
+  const sw = Math.sin(t * 6);
+  if (w.legL) { w.legL.rotation.x = sw * 0.5; w.legR.rotation.x = -sw * 0.5; }
+  w.armL.rotation.x = -sw * 0.4;
+  w.armR.rotation.x = sw * 0.4;
+  walker.position.y = Math.abs(Math.cos(t * 6)) * 0.04;
+}
 
 /* ---------- START ---------- */
 paintAll(null, null);
