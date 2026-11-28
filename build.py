@@ -47,10 +47,10 @@ json.dump(data, open(os.path.join(BASE, "data.json"), "w"), indent=1)
 # ---- SVG equity curve (dark) ----
 W, H, PL, PR, PT, PB = 960, 320, 52, 18, 22, 32
 emin, emax = 90, 142
-def X(i): return PL + i / 43 * (W - PL - PR)
+def X(i): return PL + i / (len(curve) - 1) * (W - PL - PR)
 def Y(e): return PT + (emax - e) / (emax - emin) * (H - PT - PB)
 pts = " ".join(f"{X(i):.1f},{Y(e):.1f}" for i, e in curve)
-area = f"{X(0):.1f},{Y(100):.1f} " + pts + f" {X(43):.1f},{Y(90):.1f} {X(0):.1f},{Y(90):.1f}"
+area = f"{X(0):.1f},{Y(100):.1f} " + pts + f" {X(len(trades)):.1f},{Y(90):.1f} {X(0):.1f},{Y(90):.1f}"
 grid = ""
 for gv in [100, 110, 120, 130, 140]:
     grid += (f'<line x1="{PL}" y1="{Y(gv):.1f}" x2="{W-PR}" y2="{Y(gv):.1f}" stroke="#1e242e" stroke-width="1"/>'
@@ -65,16 +65,16 @@ svg = f'''<svg viewBox="0 0 {W} {H}" style="width:100%;height:auto;display:block
 <polygon points="{area}" fill="url(#ag)"/>
 <polyline points="{pts}" fill="none" stroke="#0ecb81" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
 <circle cx="{X(peak_i):.1f}" cy="{Y(peak_e):.1f}" r="4.5" fill="#0ecb81" stroke="#0b0e11" stroke-width="2"/>
-<text x="{X(peak_i):.1f}" y="{Y(peak_e)-12:.1f}" text-anchor="middle" font-size="12" font-weight="600" fill="#0ecb81">Peak $137.50 &middot; #17</text>
-<circle cx="{X(43):.1f}" cy="{Y(122.5):.1f}" r="4.5" fill="#e6e9ec" stroke="#0b0e11" stroke-width="2"/>
-<text x="{X(43):.1f}" y="{Y(122.5)-12:.1f}" text-anchor="end" font-size="12" font-weight="600" fill="#e6e9ec">$122.50 &middot; #43</text>
+<text x="{X(peak_i):.1f}" y="{Y(peak_e)-12:.1f}" text-anchor="middle" font-size="12" font-weight="600" fill="#0ecb81">Peak ${peak_e:.2f} &middot; #{peak_i}</text>
+<circle cx="{X(len(trades)):.1f}" cy="{Y(eq):.1f}" r="4.5" fill="#e6e9ec" stroke="#0b0e11" stroke-width="2"/>
+<text x="{X(len(trades)):.1f}" y="{Y(eq)-12:.1f}" text-anchor="end" font-size="12" font-weight="600" fill="#e6e9ec">${eq:.2f} &middot; #{len(trades)}</text>
 <text x="{X(0):.1f}" y="{Y(100)-10:.1f}" font-size="12" font-weight="600" fill="#8a94a3">$100 awal</text>
 <text x="{PL}" y="{H-8}" font-size="11" fill="#5c6675">Trade #0</text>
-<text x="{W-PR}" y="{H-8}" font-size="11" fill="#5c6675" text-anchor="end">Trade #43</text>
+<text x="{W-PR}" y="{H-8}" font-size="11" fill="#5c6675" text-anchor="end">Trade #{len(trades)}</text>
 </svg>'''
 
 rows_html = ""
-for t in rows_data:
+for t in reversed(rows_data):
     cls = "win" if t["result"] == "TP" else "loss"
     sign = "+" if t["pnl"] > 0 else ""
     rows_html += (f'<tr><td class="num">{t["n"]}</td><td>{t["v"]}</td><td>{t["coin"]}</td><td>{t["dir"]}</td>'
@@ -118,6 +118,11 @@ th{font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercas
 padding:6px 8px;border-bottom:1px solid var(--line)}
 td{padding:7px 8px;border-bottom:1px solid #171c23;text-align:left}
 td.num,th.num{text-align:right}
+.tscroll{max-height:1070px;overflow-y:auto;overflow-x:auto;scrollbar-width:thin;scrollbar-color:#2a3340 transparent}
+.tscroll::-webkit-scrollbar{width:8px;height:8px}
+.tscroll::-webkit-scrollbar-thumb{background:#2a3340;border-radius:4px}
+.tscroll::-webkit-scrollbar-track{background:transparent}
+.tscroll thead th{position:sticky;top:0;background:var(--panel);z-index:1}
 .pill{display:inline-block;min-width:34px;text-align:center;font-size:11px;font-weight:700;padding:2px 7px;border-radius:5px}
 .pill.win{color:var(--grn);background:rgba(14,203,129,.12)}
 .pill.loss{color:var(--red);background:rgba(246,70,93,.12)}
@@ -137,15 +142,15 @@ td.num,th.num{text-align:right}
 </header>
 
 <section class="grid">
-<div class="card"><div class="l">Equity</div><div class="v num" id="kEq">$122.50</div><div class="s">dari $100.00 &middot; <span class="grn">+$22.50 (+22.5%)</span></div></div>
-<div class="card"><div class="l">Peak Equity</div><div class="v num">$137.50</div><div class="s">24 Nov 2026 &middot; trade #17</div></div>
-<div class="card"><div class="l">Win Rate</div><div class="v num">39.5%</div><div class="s">17W / 26L &middot; 43 trade</div></div>
-<div class="card"><div class="l">Avg Win / Loss</div><div class="v num" style="font-size:19px">+$5.91 / &minus;$3.00</div><div class="s">EV +$0.52/trade &middot; v6 EV +$0.86</div></div>
-<div class="card"><div class="l">Target $500</div><div class="v num">24.5%</div><div class="s">sisa $377.50 &middot; stop $70</div></div>
+<div class="card"><div class="l">Equity</div><div class="v num" id="kEq">__EQ__</div><div class="s">dari $100.00 &middot; <span class="grn">__PNL__ (__PNLP__%)</span></div></div>
+<div class="card"><div class="l">Peak Equity</div><div class="v num">__PEAK__</div><div class="s">24 Nov 2026 &middot; trade #__PEAKN__</div></div>
+<div class="card"><div class="l">Win Rate</div><div class="v num">__WR__%</div><div class="s">__W__W / __L__L &middot; __N__ trade</div></div>
+<div class="card"><div class="l">Avg Win / Loss</div><div class="v num" style="font-size:19px">__AW__ / &minus;$3.00</div><div class="s">EV __EV__/trade &middot; v6 EV __V6EV__</div></div>
+<div class="card"><div class="l">Target $500</div><div class="v num">__TPROG__%</div><div class="s">sisa __TREMAIN__ &middot; stop $70</div></div>
 <div class="card"><div class="l">Posisi</div><div class="v" style="font-size:19px">FLAT</div><div class="s">M4 cooldown s/d 15:35 WIB</div></div>
 </section>
 
-<section class="panel"><h2>Equity Curve <span class="tag">Trade #0 &ndash; #43 &middot; 22&ndash;28 Nov 2026</span></h2>
+<section class="panel"><h2>Equity Curve <span class="tag">Trade #0 &ndash; #__N__ &middot; 22&ndash;28 Nov 2026</span></h2>
 __SVG__
 <div style="margin-top:12px"><div class="bar"><i></i></div>
 <p class="note" style="margin-top:8px">Progress ke target $500: <b style="color:var(--txt)">24.5%</b> &middot; $122.50 dari $500. Target naik +$100 setiap tercapai. Garis putus-putus = modal awal $100.</p></div>
@@ -180,8 +185,8 @@ __SVG__
 <tr><td><b>Total</b></td><td class="mono"><b>#1&ndash;#43</b></td><td class="num"><b>17</b></td><td class="num"><b>26</b></td><td class="num"><b>39.5%</b></td><td class="num"><b>+$22.50</b></td><td class="num"><b>+$0.52</b></td></tr>
 </tbody></table></section>
 
-<section class="panel"><h2>Riwayat Trade <span class="tag">43 trade &middot; terbaru di bawah</span></h2>
-<div style="overflow-x:auto"><table><thead><tr><th class="num">#</th><th>Ver.</th><th>Coin</th><th>Arah</th><th>Hasil</th><th class="num">PNL</th><th class="num">Equity</th></tr></thead>
+<section class="panel"><h2>Riwayat Trade <span class="tag">__N__ trade &middot; terbaru di atas &middot; scroll untuk riwayat lama</span></h2>
+<div class="tscroll"><table><thead><tr><th class="num">#</th><th>Ver.</th><th>Coin</th><th>Arah</th><th>Hasil</th><th class="num">PNL</th><th class="num">Equity</th></tr></thead>
 <tbody>
 __ROWS__
 </tbody></table></div></section>
@@ -263,7 +268,19 @@ tick(); setInterval(tick,1000);
 loadData();
 </script>
 </body></html>"""
+n_tr = len(trades)
+pnl_tot = eq - 100.0
+v6_tr = [t for t in trades if t[1] == "v6"]
+v6_ev = sum(t[5] for t in v6_tr) / len(v6_tr) if v6_tr else 0.0
+toks = {"__N__": str(n_tr), "__W__": str(wins), "__L__": str(losses),
+ "__EQ__": f"${eq:.2f}", "__PNL__": f"+${pnl_tot:.2f}" if pnl_tot >= 0 else f"${pnl_tot:.2f}",
+ "__PNLP__": f"{pnl_tot:+.1f}", "__PEAK__": f"${peak:.2f}", "__PEAKN__": str(peak_i),
+ "__WR__": f"{wins / n_tr * 100:.1f}", "__AW__": f"+${avg_win:.2f}",
+ "__EV__": f"+${sum(t[5] for t in trades) / n_tr:.2f}", "__V6EV__": f"+${v6_ev:.2f}",
+ "__TPROG__": f"{eq / 500 * 100:.1f}", "__TREMAIN__": f"${500 - eq:.2f}"}
 html = html.replace("__SVG__", svg).replace("__ROWS__", rows_html).replace("__SNAPSHOT__", snap).replace("28 Nov 2026, 15:30 WIB", data["updatedLabel"])
+for _k, _v in toks.items():
+    html = html.replace(_k, _v)
 out = os.path.join(BASE, "index.html")
 open(out, "w").write(html)
 print("written", out, "bytes:", len(html))
