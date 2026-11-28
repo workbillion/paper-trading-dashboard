@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zupin Office — 3D</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#0b0e11;color:#e6e9ec;
+font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+#scene{position:fixed;inset:0;display:block}
+#ui{position:fixed;top:0;left:0;right:0;display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+padding:12px 16px;pointer-events:none;z-index:5}
+#ui>*{pointer-events:auto}
+.brand{font-size:16px;font-weight:700;letter-spacing:.02em;margin-right:6px}
+.brand span{color:#8a94a3;font-weight:500}
+.btn{border:1px solid #2a3340;background:rgba(18,22,28,.88);color:#e6e9ec;font-size:13px;font-weight:600;
+padding:8px 14px;border-radius:999px;cursor:pointer;backdrop-filter:blur(6px)}
+.btn:hover{border-color:#0ecb81}
+.btn.active{background:#0ecb81;border-color:#0ecb81;color:#06130d}
+.btn.trade.active{background:#0ecb81;border-color:#0ecb81}
+.btn.aff.active{background:#f0b90b;border-color:#f0b90b;color:#221a00}
+.btn.vid.active{background:#2e86ff;border-color:#2e86ff}
+#clock{margin-left:auto;font-size:12.5px;color:#8a94a3;background:rgba(18,22,28,.88);
+padding:8px 12px;border-radius:999px;border:1px solid #2a3340}
+#clock b{color:#e6e9ec;font-family:ui-monospace,Menlo,Consolas,monospace}
+.live-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#0ecb81;margin-right:6px;animation:pl 1.6s infinite}
+@keyframes pl{0%,100%{opacity:1}50%{opacity:.25}}
+#hint{position:fixed;left:16px;bottom:14px;font-size:12px;color:#8a94a3;z-index:5;
+background:rgba(18,22,28,.8);padding:8px 12px;border-radius:8px;border:1px solid #1f2630;pointer-events:none}
+#roomLabel{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:5;text-align:center;pointer-events:none}
+#roomLabel .t{font-size:20px;font-weight:700}
+#roomLabel .s{font-size:12px;color:#8a94a3;margin-top:2px}
+#fallback{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:10;
+background:#0b0e11;text-align:center;padding:20px}
+#fallback a{color:#0ecb81}
+@media(max-width:700px){.brand span{display:none}#hint{display:none}#roomLabel .t{font-size:16px}}
+</style></head><body>
+<canvas id="scene"></canvas>
+<div id="ui">
+  <div class="brand">ZUPIN <span>OFFICE</span></div>
+  <button class="btn" data-room="overview">Overview</button>
+  <button class="btn trade" data-room="trade">1 · Zupin Trade</button>
+  <button class="btn aff" data-room="affiliate">2 · Zupin Media Affiliate</button>
+  <button class="btn vid" data-room="video">3 · Zupin Media Video</button>
+  <button class="btn" id="btn2d">2D Trade ↗</button>
+  <div id="clock"><span class="live-dot"></span>WIB <b id="clockTime">--:--:--</b></div>
+</div>
+<div id="hint">Drag untuk memutar &nbsp;·&nbsp; Scroll untuk zoom &nbsp;·&nbsp; Klik lantai ruangan untuk masuk</div>
+<div id="roomLabel"><div class="t" id="roomName">Zupin Office</div><div class="s" id="roomSub">Trade · Affiliate · Video — 3 ruangan</div></div>
+<div id="fallback"><div><h2 style="margin-bottom:10px">Browser kamu tidak bisa menampilkan 3D</h2>
+<p style="color:#8a94a3">Butuh WebGL aktif. Sementara, buka dashboard 2D di<br><a href="trade.html">trade.html</a></p></div></div>
+<script type="importmap">{"imports":{
+"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+"three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+/* ---------- DATA (snapshot 28 Nov 2026; Trade live via data.json + Binance) ---------- */
+const SNAPSHOT = {
+  trade: { equity: 122.50, peak: 137.50, target: 500, wins: 17, losses: 26,
+    trades: 43, updated: '28 Nov 2026, 15:30 WIB', status: 'FLAT',
+    coins: { BTC: { price: 59678.29, rsi: 44.3 }, ENA: { price: 0.1024, rsi: 50.4 },
+      DOGE: { price: 0.05682, rsi: 42.3 }, SUI: { price: 0.6689, rsi: 50.9 },
+      XRP: { price: 0.9422, rsi: 38.0 }, LINK: { price: 9.175, rsi: 52.4 } } },
+  affiliate: {
+    target: '100rb views/konten · Rp500rb/hari · 1.000 klik/hari (3 akun)',
+    baseline: '25 Nov: 4 klik · 0 pesanan · Rp0 komisi',
+    accounts: [
+      { name: '@teguhdailyjournal', followers: '51.393', note: 'Reed Diffuser 26 Nov → target 100rb views' },
+      { name: '@teguhmindset', followers: '95', note: '5 produk · rotasi 18:00' },
+      { name: '@teguhafterworkss', followers: '86', note: '10 produk · rotasi 18:00' } ],
+    products: ['Ovrbody Spray 21,5%', 'Reed Diffuser 18,5%', 'Payung Lipat 9,5%', 'Power Bank 10,5%', 'Daster Jumbo 11,5%'],
+    schedule: 'Posting 07:00 · 11:30 · 18:00 WIB (3 akun)' },
+  video: {
+    channel: 'Kepo Sebentar', dest: 'YouTube + TikTok @biargakkepoid',
+    schedule: '2 video/hari · tayang 07:00 + 18:00 WIB',
+    latest: [
+      { t: 'MCB jeglek', d: '28 Nov 18:00 · 54,8 dtk · VO clone Bodi' },
+      { t: 'Rice cooker', d: '28 Nov 07:00 · tayang' },
+      { t: 'Presto meledak?', d: '27 Nov · tayang' } ],
+    note: 'Repliz Premium habis 13 Des 2026 · Watermark @keposebentarid' }
+};
+const COINS = ['BTC','ENA','DOGE','SUI','XRP','LINK'];
+const ACCENT = { trade: 0x0ecb81, affiliate: 0xf0b90b, video: 0x2e86ff };
+const ACCENT_CSS = { trade: '#0ecb81', affiliate: '#f0b90b', video: '#2e86ff' };
+
+/* ---------- RENDERER / SCENE ---------- */
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('scene'), antialias: true });
+} catch (e) {
+  document.getElementById('fallback').style.display = 'flex';
+  throw e;
+}
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0b0e11);
+scene.fog = new THREE.Fog(0x0b0e11, 42, 78);
+
+const camera = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, 0.1, 200);
+camera.position.set(0, 13, 24);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 0.5, -2);
+controls.enableDamping = true;
+controls.dampingFactor = 0.06;
+controls.maxPolarAngle = Math.PI * 0.49;
+controls.minDistance = 4;
+controls.maxDistance = 42;
+
+/* ---------- LIGHTS ---------- */
+scene.add(new THREE.AmbientLight(0xffffff, 0.55));
+const sun = new THREE.DirectionalLight(0xfff2dd, 1.1);
+sun.position.set(14, 18, 10);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.camera.left = -22; sun.shadow.camera.right = 22;
+sun.shadow.camera.top = 16; sun.shadow.camera.bottom = -16;
+scene.add(sun);
+const ROOM_X = { trade: -12, affiliate: 0, video: 12 };
+Object.entries(ROOM_X).forEach(([room, x]) => {
+  const p = new THREE.PointLight(ACCENT[room], 22, 16, 1.8);
+  p.position.set(x, 3.6, -4);
+  scene.add(p);
+});
+
+/* ---------- MATERIALS / HELPERS ---------- */
+const MAT = {
+  floor: new THREE.MeshStandardMaterial({ color: 0x1a1f27, roughness: 0.9 }),
+  lobby: new THREE.MeshStandardMaterial({ color: 0x232a35, roughness: 0.9 }),
+  wall: new THREE.MeshStandardMaterial({ color: 0x2b333f, roughness: 0.95 }),
+  wallDark: new THREE.MeshStandardMaterial({ color: 0x1e242e, roughness: 0.95 }),
+  desk: new THREE.MeshStandardMaterial({ color: 0x3a4350, roughness: 0.6, metalness: 0.25 }),
+  deskTop: new THREE.MeshStandardMaterial({ color: 0x4a5462, roughness: 0.45, metalness: 0.2 }),
+  chair: new THREE.MeshStandardMaterial({ color: 0x222a35, roughness: 0.8 }),
+  bezel: new THREE.MeshStandardMaterial({ color: 0x0a0d10, roughness: 0.4, metalness: 0.4 }),
+  pot: new THREE.MeshStandardMaterial({ color: 0x8a5a3b, roughness: 0.9 }),
+  leaf: new THREE.MeshStandardMaterial({ color: 0x2f7d4f, roughness: 0.9 }),
+  trunk: new THREE.MeshStandardMaterial({ color: 0x5a4632, roughness: 1 }),
+};
+function box(w, h, d, mat, x, y, z, shadow = true) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+  m.position.set(x, y, z);
+  m.castShadow = shadow; m.receiveShadow = true;
+  scene.add(m);
+  return m;
+}
+function textTexture(lines, opts = {}) {
+  const c = document.createElement('canvas');
+  c.width = opts.w || 1024; c.height = opts.h || 256;
+  const g = c.getContext('2d');
+  g.fillStyle = opts.bg || '#12161c'; g.fillRect(0, 0, c.width, c.height);
+  if (opts.accent) { g.fillStyle = opts.accent; g.fillRect(0, c.height - 10, c.width, 10); }
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  lines.forEach((ln, i) => {
+    g.font = ln.font || '700 92px system-ui, sans-serif';
+    g.fillStyle = ln.color || '#e6e9ec';
+    g.fillText(ln.text, c.width / 2, (opts.y0 || c.height / 2) + i * (ln.gap || 0));
+  });
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 4;
+  return t;
+}
+function screen(w, h, px = 1024, py = 576) {
+  const canvas = document.createElement('canvas');
+  canvas.width = px; canvas.height = py;
+  const ctx = canvas.getContext('2d');
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  const mesh = new THREE.Mesh(
+    new THREE.PlaneGeometry(w, h),
+    new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }));
+  mesh.userData = { canvas, ctx, tex };
+  return mesh;
+}
+function paintScreenBase(ctx, W, H, title, accent) {
+  ctx.fillStyle = '#0e1319'; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = accent; ctx.fillRect(0, 0, W, 8);
+  ctx.fillStyle = '#e6e9ec'; ctx.font = '700 34px system-ui, sans-serif';
+  ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  ctx.fillText(title, 28, 40);
+}
+
+/* ---------- BUILDING: floor, walls, lobby ---------- */
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(36, 18), MAT.floor);
+floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true;
+scene.add(floor);
+const lobby = new THREE.Mesh(new THREE.PlaneGeometry(36, 6), MAT.lobby);
+lobby.rotation.x = -Math.PI / 2; lobby.position.set(0, 0.01, 6); lobby.receiveShadow = true;
+scene.add(lobby);
+// back wall + side walls (height 4)
+box(36, 4, 0.3, MAT.wall, 0, 2, -9);
+box(0.3, 4, 18, MAT.wall, -18, 2, 0);
+box(0.3, 4, 18, MAT.wall, 18, 2, 0);
+// partitions between rooms (z -9..3)
+box(0.3, 4, 12, MAT.wallDark, -6, 2, -3);
+box(0.3, 4, 12, MAT.wallDark, 6, 2, -3);
+// room floor tints
+[['trade', -12], ['affiliate', 0], ['video', 12]].forEach(([room, x]) => {
+  const tint = new THREE.Mesh(new THREE.PlaneGeometry(11.4, 11.7),
+    new THREE.MeshStandardMaterial({ color: ACCENT[room], roughness: 1, transparent: true, opacity: 0.05 }));
+  tint.rotation.x = -Math.PI / 2; tint.position.set(x, 0.02, -3.1); tint.receiveShadow = true;
+  scene.add(tint);
+});
+// ceiling light strips
+[['trade', -12], ['affiliate', 0], ['video', 12]].forEach(([room, x]) => {
+  const strip = new THREE.Mesh(new THREE.PlaneGeometry(6, 0.9),
+    new THREE.MeshBasicMaterial({ color: 0xfff6e0, toneMapped: false }));
+  strip.rotation.x = Math.PI / 2; strip.position.set(x, 3.95, -4);
+  scene.add(strip);
+});
+
+/* ---------- ROOM FURNITURE ---------- */
+const screens = {};   // key -> screen mesh (for repainting)
+const roomFloors = []; // raycast targets for click-to-enter
+
+function roomSign(room, title, sub) {
+  const tex = textTexture(
+    [{ text: title, font: '700 96px system-ui, sans-serif', color: '#e6e9ec' },
+     { text: sub, font: '500 44px system-ui, sans-serif', color: '#8a94a3', gap: 92 }],
+    { w: 1024, h: 300, accent: ACCENT_CSS[room] });
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 2.1),
+    new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }));
+  m.position.set(ROOM_X[room], 3.1, 2.9);
+  scene.add(m);
+}
+function desk(x, z, rotY = 0) {
+  const g = new THREE.Group();
+  const top = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.12, 1.8), MAT.deskTop);
+  top.position.y = 0.78; top.castShadow = true; top.receiveShadow = true;
+  g.add(top);
+  [-2.05, 2.05].forEach(dx => {
+    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.78, 1.6), MAT.desk);
+    leg.position.set(dx, 0.39, 0); leg.castShadow = true;
+    g.add(leg);
+  });
+  g.position.set(x, 0, z); g.rotation.y = rotY;
+  scene.add(g);
+  return g;
+}
+function chair(x, z, rotY = Math.PI) {
+  const g = new THREE.Group();
+  const seat = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.1, 0.85), MAT.chair);
+  seat.position.y = 0.55; seat.castShadow = true; g.add(seat);
+  const back = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.95, 0.09), MAT.chair);
+  back.position.set(0, 1.05, -0.4); back.castShadow = true; g.add(back);
+  const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.55, 10), MAT.bezel);
+  stem.position.y = 0.27; g.add(stem);
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.38, 0.05, 12), MAT.bezel);
+  base.position.y = 0.03; g.add(base);
+  g.position.set(x, 0, z); g.rotation.y = rotY;
+  scene.add(g);
+}
+function monitor(parent, x, y, z, rotY, w = 1.5, h = 0.85) {
+  const g = new THREE.Group();
+  const bez = new THREE.Mesh(new THREE.BoxGeometry(w + 0.06, h + 0.06, 0.05), MAT.bezel);
+  bez.castShadow = true; g.add(bez);
+  const scr = screen(w, h, 768, 440);
+  scr.position.z = 0.035; g.add(scr);
+  const stand = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.3, 0.08), MAT.bezel);
+  stand.position.y = -h / 2 - 0.15; g.add(stand);
+  g.position.set(x, y, z); g.rotation.y = rotY;
+  (parent || scene).add(g);
+  return scr;
+}
+function plant(x, z) {
+  const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.26, 0.5, 12), MAT.pot);
+  pot.position.set(x, 0.25, z); pot.castShadow = true; scene.add(pot);
+  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.07, 0.9, 8), MAT.trunk);
+  trunk.position.set(x, 0.9, z); scene.add(trunk);
+  [[0, 1.45, 0, 0.55], [0.3, 1.2, 0.15, 0.42], [-0.28, 1.25, -0.1, 0.44]].forEach(([dx, y, dz, r]) => {
+    const leaf = new THREE.Mesh(new THREE.SphereGeometry(r, 10, 8), MAT.leaf);
+    leaf.position.set(x + dx, y, z + dz); leaf.castShadow = true; scene.add(leaf);
+  });
+}
+
+const ROOMS = {
+  trade: { title: 'ZUPIN TRADE', sub: 'Paper Trading · BTC Futures' },
+  affiliate: { title: 'ZUPIN MEDIA AFFILIATE', sub: 'Threads · Shopee Affiliate' },
+  video: { title: 'ZUPIN MEDIA VIDEO', sub: 'Kepo Sebentar · YouTube + TikTok' },
+};
+Object.entries(ROOMS).forEach(([room, info]) => {
+  const x = ROOM_X[room];
+  roomSign(room, info.title, info.sub);
+  // floor hit-plane for click-to-enter
+  const hit = new THREE.Mesh(new THREE.PlaneGeometry(11.4, 11.7),
+    new THREE.MeshBasicMaterial({ visible: false }));
+  hit.rotation.x = -Math.PI / 2; hit.position.set(x, 0.05, -3.1);
+  hit.userData.room = room;
+  scene.add(hit); roomFloors.push(hit);
+  // big wall screen
+  const big = screen(7.6, 4.0, 1024, 540);
+  big.position.set(x, 2.35, -8.8);
+  scene.add(big);
+  screens[room + '_main'] = big;
+  const frame = new THREE.Mesh(new THREE.BoxGeometry(7.8, 4.2, 0.08), MAT.bezel);
+  frame.position.set(x, 2.35, -8.86); scene.add(frame);
+  // desks + chairs + desk monitors
+  [-2.4, 2.4].forEach(dx => {
+    desk(x + dx, -6.9);
+    chair(x + dx, -5.7);
+    const m1 = monitor(scene, x + dx - 0.85, 1.45, -7.35, 0, 1.35, 0.78);
+    const m2 = monitor(scene, x + dx + 0.85, 1.45, -7.35, 0, 1.35, 0.78);
+    screens[room + '_desk_' + (dx < 0 ? 'a' : 'b') + '_1'] = m1;
+    screens[room + '_desk_' + (dx < 0 ? 'a' : 'b') + '_2'] = m2;
+  });
+  plant(x - 5.1, -8.2); plant(x + 5.1, 2.2);
+});
+
+/* ---------- SCREEN PAINTERS ---------- */
+function fmtMoney(n, dec = 2) {
+  return (n < 0 ? '-$' : '$') + Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+}
+function paintTradeMain(s, d) {
+  const { ctx, canvas, tex } = s.userData, W = canvas.width, H = canvas.height;
+  paintScreenBase(ctx, W, H, 'ZUPIN TRADE — Paper Trading', ACCENT_CSS.trade);
+  const wr = d.trades ? (d.wins / d.trades * 100).toFixed(1) : '0.0';
+  const pnl = d.equity - 100;
+  ctx.font = '700 64px system-ui, sans-serif'; ctx.fillStyle = '#e6e9ec';
+  ctx.fillText(fmtMoney(d.equity), 28, 110);
+  ctx.font = '500 26px system-ui, sans-serif'; ctx.fillStyle = pnl >= 0 ? '#0ecb81' : '#f6465d';
+  ctx.fillText((pnl >= 0 ? '+' : '') + fmtMoney(pnl) + '  ·  WR ' + wr + '%  ·  ' + d.wins + 'W/' + d.losses + 'L', 28, 158);
+  ctx.fillStyle = '#8a94a3'; ctx.font = '500 24px system-ui, sans-serif';
+  ctx.fillText('Peak ' + fmtMoney(d.peak) + '   ·   Target $500 (' + (d.equity / 5).toFixed(1) + '%)   ·   ' + (d.status || 'FLAT'), 28, 196);
+  // progress bar
+  ctx.fillStyle = '#1a2029'; ctx.fillRect(28, 214, W - 56, 14);
+  ctx.fillStyle = '#0ecb81'; ctx.fillRect(28, 214, (W - 56) * Math.min(d.equity / 500, 1), 14);
+  // equity curve
+  const tr = d.tradeList || [];
+  const padL = 40, padR = 24, top = 258, bot = H - 44;
+  ctx.strokeStyle = '#1e242e'; ctx.lineWidth = 1;
+  [100, 120, 140].forEach(v => {
+    const y = bot - (v - 90) / 52 * (bot - top);
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+    ctx.fillStyle = '#5c6675'; ctx.font = '500 18px system-ui, sans-serif';
+    ctx.fillText('$' + v, 8, y + 6);
+  });
+  if (tr.length > 1) {
+    const X = i => padL + i / (tr.length - 1) * (W - padL - padR);
+    const Y = e => bot - (e - 90) / 52 * (bot - top);
+    ctx.strokeStyle = '#0ecb81'; ctx.lineWidth = 3; ctx.lineJoin = 'round';
+    ctx.beginPath();
+    tr.forEach((t, i) => { i === 0 ? ctx.moveTo(X(i), Y(t.eq)) : ctx.lineTo(X(i), Y(t.eq)); });
+    ctx.stroke();
+    ctx.fillStyle = '#0ecb81';
+    ctx.beginPath(); ctx.arc(X(tr.length - 1), Y(tr[tr.length - 1].eq), 6, 0, 7); ctx.fill();
+  }
+  ctx.fillStyle = '#5c6675'; ctx.font = '500 20px system-ui, sans-serif';
+  ctx.fillText('Equity curve · #' + (tr.length || 0) + ' trade · ' + (d.updated || ''), 28, H - 16);
+  tex.needsUpdate = true;
+}
+function paintMarket(s, live) {
+  const { ctx, canvas, tex } = s.userData, W = canvas.width, H = canvas.height;
+  paintScreenBase(ctx, W, H, 'MARKET LIVE — Binance 5m', ACCENT_CSS.trade);
+  const rows = COINS.map(c => {
+    const l = (live && live[c]) || {};
+    const sn = SNAPSHOT.trade.coins && SNAPSHOT.trade.coins[c];
+    return { c, price: l.price ?? (sn ? sn.price : null), chg: l.chg ?? null, rsi: l.rsi ?? (sn ? sn.rsi : null) };
+  });
+  ctx.font = '500 24px system-ui, sans-serif';
+  rows.forEach((r, i) => {
+    const y = 92 + i * 52;
+    ctx.fillStyle = '#e6e9ec'; ctx.font = '700 26px system-ui, sans-serif';
+    ctx.fillText(r.c, 28, y);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#e6e9ec'; ctx.font = '500 25px ui-monospace, monospace';
+    ctx.fillText(r.price == null ? '--' : (r.c === 'BTC' ? fmtMoney(r.price) : '$' + r.price.toFixed(r.price < 1 ? 5 : 4)), W - 200, y);
+    ctx.fillStyle = r.chg == null ? '#8a94a3' : (r.chg >= 0 ? '#0ecb81' : '#f6465d');
+    ctx.fillText(r.chg == null ? '--' : (r.chg >= 0 ? '+' : '') + r.chg.toFixed(2) + '%', W - 28, y);
+    ctx.fillStyle = '#8a94a3'; ctx.font = '500 22px system-ui, sans-serif'; ctx.textAlign = 'left';
+    ctx.fillText('RSI ' + (r.rsi == null ? '--' : r.rsi.toFixed(1)), W - 185, y + 1);
+    ctx.textAlign = 'left';
+  });
+  ctx.fillStyle = '#5c6675'; ctx.font = '500 20px system-ui, sans-serif';
+  ctx.fillText('Refresh 30 dtk · data-api.binance.vision', 28, H - 18);
+  tex.needsUpdate = true;
+}
+function paintTradeStatus(s, d) {
+  const { ctx, canvas, tex } = s.userData, W = canvas.width, H = canvas.height;
+  paintScreenBase(ctx, W, H, 'STRATEGI v6 — Live', ACCENT_CSS.trade);
+  const lines = [
+    ['Setup', 'MR RSI 30/70 · range edge'],
+    ['Coin', 'ENA · DOGE · SUI · XRP · LINK'],
+    ['SL / TP', '0.60% / 1.20% · RR 1:2'],
+    ['Risiko', '$3/trade · stop $70'],
+    ['M4 cooldown', '3 jam setelah SL'],
+    ['Checkpoint', 'trade #46 vs EV v5 +$0.72'],
+    ['Deadline', '30 Des 2026 · target $500']];
+  ctx.font = '500 24px system-ui, sans-serif';
+  lines.forEach(([k, v], i) => {
+    const y = 96 + i * 46;
+    ctx.fillStyle = '#8a94a3'; ctx.fillText(k, 28, y);
+    ctx.fillStyle = '#e6e9ec'; ctx.fillText(v, 240, y);
+  });
+  tex.needsUpdate = true;
+}
+function paintAffMain(s) {
+  const { ctx, canvas, tex } = s.userData, W = canvas.width, H = canvas.height;
+  const A = SNAPSHOT.affiliate;
+  paintScreenBase(ctx, W, H, 'ZUPIN MEDIA AFFILIATE — Threads × Shopee', ACCENT_CSS.affiliate);
+  ctx.font = '500 25px system-ui, sans-serif'; ctx.fillStyle = '#f0b90b';
+  ctx.fillText(A.target, 28, 96);
+  ctx.fillStyle = '#8a94a3';
+  ctx.fillText(A.baseline + '   ·   ' + A.schedule, 28, 132);
+  A.accounts.forEach((a, i) => {
+    const y = 178 + i * 104, x = 28;
+    ctx.fillStyle = '#161b22'; ctx.fillRect(x, y, W - 56, 88);
+    ctx.fillStyle = '#f0b90b'; ctx.fillRect(x, y, 6, 88);
+    ctx.fillStyle = '#e6e9ec'; ctx.font = '700 30px system-ui, sans-serif';
+    ctx.fillText(a.name, x + 24, y + 34);
+    ctx.fillStyle = '#8a94a3'; ctx.font = '500 24px system-ui, sans-serif';
+    ctx.fillText(a.followers + ' followers · ' + a.note, x + 24, y + 66);
+  });
+  tex.needsUpdate = true;
+}
+function paintAffProducts(s) {
+  const { ctx, canvas, tex } = s.userData, W = canvas.width, H = canvas.height;
+  const A = SNAPSHOT.affiliate;
+  paintScreenBase(ctx, W, H, 'PRODUK ROTASI 18:00', ACCENT_CSS.affiliate);
+  A.products.forEach((p, i) => {
+    const y = 100 + i * 56;
+    ctx.fillStyle = '#0ecb81'; ctx.beginPath(); ctx.arc(44, y - 6, 8, 0, 7); ctx.fill();
+    ctx.fillStyle = '#e6e9ec'; ctx.font = '500 26px system-ui, sans-serif';
+    ctx.fillText((i + 1) + '.  ' + p, 66, y);
+  });
+  ctx.fillStyle = '#8a94a3'; ctx.font = '500 22px system-ui, sans-serif';
+  ctx.fillText('Link hanya di slide akhir · 1 link/hari/akun · preview mati', 28, H - 20);
+  tex.needsUpdate = true;
+}
+function paintVidMain(s) {
+  const { ctx, canvas, tex } = s.userData, W = canvas.width, H = canvas.height;
+  const V = SNAPSHOT.video;
+  paintScreenBase(ctx, W, H, 'ZUPIN MEDIA VIDEO — ' + V.channel, ACCENT_CSS.video);
+  ctx.font = '500 25px system-ui, sans-serif'; ctx.fillStyle = '#2e86ff';
+  ctx.fillText(V.dest + '   ·   ' + V.schedule, 28, 96);
+  V.latest.forEach((v, i) => {
+    const y = 150 + i * 104, x = 28;
+    ctx.fillStyle = '#161b22'; ctx.fillRect(x, y, W - 56, 88);
+    ctx.fillStyle = '#2e86ff'; ctx.fillRect(x, y, 6, 88);
+    ctx.fillStyle = '#e6e9ec'; ctx.font = '700 30px system-ui, sans-serif';
+    ctx.fillText(v.t, x + 24, y + 34);
+    ctx.fillStyle = '#8a94a3'; ctx.font = '500 24px system-ui, sans-serif';
+    ctx.fillText(v.d, x + 24, y + 66);
+  });
+  ctx.fillStyle = '#8a94a3'; ctx.font = '500 22px system-ui, sans-serif';
+  ctx.fillText(V.note, 28, H - 20);
+  tex.needsUpdate = true;
+}
+function paintVidPipe(s) {
+  const { ctx, canvas, tex } = s.userData, W = canvas.width, H = canvas.height;
+  paintScreenBase(ctx, W, H, 'PIPELINE PRODUKSI', ACCENT_CSS.video);
+  const steps = ['1  Riset + naskah anatomi', '2  VO clone Bodi (ZONOS)', '3  Render film 35–45 dtk', '4  Watermark @keposebentarid', '5  Jadwal Repliz 07:00 / 18:00', '6  Tayang YT + TikTok'];
+  steps.forEach((st, i) => {
+    const y = 100 + i * 52;
+    ctx.fillStyle = '#2e86ff'; ctx.font = '700 26px system-ui, sans-serif';
+    ctx.fillText(st, 28, y);
+  });
+  tex.needsUpdate = true;
+}
+function paintAll(tradeData, live) {
+  const d = Object.assign({}, SNAPSHOT.trade, tradeData || {});
+  paintTradeMain(screens.trade_main, d);
+  paintMarket(screens.trade_desk_a_1, live);
+  paintMarket(screens.trade_desk_b_1, live);
+  paintTradeStatus(screens.trade_desk_a_2, d);
+  paintTradeStatus(screens.trade_desk_b_2, d);
+  paintAffMain(screens.affiliate_main);
+  paintAffProducts(screens.affiliate_desk_a_1);
+  paintAffProducts(screens.affiliate_desk_b_1);
+  paintAffSchedule(screens.affiliate_desk_a_2);
+  paintAffSchedule(screens.affiliate_desk_b_2);
+  paintVidMain(screens.video_main);
+  paintVidPipe(screens.video_desk_a_1);
+  paintVidPipe(screens.video_desk_b_1);
+  paintVidPipe(screens.video_desk_a_2);
+  paintVidPipe(screens.video_desk_b_2);
+}
+
+function paintAffSchedule(s) {
+  const { ctx, canvas, tex } = s.userData, W = canvas.width, H = canvas.height;
+  const A = SNAPSHOT.affiliate;
+  paintScreenBase(ctx, W, H, 'JADWAL + ATURAN', ACCENT_CSS.affiliate);
+  const lines = [
+    ['07:00', 'Value / engagement — tanpa link'],
+    ['11:30', 'Value / engagement — tanpa link'],
+    ['18:00', 'Affiliate — 1 link, slide akhir'],
+    ['Format', 'ATM Jurnalsibapak · 12 bagian'],
+    ['Gaya', 'Storytelling, bukan hard-selling'],
+    ['Like silang', '3 akun like tiap postingan'],
+    ['Target', '100rb views · 1.000 klik/hari']];
+  ctx.font = '500 24px system-ui, sans-serif';
+  lines.forEach(([k, v], i) => {
+    const y = 96 + i * 46;
+    ctx.fillStyle = '#f0b90b'; ctx.font = '700 24px system-ui, sans-serif';
+    ctx.fillText(k, 28, y);
+    ctx.fillStyle = '#e6e9ec'; ctx.font = '500 24px system-ui, sans-serif';
+    ctx.fillText(v, 150, y);
+  });
+  tex.needsUpdate = true;
+}
+
+/* ---------- LIVE DATA ---------- */
+let tradeData = null, liveMarket = null;
+function rsi(closes, period = 14) {
+  if (closes.length < period + 1) return null;
+  let g = 0, l = 0;
+  for (let i = 1; i <= period; i++) { const ch = closes[i] - closes[i - 1]; ch >= 0 ? g += ch : l -= ch; }
+  let ag = g / period, al = l / period;
+  for (let j = period + 1; j < closes.length; j++) {
+    const c = closes[j] - closes[j - 1];
+    if (c >= 0) { ag = (ag * (period - 1) + c) / period; al = (al * (period - 1)) / period; }
+    else { ag = (ag * (period - 1)) / period; al = (al * (period - 1) - c) / period; }
+  }
+  return al === 0 ? 100 : 100 - (100 / (1 + ag / al));
+}
+async function fetchLive() {
+  try {
+    const r = await fetch('data.json?t=' + Date.now());
+    if (r.ok) {
+      const d = await r.json();
+      tradeData = { equity: d.equity, peak: d.peak, wins: d.wins, losses: d.losses,
+        trades: d.trades.length, tradeList: d.trades, updated: d.updatedLabel,
+        status: d.status || 'FLAT' };
+    }
+  } catch (e) { /* keep snapshot */ }
+  try {
+    const syms = COINS.map(c => c + 'USDT');
+    const t = await fetch('https://data-api.binance.vision/api/v3/ticker/24hr?symbols=' + encodeURIComponent(JSON.stringify(syms))).then(r => r.json());
+    const live = {};
+    t.forEach(x => { live[x.symbol.replace('USDT', '')] = { price: parseFloat(x.lastPrice), chg: parseFloat(x.priceChangePercent) }; });
+    await Promise.all(COINS.map(async sym => {
+      try {
+        const k = await fetch('https://data-api.binance.vision/api/v3/klines?symbol=' + sym + 'USDT&interval=5m&limit=60').then(r => r.json());
+        live[sym].rsi = rsi(k.map(c => parseFloat(c[4])), 14);
+      } catch (e) { /* keep snapshot rsi */ }
+    }));
+    liveMarket = live;
+  } catch (e) { /* keep snapshot */ }
+  paintAll(tradeData, liveMarket);
+}
+
+/* ---------- CAMERA / NAVIGATION ---------- */
+const VIEWS = {
+  overview: { pos: [0, 13, 24], tgt: [0, 0.5, -2], name: 'Zupin Office', sub: 'Trade · Affiliate · Video — 3 ruangan' },
+  trade: { pos: [-12, 5.2, 5.5], tgt: [-12, 1.4, -6], name: 'Ruangan 1 — Zupin Trade', sub: 'Paper trading BTC futures · equity $122.50 · target $500' },
+  affiliate: { pos: [0, 5.2, 5.5], tgt: [0, 1.4, -6], name: 'Ruangan 2 — Zupin Media Affiliate', sub: 'Threads × Shopee · 3 akun · target 100rb views' },
+  video: { pos: [12, 5.2, 5.5], tgt: [12, 1.4, -6], name: 'Ruangan 3 — Zupin Media Video', sub: 'Kepo Sebentar · 2 video/hari · 07:00 + 18:00 WIB' },
+};
+let fly = null;
+function flyTo(room) {
+  const v = VIEWS[room];
+  fly = { t: 0, dur: 1.4,
+    p0: camera.position.clone(), p1: new THREE.Vector3(...v.pos),
+    t0: controls.target.clone(), t1: new THREE.Vector3(...v.tgt) };
+  document.getElementById('roomName').textContent = v.name;
+  document.getElementById('roomSub').textContent = v.sub;
+  document.querySelectorAll('#ui .btn[data-room]').forEach(b =>
+    b.classList.toggle('active', b.dataset.room === room));
+}
+document.querySelectorAll('#ui .btn[data-room]').forEach(b =>
+  b.addEventListener('click', () => flyTo(b.dataset.room)));
+document.getElementById('btn2d').addEventListener('click', () => { location.href = 'trade.html'; });
+const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
+renderer.domElement.addEventListener('click', ev => {
+  ptr.x = (ev.clientX / innerWidth) * 2 - 1;
+  ptr.y = -(ev.clientY / innerHeight) * 2 + 1;
+  ray.setFromCamera(ptr, camera);
+  const hit = ray.intersectObjects(roomFloors, false)[0];
+  if (hit) flyTo(hit.object.userData.room);
+});
+
+/* ---------- CLOCK / LOOP ---------- */
+function tickClock() {
+  try {
+    document.getElementById('clockTime').textContent =
+      new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).format(new Date());
+  } catch (e) { /* noop */ }
+}
+const ease = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const clock = new THREE.Clock();
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.05);
+  if (fly) {
+    fly.t += dt / fly.dur;
+    const k = ease(Math.min(fly.t, 1));
+    camera.position.lerpVectors(fly.p0, fly.p1, k);
+    controls.target.lerpVectors(fly.t0, fly.t1, k);
+    if (fly.t >= 1) fly = null;
+  }
+  controls.update();
+  renderer.render(scene, camera);
+}
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+
+/* ---------- START ---------- */
+paintAll(null, null);
+fetchLive();
+setInterval(fetchLive, 30000);
+tickClock(); setInterval(tickClock, 1000);
+animate();
+</script>
+</body></html>

@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paper Trading — BTC Top-20 Futures | zupin.tech</title>
+<style>
+:root{--bg:#0b0e11;--panel:#12161c;--panel2:#161b22;--line:#1f2630;--txt:#e6e9ec;--mut:#8a94a3;--dim:#5c6675;
+--grn:#0ecb81;--red:#f6465d;--amb:#f0b90b;--blu:#2e86ff}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.num,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
+.wrap{max-width:1080px;margin:0 auto;padding:20px 16px 56px}
+header{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 16px;padding:6px 2px 18px;border-bottom:1px solid var(--line);margin-bottom:18px}
+h1{font-size:19px;font-weight:650;letter-spacing:.01em}
+h1 span{color:var(--mut);font-weight:500}
+.live{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--grn);
+border:1px solid #123f31;background:#0d1f18;padding:3px 9px;border-radius:999px;text-transform:uppercase}
+.live i{width:7px;height:7px;border-radius:50%;background:var(--grn);animation:pl 1.6s infinite}
+@keyframes pl{0%,100%{opacity:1}50%{opacity:.25}}
+.clock{margin-left:auto;color:var(--mut);font-size:12.5px}
+.clock b{color:var(--txt);font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:13px 14px}
+.card .l{font-size:10.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--mut)}
+.card .v{font-size:24px;font-weight:650;margin-top:5px;letter-spacing:-.01em}
+.card .s{font-size:11.5px;color:var(--mut);margin-top:2px}
+.grn{color:var(--grn)} .red{color:var(--red)} .mut{color:var(--mut)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:12px}
+.panel h2{font-size:13px;font-weight:650;letter-spacing:.02em;margin-bottom:12px;display:flex;align-items:center;gap:10px}
+.panel h2 .tag{margin-left:auto;font-size:10.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--mut)}
+.bar{height:8px;background:#1a2029;border-radius:5px;overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--grn);width:24.5%}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);text-align:left;
+padding:6px 8px;border-bottom:1px solid var(--line)}
+td{padding:7px 8px;border-bottom:1px solid #171c23;text-align:left}
+td.num,th.num{text-align:right}
+.tscroll{max-height:1070px;overflow-y:auto;overflow-x:auto;scrollbar-width:thin;scrollbar-color:#2a3340 transparent}
+.tscroll::-webkit-scrollbar{width:8px;height:8px}
+.tscroll::-webkit-scrollbar-thumb{background:#2a3340;border-radius:4px}
+.tscroll::-webkit-scrollbar-track{background:transparent}
+.tscroll thead th{position:sticky;top:0;background:var(--panel);z-index:1}
+.pill{display:inline-block;min-width:34px;text-align:center;font-size:11px;font-weight:700;padding:2px 7px;border-radius:5px}
+.pill.win{color:var(--grn);background:rgba(14,203,129,.12)}
+.pill.loss{color:var(--red);background:rgba(246,70,93,.12)}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:4px 24px;font-size:13px}
+.kv div{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #171c23}
+.kv span{color:var(--mut)}
+.note{font-size:12px;color:var(--mut);line-height:1.65}
+.foot{margin-top:18px;padding-top:14px;border-top:1px solid var(--line);font-size:11.5px;color:var(--dim);line-height:1.6}
+#mkt td.up{color:var(--grn)} #mkt td.dn{color:var(--red)}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+@media(max-width:760px){.grid{grid-template-columns:repeat(2,1fr)}.card .v{font-size:20px}.clock{margin-left:0}}
+</style></head><body><div class="wrap">
+<header>
+<h1>Paper Trading <span>/ BTC Top-20 Futures</span></h1>
+<span class="live"><i></i>Market Live</span>
+<a href="./" style="font-size:12px;font-weight:700;color:var(--grn);text-decoration:none;border:1px solid #123f31;background:#0d1f18;padding:4px 10px;border-radius:999px">3D Office &rarr;</a>
+<span class="clock">WIB <b class="mono" id="clock">--:--:--</b> &nbsp;·&nbsp; Data trade: <b id="updLabel">28 Nov 2026, 15:46 WIB</b></span>
+</header>
+
+<section class="grid">
+<div class="card"><div class="l">Equity</div><div class="v num" id="kEq">$122.50</div><div class="s">dari $100.00 &middot; <span class="grn">+$22.50 (+22.5%)</span></div></div>
+<div class="card"><div class="l">Peak Equity</div><div class="v num">$137.50</div><div class="s">24 Nov 2026 &middot; trade #17</div></div>
+<div class="card"><div class="l">Win Rate</div><div class="v num">39.5%</div><div class="s">17W / 26L &middot; 43 trade</div></div>
+<div class="card"><div class="l">Avg Win / Loss</div><div class="v num" style="font-size:19px">+$5.91 / &minus;$3.00</div><div class="s">EV +$0.52/trade &middot; v6 EV +$0.86</div></div>
+<div class="card"><div class="l">Target $500</div><div class="v num">24.5%</div><div class="s">sisa $377.50 &middot; stop $70</div></div>
+<div class="card"><div class="l">Posisi</div><div class="v" style="font-size:19px">FLAT</div><div class="s">M4 cooldown s/d 15:35 WIB</div></div>
+</section>
+
+<section class="panel"><h2>Equity Curve <span class="tag">Trade #0 &ndash; #43 &middot; 22&ndash;28 Nov 2026</span></h2>
+<svg viewBox="0 0 960 320" style="width:100%;height:auto;display:block" role="img" aria-label="Kurva equity">
+<defs><linearGradient id="ag" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0%" stop-color="#0ecb81" stop-opacity="0.25"/><stop offset="100%" stop-color="#0ecb81" stop-opacity="0"/>
+</linearGradient></defs>
+<line x1="52" y1="236.8" x2="942" y2="236.8" stroke="#1e242e" stroke-width="1"/><text x="44" y="240.8" text-anchor="end" font-size="11" fill="#5c6675">$100</text><line x1="52" y1="185.7" x2="942" y2="185.7" stroke="#1e242e" stroke-width="1"/><text x="44" y="189.7" text-anchor="end" font-size="11" fill="#5c6675">$110</text><line x1="52" y1="134.5" x2="942" y2="134.5" stroke="#1e242e" stroke-width="1"/><text x="44" y="138.5" text-anchor="end" font-size="11" fill="#5c6675">$120</text><line x1="52" y1="83.4" x2="942" y2="83.4" stroke="#1e242e" stroke-width="1"/><text x="44" y="87.4" text-anchor="end" font-size="11" fill="#5c6675">$130</text><line x1="52" y1="32.2" x2="942" y2="32.2" stroke="#1e242e" stroke-width="1"/><text x="44" y="36.2" text-anchor="end" font-size="11" fill="#5c6675">$140</text>
+<line x1="52" y1="236.8" x2="942" y2="236.8" stroke="#3a4350" stroke-width="1" stroke-dasharray="4 4"/>
+<polygon points="52.0,236.8 52.0,236.8 72.7,206.2 93.4,221.5 114.1,236.8 134.8,213.8 155.5,229.2 176.2,244.5 196.9,259.9 217.6,229.2 238.3,244.5 259.0,213.8 279.7,183.1 300.4,152.4 321.1,167.8 341.8,137.1 362.5,106.4 383.2,75.7 403.9,45.0 424.6,60.4 445.3,75.7 466.0,91.1 486.7,106.4 507.3,75.7 528.0,91.1 548.7,106.4 569.4,121.8 590.1,137.1 610.8,152.4 631.5,121.8 652.2,137.1 672.9,152.4 693.6,167.8 714.3,183.1 735.0,152.4 755.7,121.8 776.4,137.1 797.1,152.4 817.8,121.8 838.5,91.1 859.2,106.4 879.9,121.8 900.6,137.1 921.3,106.4 942.0,121.8 942.0,288.0 52.0,288.0" fill="url(#ag)"/>
+<polyline points="52.0,236.8 72.7,206.2 93.4,221.5 114.1,236.8 134.8,213.8 155.5,229.2 176.2,244.5 196.9,259.9 217.6,229.2 238.3,244.5 259.0,213.8 279.7,183.1 300.4,152.4 321.1,167.8 341.8,137.1 362.5,106.4 383.2,75.7 403.9,45.0 424.6,60.4 445.3,75.7 466.0,91.1 486.7,106.4 507.3,75.7 528.0,91.1 548.7,106.4 569.4,121.8 590.1,137.1 610.8,152.4 631.5,121.8 652.2,137.1 672.9,152.4 693.6,167.8 714.3,183.1 735.0,152.4 755.7,121.8 776.4,137.1 797.1,152.4 817.8,121.8 838.5,91.1 859.2,106.4 879.9,121.8 900.6,137.1 921.3,106.4 942.0,121.8" fill="none" stroke="#0ecb81" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="403.9" cy="45.0" r="4.5" fill="#0ecb81" stroke="#0b0e11" stroke-width="2"/>
+<text x="403.9" y="33.0" text-anchor="middle" font-size="12" font-weight="600" fill="#0ecb81">Peak $137.50 &middot; #17</text>
+<circle cx="942.0" cy="121.8" r="4.5" fill="#e6e9ec" stroke="#0b0e11" stroke-width="2"/>
+<text x="942.0" y="109.8" text-anchor="end" font-size="12" font-weight="600" fill="#e6e9ec">$122.50 &middot; #43</text>
+<text x="52.0" y="226.8" font-size="12" font-weight="600" fill="#8a94a3">$100 awal</text>
+<text x="52" y="312" font-size="11" fill="#5c6675">Trade #0</text>
+<text x="942" y="312" font-size="11" fill="#5c6675" text-anchor="end">Trade #43</text>
+</svg>
+<div style="margin-top:12px"><div class="bar"><i></i></div>
+<p class="note" style="margin-top:8px">Progress ke target $500: <b style="color:var(--txt)">24.5%</b> &middot; $122.50 dari $500. Target naik +$100 setiap tercapai. Garis putus-putus = modal awal $100.</p></div>
+</section>
+
+<section class="panel"><h2>Market — Live dari Binance <span class="tag" id="mktStatus">menghubungkan&hellip;</span></h2>
+<table id="mkt"><thead><tr><th>Coin</th><th class="num">Harga (USDT)</th><th class="num">24j</th><th class="num">RSI 5m</th><th>Rezim</th></tr></thead>
+<tbody id="mktBody"><tr><td colspan="5" class="mut">Memuat harga live&hellip;</td></tr></tbody></table>
+<p class="note" style="margin-top:10px">Harga &amp; RSI dihitung langsung di browser kamu dari Binance public API, refresh tiap 30 detik. Kalau koneksi ke Binance gagal, tampil nilai snapshot terakhir.</p>
+</section>
+
+<section class="panel"><h2>Strategi Aktif — v6 <span class="tag">Mean-Reversion &middot; M1&ndash;M4</span></h2>
+<div class="kv">
+<div><span>Setup</span><b>MR RSI14 30 / 70 di range edge</b></div>
+<div><span>Coin</span><b>ENA &middot; DOGE &middot; SUI &middot; XRP &middot; LINK</b></div>
+<div><span>Entry / SL / TP</span><b class="mono">next open / 0.60% / 1.20%</b></div>
+<div><span>Risiko / Reward</span><b class="mono">$3 / +$6 &middot; RR 1:2</b></div>
+<div><span>M1 — Rejection</span><b>close harus di sisi range</b></div>
+<div><span>M2 — Breakout pause</span><b>3+ coin di atas high &rarr; short pause</b></div>
+<div><span>M3 — SL lebar</span><b>0.60% agar survive candle entry</b></div>
+<div><span>M4 — Cooldown</span><b>3 jam setelah SL + post-mortem</b></div>
+<div><span>Checkpoint</span><b>trade #46 vs EV v5 +$0.72</b></div>
+<div><span>Deadline</span><b>30 Des 2026, 08:26 WIB</b></div>
+</div></section>
+
+<section class="panel"><h2>Per Strategi — Live <span class="tag">Forward Test</span></h2>
+<table><thead><tr><th>Strategi</th><th>Trade</th><th class="num">W</th><th class="num">L</th><th class="num">WR</th><th class="num">Net</th><th class="num">EV/trade</th></tr></thead><tbody>
+<tr><td>v3 &middot; MR + breakout</td><td class="mono">#1&ndash;#5</td><td class="num">2</td><td class="num">3</td><td class="num">40.0%</td><td class="num">+$1.50</td><td class="num">+$0.30</td></tr>
+<tr><td>v4 &middot; konfirmasi + swing SL</td><td class="mono">#6&ndash;#7</td><td class="num">0</td><td class="num">2</td><td class="num">0%</td><td class="num">&minus;$6.00</td><td class="num">&minus;$3.00</td></tr>
+<tr><td>v5 &middot; MR murni, SL 0.30% / TP 0.60%</td><td class="mono">#8&ndash;#36</td><td class="num">12</td><td class="num">17</td><td class="num">41.4%</td><td class="num">+$21.00</td><td class="num">+$0.72</td></tr>
+<tr><td><b>v6 &middot; aktif</b> — MR + M1&ndash;M4, SL 0.60% / TP 1.20%</td><td class="mono">#37&ndash;#43</td><td class="num">3</td><td class="num">4</td><td class="num">42.9%</td><td class="num">+$6.00</td><td class="num">+$0.86</td></tr>
+<tr><td><b>Total</b></td><td class="mono"><b>#1&ndash;#43</b></td><td class="num"><b>17</b></td><td class="num"><b>26</b></td><td class="num"><b>39.5%</b></td><td class="num"><b>+$22.50</b></td><td class="num"><b>+$0.52</b></td></tr>
+</tbody></table></section>
+
+<section class="panel"><h2>Riwayat Trade <span class="tag">43 trade &middot; terbaru di atas &middot; scroll untuk riwayat lama</span></h2>
+<div class="tscroll"><table><thead><tr><th class="num">#</th><th>Ver.</th><th>Coin</th><th>Arah</th><th>Hasil</th><th class="num">PNL</th><th class="num">Equity</th></tr></thead>
+<tbody>
+<tr><td class="num">43</td><td>v6</td><td>DOGE</td><td>LONG</td><td><span class="pill loss">SL</span></td><td class="num loss">$-3.00</td><td class="num">$122.50</td></tr>
+<tr><td class="num">42</td><td>v6</td><td>DOGE</td><td>SHORT</td><td><span class="pill win">TP</span></td><td class="num win">+$6.00</td><td class="num">$125.50</td></tr>
+<tr><td class="num">41</td><td>v6</td><td>SUI</td><td>LONG</td><td><span class="pill loss">SL</span></td><td class="num loss">$-3.00</td><td class="num">$119.50</td></tr>
+<tr><td class="num">40</td><td>v6</td><td>XRP</td><td>SHORT</td><td><span class="pill loss">SL</span></td><td class="num loss">$-3.00</td><td class="num">$122.50</td></tr>
+<tr><td class="num">39</td><td>v6</td><td>ENA</td><td>SHORT</td><td><span class="pill loss">SL</span></td><td class="num loss">$-3.00</td><td class="num">$125.50</td></tr>
+<tr><td class="num">38</td><td>v6</td><td>SUI</td><td>SHORT</td><td><span class="pill win">TP</span></td><td class="num win">+$6.00</td><td class="num">$128.50</td></tr>
+<tr><td class="num">37</td><td>v6</td><td>LINK</td><td>SHORT</td><td><span class="pill win">TP</span></td><td class="num win">+$6.00</td><td class="num">$122.50</td></tr>
+<tr><td class="num">36</td><td>v5</td><td>LINK</td><td>SHORT</td><td><span class="pill loss">SL</span></td><td class="num loss">$-3.00</td><td class="num">$116.50</td></tr>
+<tr><td class="num">35</td><td>v5</td><td>SUI</td><td>SHORT</td><td><span class="pill loss">SL</span></td><td class="num loss">$-3.00</td><td class="num">$119.50</td></tr>
+<tr><td class="num">34</td><td>v5</td><td>ENA</td><td>SHORT</td><td><span class="pill win">TP</span></td><td class="num win">+$6.00</td><td class="num">$122.50</td></tr>
+<tr><td class="num">33</td><td>v5</td><td>ENA</td><td>SHORT</td><td><span class="pill win">TP</span></td><td class="num win">+$6.00</td><td class="num">$116.50</td></tr>
+<tr><td class="num">32</td><td>v5</td><td>ENA</td><td>SHORT</td><td><span class="pill loss">SL</span></td><td class="num loss">$-3.00</td><td class="num">$110.50</td></tr>
+<tr><td class="num">31</td><td>v5</td><td>ENA</td><td>SHORT</td><td><span class="pill loss">SL</span></td><td class="num loss">$-3.00</td><td class="num">$113.50</td></tr>
+<tr><td class="num">30</td><td>v5</td><td>ENA</td><td>SHORT</td><td><span class="pill loss">SL</span></td><td class="num loss">$-3.00</td><td class="num">$116.50</td></tr>
+<tr><td class="num">29</td><td>v5</td><td>SUI</td><td>SHORT</td><td><span class="pill loss">SL</span></td><td class="num loss">$-3.00</td><td class="num">$119.50</td></tr>
+<tr><td class="num">28</td><td>v5</td><td>ENA</td><td>LONG</td><td><span class="pill win">TP</span></td><td class="num win">+$6.00</td><td class="num">$122.50</td></tr>
+<tr><td class="num">27</td><td>v5</td><td>XRP</td><td>LONG</td><td><span class="pill loss">SL</span></td><td class="num loss">$-3.00</td><td class="num">$116.50</td></tr>
+<tr><td class="num">26</td><td>v5</td><td>DOGE</td><td>LONG</td><td><span class="pill loss">SL</span></td><td class="num loss">$-3.00</td><td class="num">$119.50</td></tr>
+<tr><td class="num">25</td><td>v5</td><td>XRP</td><td>LONG</td><td><span class="pill loss">SL</span></td><td class="num loss">$-3.00</td><td class="num">$122.50</td></tr>
+<tr><td class="num">24</td><td>v5</td><td>DOGE</td><td>LONG</td><td><span class="pill loss">SL</span></td><td class="num loss">$-3.00</td><td class="num">$125.50</td></tr>
+<tr><td class="num">23</td><td>v5</td><td>LINK</td><td>LONG</td><td><span class="pill loss">SL</span></td><td class="num loss">$-3.00</td><td class="num">$128.50</td></tr>
+<tr><td class="num">22</td><td>v5</td><td>XRP</td><td>LONG</td><td><span class="pill win">TP</span></td><td class="num win">+$6.00</td><td class="num">$131.50</td></tr>
+<tr><td class="num">21</td><td>v5</td><td>XRP</td><td>LONG</td><td><span class="pill loss">SL</span></td><td class="num loss">$-3.00</td><td class="num">$125.50</td></tr>
+<tr><td class="num">20</td><td>v5</td><td>SUI</td><td>LONG</td><td><span class="pill loss">SL</span></td><td class="num loss">$-3.00</td><td class="num">$128.50</td></tr>
+<tr><td class="num">19</td><td>v5</td><td>XRP</td><td>LONG</td><td><span class="pill loss">SL</span></td><td class="num loss">$-3.00</td><td class="num">$131.50</td></tr>
+<tr><td class="num">18</td><td>v5</td><td>XRP</td><td>LONG</td><td><span class="pill loss">SL</span></td><td class="num loss">$-3.00</td><td class="num">$134.50</td></tr>
+<tr><td class="num">17</td><td>v5</td><td>ENA</td><td>SHORT</td><td><span class="pill win">TP</span></td><td class="num win">+$6.00</td><td class="num">$137.50</td></tr>
+<tr><td class="num">16</td><td>v5</td><td>XRP</td><td>SHORT</td><td><span class="pill win">TP</span></td><td class="num win">+$6.00</td><td class="num">$131.50</td></tr>
+<tr><td class="num">15</td><td>v5</td><td>XRP</td><td>LONG</td><td><span class="pill win">TP</span></td><td class="num win">+$6.00</td><td class="num">$125.50</td></tr>
+<tr><td class="num">14</td><td>v5</td><td>ENA</td><td>LONG</td><td><span class="pill win">TP</span></td><td class="num win">+$6.00</td><td class="num">$119.50</td></tr>
+<tr><td class="num">13</td><td>v5</td><td>ENA</td><td>LONG</td><td><span class="pill loss">SL</span></td><td class="num loss">$-3.00</td><td class="num">$113.50</td></tr>
+<tr><td class="num">12</td><td>v5</td><td>SUI</td><td>SHORT</td><td><span class="pill win">TP</span></td><td class="num win">+$6.00</td><td class="num">$116.50</td></tr>
+<tr><td class="num">11</td><td>v5</td><td>LINK</td><td>SHORT</td><td><span class="pill win">TP</span></td><td class="num win">+$6.00</td><td class="num">$110.50</td></tr>
+<tr><td class="num">10</td><td>v5</td><td>SUI</td><td>LONG</td><td><span class="pill win">TP</span></td><td class="num win">+$6.00</td><td class="num">$104.50</td></tr>
+<tr><td class="num">9</td><td>v5</td><td>SUI</td><td>LONG</td><td><span class="pill loss">SL</span></td><td class="num loss">$-3.00</td><td class="num">$98.50</td></tr>
+<tr><td class="num">8</td><td>v5</td><td>SUI</td><td>LONG</td><td><span class="pill win">TP</span></td><td class="num win">+$6.00</td><td class="num">$101.50</td></tr>
+<tr><td class="num">7</td><td>v4</td><td>NEAR</td><td>LONG</td><td><span class="pill loss">SL</span></td><td class="num loss">$-3.00</td><td class="num">$95.50</td></tr>
+<tr><td class="num">6</td><td>v4</td><td>NEAR</td><td>LONG</td><td><span class="pill loss">SL</span></td><td class="num loss">$-3.00</td><td class="num">$98.50</td></tr>
+<tr><td class="num">5</td><td>v3</td><td>LINK</td><td>SHORT</td><td><span class="pill loss">SL</span></td><td class="num loss">$-3.00</td><td class="num">$101.50</td></tr>
+<tr><td class="num">4</td><td>v3</td><td>NEAR</td><td>LONG</td><td><span class="pill win">TP</span></td><td class="num win">+$4.50</td><td class="num">$104.50</td></tr>
+<tr><td class="num">3</td><td>v3</td><td>ENA</td><td>SHORT</td><td><span class="pill loss">SL</span></td><td class="num loss">$-3.00</td><td class="num">$100.00</td></tr>
+<tr><td class="num">2</td><td>v3</td><td>XRP</td><td>LONG</td><td><span class="pill loss">SL</span></td><td class="num loss">$-3.00</td><td class="num">$103.00</td></tr>
+<tr><td class="num">1</td><td>v3</td><td>SUI</td><td>SHORT</td><td><span class="pill win">TP</span></td><td class="num win">+$6.00</td><td class="num">$106.00</td></tr>
+
+</tbody></table></div></section>
+
+<p class="foot">Sumber: tracker paper trading (data Binance) &middot; Harga live via Binance public API langsung dari browser &middot;
+Riwayat trade &amp; equity diperbarui otomatis setiap ada trade baru — file data.json di repo yang sama &middot;
+Paper trading only. Bukan uang asli, bukan saran beli/jual. &middot; zupin.tech</p>
+</div>
+<script>
+var SNAPSHOT = {"updatedAt": "2026-11-28T15:46:34+07:00", "updatedLabel": "28 Nov 2026, 15:46 WIB", "equity": 122.5, "peak": 137.5, "target": 500, "start": 100.0, "trades": [{"n": 1, "v": "v3", "coin": "SUI", "dir": "SHORT", "result": "TP", "pnl": 6.0, "eq": 106.0}, {"n": 2, "v": "v3", "coin": "XRP", "dir": "LONG", "result": "SL", "pnl": -3.0, "eq": 103.0}, {"n": 3, "v": "v3", "coin": "ENA", "dir": "SHORT", "result": "SL", "pnl": -3.0, "eq": 100.0}, {"n": 4, "v": "v3", "coin": "NEAR", "dir": "LONG", "result": "TP", "pnl": 4.5, "eq": 104.5}, {"n": 5, "v": "v3", "coin": "LINK", "dir": "SHORT", "result": "SL", "pnl": -3.0, "eq": 101.5}, {"n": 6, "v": "v4", "coin": "NEAR", "dir": "LONG", "result": "SL", "pnl": -3.0, "eq": 98.5}, {"n": 7, "v": "v4", "coin": "NEAR", "dir": "LONG", "result": "SL", "pnl": -3.0, "eq": 95.5}, {"n": 8, "v": "v5", "coin": "SUI", "dir": "LONG", "result": "TP", "pnl": 6.0, "eq": 101.5}, {"n": 9, "v": "v5", "coin": "SUI", "dir": "LONG", "result": "SL", "pnl": -3.0, "eq": 98.5}, {"n": 10, "v": "v5", "coin": "SUI", "dir": "LONG", "result": "TP", "pnl": 6.0, "eq": 104.5}, {"n": 11, "v": "v5", "coin": "LINK", "dir": "SHORT", "result": "TP", "pnl": 6.0, "eq": 110.5}, {"n": 12, "v": "v5", "coin": "SUI", "dir": "SHORT", "result": "TP", "pnl": 6.0, "eq": 116.5}, {"n": 13, "v": "v5", "coin": "ENA", "dir": "LONG", "result": "SL", "pnl": -3.0, "eq": 113.5}, {"n": 14, "v": "v5", "coin": "ENA", "dir": "LONG", "result": "TP", "pnl": 6.0, "eq": 119.5}, {"n": 15, "v": "v5", "coin": "XRP", "dir": "LONG", "result": "TP", "pnl": 6.0, "eq": 125.5}, {"n": 16, "v": "v5", "coin": "XRP", "dir": "SHORT", "result": "TP", "pnl": 6.0, "eq": 131.5}, {"n": 17, "v": "v5", "coin": "ENA", "dir": "SHORT", "result": "TP", "pnl": 6.0, "eq": 137.5}, {"n": 18, "v": "v5", "coin": "XRP", "dir": "LONG", "result": "SL", "pnl": -3.0, "eq": 134.5}, {"n": 19, "v": "v5", "coin": "XRP", "dir": "LONG", "result": "SL", "pnl": -3.0, "eq": 131.5}, {"n": 20, "v": "v5", "coin": "SUI", "dir": "LONG", "result": "SL", "pnl": -3.0, "eq": 128.5}, {"n": 21, "v": "v5", "coin": "XRP", "dir": "LONG", "result": "SL", "pnl": -3.0, "eq": 125.5}, {"n": 22, "v": "v5", "coin": "XRP", "dir": "LONG", "result": "TP", "pnl": 6.0, "eq": 131.5}, {"n": 23, "v": "v5", "coin": "LINK", "dir": "LONG", "result": "SL", "pnl": -3.0, "eq": 128.5}, {"n": 24, "v": "v5", "coin": "DOGE", "dir": "LONG", "result": "SL", "pnl": -3.0, "eq": 125.5}, {"n": 25, "v": "v5", "coin": "XRP", "dir": "LONG", "result": "SL", "pnl": -3.0, "eq": 122.5}, {"n": 26, "v": "v5", "coin": "DOGE", "dir": "LONG", "result": "SL", "pnl": -3.0, "eq": 119.5}, {"n": 27, "v": "v5", "coin": "XRP", "dir": "LONG", "result": "SL", "pnl": -3.0, "eq": 116.5}, {"n": 28, "v": "v5", "coin": "ENA", "dir": "LONG", "result": "TP", "pnl": 6.0, "eq": 122.5}, {"n": 29, "v": "v5", "coin": "SUI", "dir": "SHORT", "result": "SL", "pnl": -3.0, "eq": 119.5}, {"n": 30, "v": "v5", "coin": "ENA", "dir": "SHORT", "result": "SL", "pnl": -3.0, "eq": 116.5}, {"n": 31, "v": "v5", "coin": "ENA", "dir": "SHORT", "result": "SL", "pnl": -3.0, "eq": 113.5}, {"n": 32, "v": "v5", "coin": "ENA", "dir": "SHORT", "result": "SL", "pnl": -3.0, "eq": 110.5}, {"n": 33, "v": "v5", "coin": "ENA", "dir": "SHORT", "result": "TP", "pnl": 6.0, "eq": 116.5}, {"n": 34, "v": "v5", "coin": "ENA", "dir": "SHORT", "result": "TP", "pnl": 6.0, "eq": 122.5}, {"n": 35, "v": "v5", "coin": "SUI", "dir": "SHORT", "result": "SL", "pnl": -3.0, "eq": 119.5}, {"n": 36, "v": "v5", "coin": "LINK", "dir": "SHORT", "result": "SL", "pnl": -3.0, "eq": 116.5}, {"n": 37, "v": "v6", "coin": "LINK", "dir": "SHORT", "result": "TP", "pnl": 6.0, "eq": 122.5}, {"n": 38, "v": "v6", "coin": "SUI", "dir": "SHORT", "result": "TP", "pnl": 6.0, "eq": 128.5}, {"n": 39, "v": "v6", "coin": "ENA", "dir": "SHORT", "result": "SL", "pnl": -3.0, "eq": 125.5}, {"n": 40, "v": "v6", "coin": "XRP", "dir": "SHORT", "result": "SL", "pnl": -3.0, "eq": 122.5}, {"n": 41, "v": "v6", "coin": "SUI", "dir": "LONG", "result": "SL", "pnl": -3.0, "eq": 119.5}, {"n": 42, "v": "v6", "coin": "DOGE", "dir": "SHORT", "result": "TP", "pnl": 6.0, "eq": 125.5}, {"n": 43, "v": "v6", "coin": "DOGE", "dir": "LONG", "result": "SL", "pnl": -3.0, "eq": 122.5}], "wins": 17, "losses": 26, "avgWin": 5.91, "avgLoss": -3.0, "v6": {"w": 3, "l": 4, "ev": 0.86}, "status": "FLAT", "cooldownUntil": "15:35 WIB", "deadline": "30 Des 2026 08:26 WIB", "marketSnapshot": {"BTC": {"price": 59678.29, "rsi": 44.3}, "ENA": {"price": 0.1024, "rsi": 50.4}, "DOGE": {"price": 0.05682, "rsi": 42.3}, "SUI": {"price": 0.6689, "rsi": 50.9}, "XRP": {"price": 0.9422, "rsi": 38.0}, "LINK": {"price": 9.175, "rsi": 52.4}}};
+var COINS = ["BTC","ENA","DOGE","SUI","XRP","LINK"];
+function fmt(n,d){ if(n==null||isNaN(n)) return "&ndash;"; return n.toLocaleString("en-US",{minimumFractionDigits:(d==null?2:d),maximumFractionDigits:(d==null?2:d)}); }
+function fmtPrice(sym,p){ if(p==null) return "&ndash;"; return sym==="BTC" ? "$"+fmt(p,2) : (p<1 ? "$"+fmt(p,5).replace(/0+$/,"").replace(/\.$/,"") : "$"+fmt(p,4)); }
+function rsi(closes,period){ period=period||14; if(closes.length<period+1) return null;
+  var g=0,l=0; for(var i=1;i<=period;i++){ var ch=closes[i]-closes[i-1]; if(ch>=0) g+=ch; else l-=ch; }
+  var ag=g/period, al=l/period;
+  for(var j=period+1;j<closes.length;j++){ var c=closes[j]-closes[j-1];
+    if(c>=0){ ag=(ag*(period-1)+c)/period; al=(al*(period-1))/period; }
+    else { ag=(ag*(period-1))/period; al=(al*(period-1)-c)/period; } }
+  if(al===0) return 100; return 100-(100/(1+ag/al)); }
+function regime(r){ if(r==null) return "&ndash;"; if(r>=70) return '<span class="red">Overbought</span>'; if(r<=30) return '<span class="grn">Oversold</span>'; return '<span class="mut">Netral</span>'; }
+function renderMarket(snap, live){
+  var tb=document.getElementById("mktBody"); var html="";
+  COINS.forEach(function(sym){
+    var s=(snap&&snap[sym])||{}; var lv=(live&&live[sym])||{};
+    var price=(lv.price!=null?lv.price:s.price);
+    var chg=(lv.chg!=null?lv.chg:null);
+    var r=(lv.rsi!=null?lv.rsi:s.rsi);
+    var chgHtml = chg==null ? '<span class="mut">&ndash;</span>' :
+      '<span class="'+(chg>=0?"grn":"red")+'">'+(chg>=0?"+":"")+chg.toFixed(2)+'%</span>';
+    html+='<tr><td><b>'+sym+'</b>'+(sym==="BTC"?'<span class="mut"> / USDT</span>':"")+'</td>'
+      +'<td class="num mono">'+fmtPrice(sym,price)+'</td>'
+      +'<td class="num mono">'+chgHtml+'</td>'
+      +'<td class="num mono">'+(r==null?"&ndash;":r.toFixed(1))+'</td>'
+      +'<td>'+regime(r)+'</td></tr>';
+  });
+  tb.innerHTML=html;
+}
+async function fetchLive(){
+  var st=document.getElementById("mktStatus");
+  try{
+    var syms=COINS.map(function(c){return c+"USDT";});
+    var t=await fetch("https://data-api.binance.vision/api/v3/ticker/24hr?symbols="+encodeURIComponent(JSON.stringify(syms))).then(function(r){return r.json();});
+    var live={};
+    t.forEach(function(x){ var sym=x.symbol.replace("USDT",""); live[sym]={price:parseFloat(x.lastPrice),chg:parseFloat(x.priceChangePercent)}; });
+    await Promise.all(COINS.map(async function(sym){
+      try{
+        var k=await fetch("https://data-api.binance.vision/api/v3/klines?symbol="+sym+"USDT&interval=5m&limit=60").then(function(r){return r.json();});
+        var closes=k.map(function(c){return parseFloat(c[4]);});
+        live[sym].rsi=rsi(closes,14);
+      }catch(e){}
+    }));
+    renderMarket(SNAPSHOT.marketSnapshot, live);
+    st.textContent="live · Binance · refresh 30 dtk";
+    st.style.color="var(--grn)";
+  }catch(e){
+    renderMarket(SNAPSHOT.marketSnapshot, null);
+    st.textContent="offline · snapshot "+SNAPSHOT.updatedLabel;
+    st.style.color="var(--amb)";
+  }
+}
+function tick(){
+  try{ document.getElementById("clock").textContent=new Intl.DateTimeFormat("id-ID",{timeZone:"Asia/Jakarta",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}).format(new Date()); }catch(e){}
+}
+async function loadData(){
+  try{
+    var r=await fetch("data.json?t="+Date.now());
+    if(!r.ok) return;
+    var d=await r.json();
+    if(d && d.updatedAt && d.updatedAt>SNAPSHOT.updatedAt){
+      document.getElementById("kEq").textContent="$"+d.equity.toFixed(2);
+      document.getElementById("updLabel").textContent=d.updatedLabel||d.updatedAt;
+    }
+  }catch(e){}
+}
+renderMarket(SNAPSHOT.marketSnapshot, null);
+fetchLive(); setInterval(fetchLive,30000);
+tick(); setInterval(tick,1000);
+loadData();
+</script>
+</body></html>

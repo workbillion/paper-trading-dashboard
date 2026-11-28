@@ -138,6 +138,7 @@ td.num,th.num{text-align:right}
 <header>
 <h1>Paper Trading <span>/ BTC Top-20 Futures</span></h1>
 <span class="live"><i></i>Market Live</span>
+<a href="./" style="font-size:12px;font-weight:700;color:var(--grn);text-decoration:none;border:1px solid #123f31;background:#0d1f18;padding:4px 10px;border-radius:999px">3D Office &rarr;</a>
 <span class="clock">WIB <b class="mono" id="clock">--:--:--</b> &nbsp;·&nbsp; Data trade: <b id="updLabel">28 Nov 2026, 15:30 WIB</b></span>
 </header>
 
@@ -281,12 +282,12 @@ toks = {"__N__": str(n_tr), "__W__": str(wins), "__L__": str(losses),
 html = html.replace("__SVG__", svg).replace("__ROWS__", rows_html).replace("__SNAPSHOT__", snap).replace("28 Nov 2026, 15:30 WIB", data["updatedLabel"])
 for _k, _v in toks.items():
     html = html.replace(_k, _v)
-out = os.path.join(BASE, "index.html")
+out = os.path.join(BASE, "trade.html")
 open(out, "w").write(html)
 print("written", out, "bytes:", len(html))
 print(f"verified: {len(trades)} trades, {wins}W/{losses}L, equity ${eq:.2f}, peak ${peak:.2f}")
 
 import shutil
-shutil.copy(os.path.join(BASE, "index.html"), "/home/hatch/workspace/your_files/paper-trading-dashboard/index.html")
+shutil.copy(os.path.join(BASE, "trade.html"), "/home/hatch/workspace/your_files/paper-trading-dashboard/trade.html")
 shutil.copy(os.path.join(BASE, "data.json"), "/home/hatch/workspace/your_files/paper-trading-dashboard/data.json")
 print("copied to your_files")
