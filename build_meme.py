@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Build memecoin dashboard (meme.html + meme_data.json) for zupin.tech.
 Data NYATA saja: state.json + equity_history.json dari ~/workspace/memecoin-paper-trading/.
-- Equity dihitung dari trade tutup yang tercatat (100 + sum PNL). ABORT kalau
-  tidak cocok dengan state equity.
+- Verifikasi: cash + Σ size posisi open (harga entry) + Σ PNL trade tutup
+  harus == $100 (identitas pembukuan). Equity tampil = state.equity (MTM
+  harga live dari scan_meme.py). ABORT kalau pembukuan tidak cocok.
 - Equity curve digambar dari equity_history.json (titik nyata saja).
   Dengan 0 trade, kurvanya 1 titik datar di $100 — itu yang benar, bukan proyeksi.
 - Tidak ada trade palsu, tidak ada harga karangan.
@@ -24,10 +25,20 @@ eq_hist = json.load(open(os.path.join(MEME, "equity_history.json")))
 closed = state.get("closed_trades", [])
 positions = state.get("positions", [])
 
-# --- verifikasi equity: 100 + sum(PNL trade tutup) harus == state equity ---
-eq_calc = round(START + sum(t.get("pnl", 0) for t in closed), 2)
-eq = float(state.get("equity", eq_calc))
-assert abs(eq - eq_calc) < 0.005, f"equity mismatch: state ${eq} vs computed ${eq_calc}"
+# --- verifikasi equity: pembukuan state harus konsisten (tanpa harga live) ---
+# Identitas akuntansi, deterministik dan tidak butuh harga live:
+#   cash + Σ size posisi open (di harga entry) + Σ PNL trade tutup == 100
+# Equity TAMPIL diambil dari state.equity — itu sudah MTM dari harga live
+# Dexscreener yang dihitung scan_meme.py tiap run.
+# Build lama memakai rumus 100 + Σ PNL tutup saja, sehingga ABORT setiap ada
+# posisi open yang MTM-nya bergerak (BADEND 29 Nov 22:56 WIB: state $98.57
+# vs hitungan $100) dan dashboard jadi stale. Rumus itu salah: posisi open
+# bukan $0 dan bukan harga entry di equity — MTM-nya hidup di state.equity.
+book = round(float(state.get("cash", 0)) + sum(p.get("size_usd", 0) for p in positions) + sum(t.get("pnl", 0) for t in closed), 2)
+assert abs(book - START) < 0.005, f"bookkeeping mismatch: cash+open+closed PNL ${book} vs start ${START}"
+if "equity" not in state:
+    raise SystemExit("state.json tidak punya equity — abort, jangan tampilkan angka karangan")
+eq = float(state["equity"])
 peak = float(state.get("peak_equity", eq))
 
 # --- trades untuk dashboard (urut nomor) ---
