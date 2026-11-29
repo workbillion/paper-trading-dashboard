@@ -1,6 +1,6 @@
 {
- "updatedAt": "2026-11-30T00:11:27+07:00",
- "updatedLabel": "30 Nov 2026, 00:11 WIB",
+ "updatedAt": "2026-11-30T04:56:32+07:00",
+ "updatedLabel": "30 Nov 2026, 04:56 WIB",
  "equity": 128.5,
  "peak": 137.5,
  "target": 500,
@@ -486,8 +486,16 @@
   "l": 6,
   "ev": 1.09
  },
- "status": "FLAT",
- "openPosition": null,
+ "status": "OPEN #48 SUI LONG",
+ "openPosition": {
+  "n": 48,
+  "coin": "SUI",
+  "dir": "LONG",
+  "entry": 0.6509,
+  "sl": 0.646995,
+  "tp": 0.658711,
+  "openedAt": "04:30 WIB"
+ },
  "cooldownUntil": "02:50 WIB",
  "deadline": "30 Des 2026 08:26 WIB",
  "marketSnapshot": {
