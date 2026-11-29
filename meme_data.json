@@ -1,6 +1,6 @@
 {
- "updatedAt": "2026-11-29T22:26:33+07:00",
- "updatedLabel": "29 Nov 2026, 22:26 WIB",
+ "updatedAt": "2026-11-29T22:41:27+07:00",
+ "updatedLabel": "29 Nov 2026, 22:41 WIB",
  "equity": 100.0,
  "peak": 100.0,
  "target": 1000.0,
@@ -11,8 +11,19 @@
  "avgWin": 0.0,
  "avgLoss": 0.0,
  "ev": 0.0,
- "status": "FLAT",
- "openPositions": [],
+ "status": "OPEN 1 posisi",
+ "openPositions": [
+  {
+   "n": 1,
+   "coin": "BADEND",
+   "mint": "6oJ9Vsbm2b54rPNKc8zGGKkGHZNVAQVSLymVLtDbpump",
+   "entry": 3.999e-05,
+   "size": 15.0,
+   "sl": 2.59935e-05,
+   "tp": 7.998e-05,
+   "openedAt": "2026-11-29"
+  }
+ ],
  "equityCurve": [
   {
    "t": "2026-11-29T07:37:00Z",
@@ -21,9 +32,22 @@
   {
    "t": "2026-11-29T12:00:00Z",
    "equity": 100.0
+  },
+  {
+   "t": "2026-11-29T15:29:07Z",
+   "equity": 100.0
   }
  ],
- "coinsTraded": [],
+ "coinsTraded": [
+  {
+   "coin": "BADEND",
+   "mint": "6oJ9Vsbm2b54rPNKc8zGGKkGHZNVAQVSLymVLtDbpump",
+   "n": 1,
+   "w": 0,
+   "l": 0,
+   "pnl": 0.0
+  }
+ ],
  "deadline": "29 Des 2026",
  "strategy": "v3"
 }
