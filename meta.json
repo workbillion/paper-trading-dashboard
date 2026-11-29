@@ -1,15 +1,7 @@
 {
- "updatedAt": "2026-11-29T11:01:55+07:00",
- "updatedLabel": "29 Nov 2026, 11:01 WIB",
- "status": "OPEN #45 DOGE SHORT",
- "openPosition": {
-  "n": 45,
-  "coin": "DOGE",
-  "dir": "SHORT",
-  "entry": 0.05679,
-  "sl": 0.0571307,
-  "tp": 0.0561085,
-  "openedAt": "05:30 WIB"
- },
+ "updatedAt": "2026-11-29T15:41:28+07:00",
+ "updatedLabel": "29 Nov 2026, 15:41 WIB",
+ "status": "FLAT",
+ "openPosition": null,
  "cooldownUntil": "23:45 WIB"
 }
