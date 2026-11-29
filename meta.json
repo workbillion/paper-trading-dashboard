@@ -1,15 +1,7 @@
 {
- "updatedAt": "2026-11-30T04:56:32+07:00",
- "updatedLabel": "30 Nov 2026, 04:56 WIB",
- "status": "OPEN #48 SUI LONG",
- "openPosition": {
-  "n": 48,
-  "coin": "SUI",
-  "dir": "LONG",
-  "entry": 0.6509,
-  "sl": 0.646995,
-  "tp": 0.658711,
-  "openedAt": "04:30 WIB"
- },
- "cooldownUntil": "02:50 WIB"
+ "updatedAt": "2026-11-30T05:11:27+07:00",
+ "updatedLabel": "30 Nov 2026, 05:11 WIB",
+ "status": "FLAT",
+ "openPosition": null,
+ "cooldownUntil": "07:40 WIB"
 }
