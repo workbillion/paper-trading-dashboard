@@ -27,15 +27,16 @@ positions = state.get("positions", [])
 
 # --- verifikasi equity: pembukuan state harus konsisten (tanpa harga live) ---
 # Identitas akuntansi, deterministik dan tidak butuh harga live:
-#   cash + Σ size posisi open (di harga entry) + Σ PNL trade tutup == 100
+#   cash + Σ size posisi open (di harga entry) == 100 + Σ PNL trade tutup
+# PNL trade tutup SUDAH ada di dalam cash (hasil jualan masuk cash saat trade
+# ditutup) — jadi jangan ditambah lagi ke cash. Rumus 22:59 WIB sempat salah
+# di sini (cash + open + PNL) dan double-count PNL: BADEND TP 29 Nov 23:56
+# WIB menghitung $119,47 + $19,47 = $138,94. Rumus yang benar di bawah ini.
 # Equity TAMPIL diambil dari state.equity — itu sudah MTM dari harga live
 # Dexscreener yang dihitung scan_meme.py tiap run.
-# Build lama memakai rumus 100 + Σ PNL tutup saja, sehingga ABORT setiap ada
-# posisi open yang MTM-nya bergerak (BADEND 29 Nov 22:56 WIB: state $98.57
-# vs hitungan $100) dan dashboard jadi stale. Rumus itu salah: posisi open
-# bukan $0 dan bukan harga entry di equity — MTM-nya hidup di state.equity.
-book = round(float(state.get("cash", 0)) + sum(p.get("size_usd", 0) for p in positions) + sum(t.get("pnl", 0) for t in closed), 2)
-assert abs(book - START) < 0.005, f"bookkeeping mismatch: cash+open+closed PNL ${book} vs start ${START}"
+book = round(float(state.get("cash", 0)) + sum(p.get("size_usd", 0) for p in positions), 2)
+book_target = round(START + sum(t.get("pnl", 0) for t in closed), 2)
+assert abs(book - book_target) < 0.005, f"bookkeeping mismatch: cash+open ${book} vs start+closed PNL ${book_target}"
 if "equity" not in state:
     raise SystemExit("state.json tidak punya equity — abort, jangan tampilkan angka karangan")
 eq = float(state["equity"])
