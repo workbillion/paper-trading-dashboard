@@ -58,6 +58,7 @@ background:#0b0e11;text-align:center;padding:20px}
   <button class="btn aff" data-room="affiliate">2 · Zupin Media Affiliate</button>
   <button class="btn vid" data-room="video">3 · Zupin Media Video</button>
   <button class="btn" id="btn2d">2D Trade ↗</button>
+  <button class="btn" id="btnMeme">Memecoin ↗</button>
   <div id="fundChip">FUND RAISING · <b id="fundTotal">Rp 0</b></div>
   <div id="clock"><span class="live-dot"></span>WIB <b id="clockTime">--:--:--</b></div>
 </div>
@@ -635,6 +636,7 @@ function flyTo(room) {
 document.querySelectorAll('#ui .btn[data-room]').forEach(b =>
   b.addEventListener('click', () => flyTo(b.dataset.room)));
 document.getElementById('btn2d').addEventListener('click', () => { location.href = 'trade.html'; });
+document.getElementById('btnMeme').addEventListener('click', () => { location.href = 'meme.html'; });
 const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
 renderer.domElement.addEventListener('click', ev => {
   ptr.x = (ev.clientX / innerWidth) * 2 - 1;

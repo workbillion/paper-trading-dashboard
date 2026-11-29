@@ -1,0 +1,25 @@
+{
+ "updatedAt": "2026-11-29T14:42:06+07:00",
+ "updatedLabel": "29 Nov 2026, 14:42 WIB",
+ "equity": 100.0,
+ "peak": 100.0,
+ "target": 1000.0,
+ "start": 100.0,
+ "trades": [],
+ "wins": 0,
+ "losses": 0,
+ "avgWin": 0.0,
+ "avgLoss": 0.0,
+ "ev": 0.0,
+ "status": "FLAT",
+ "openPositions": [],
+ "equityCurve": [
+  {
+   "t": "2026-11-29T07:37:00Z",
+   "equity": 100.0
+  }
+ ],
+ "coinsTraded": [],
+ "deadline": "29 Des 2026",
+ "strategy": "v3"
+}
