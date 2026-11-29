@@ -59,11 +59,12 @@ if new:
 eq = 100.0
 for t in trades:
     eq = round(eq + t[5], 2)
-# Tracker trade-close lines read "Equity $X -> $Y" (X = before, Y = after);
+# Tracker trade-close lines read "Equity $X -> $Y" or "Equity $X → $Y"
+# (X = before, Y = after); a plain "Equity $X" (verdict lines) means X is current.
 # a plain "Equity $X" (verdict lines) means X is current. The tracker is
 # newest-first, so the FIRST match is the latest entry — but a plain
 # re.search for "Equity $" grabs X (the OLD equity) on a close line.
-m = re.search(r'Equity \$(\d+(?:\.\d+)?) -> \$(\d+(?:\.\d+)?)', text)
+m = re.search(r'Equity \$(\d+(?:\.\d+)?) (?:->|→) \$(\d+(?:\.\d+)?)', text)
 if m:
     tracker_eq = float(m.group(2))
 else:
