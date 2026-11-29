@@ -34,6 +34,7 @@ data = {
     "avgWin": round(avg_win, 2), "avgLoss": -3.00,
     "v6": {"w": v6_w, "l": v6_l, "ev": round(v6_ev, 2)},
     "status": "FLAT",
+    "openPosition": None,
     "cooldownUntil": "",
     "deadline": "30 Des 2026 08:26 WIB",
     "marketSnapshot": {
@@ -92,6 +93,49 @@ for t in reversed(rows_data):
                   f'<td class="num {cls}">{sign}${abs(t["pnl"]):.2f}</td><td class="num">${t["eq"]:.2f}</td></tr>\n')
 
 snap = json.dumps(data)
+
+# ---- open position panel (server-rendered first paint; JS live-updates price/PNL/bar) ----
+# PRESISI: semua hitung (PNL, fraksi bar, jarak ke SL/TP) pakai angka mentah float64
+# dari tracker/Binance — TIDAK ADA pembulatan sebelum hitung. Pembulatan hanya
+# untuk TAMPILAN (harga 7 desimal, PNL $ 2 desimal, posisi bar 2 desimal persen).
+def fmt_full(p):
+    return "$" + f"{p:.7f}".rstrip("0").rstrip(".")
+_op = data.get("openPosition")
+if _op:
+    _sp = (data.get("marketSnapshot") or {}).get(_op["coin"], {}).get("price")
+    _frac = (_op["entry"] - _op["sl"]) / (_op["tp"] - _op["sl"])
+    if _sp is not None:
+        _pnl = ((_op["entry"] - _sp) / _op["entry"] if _op["dir"] == "SHORT" else (_sp - _op["entry"]) / _op["entry"]) * 500
+        _frac = (_sp - _op["sl"]) / (_op["tp"] - _op["sl"])
+        _dtp = abs(_sp - _op["tp"]) / _sp * 100
+        _dsl = abs(_op["sl"] - _sp) / _sp * 100
+        _pnl_txt = ("+" if _pnl >= 0 else "\u2212") + f"${abs(_pnl):.2f}"
+        _pnl_cls = "grn" if _pnl >= 0 else "red"
+        _dist_txt = f"Harga {fmt_full(_sp)} &middot; {_dtp:.2f}% lagi ke TP &middot; {_dsl:.2f}% ke SL &middot; update live tiap 30 dtk"
+        _price_txt = fmt_full(_sp)
+    else:
+        _pnl_txt, _pnl_cls, _dist_txt, _price_txt = "&ndash;", "mut", "Menunggu harga live&hellip;", "&ndash;"
+    _frac_c = max(0.0, min(1.0, _frac))
+    _efrac = max(0.0, min(1.0, (_op["entry"] - _op["sl"]) / (_op["tp"] - _op["sl"])))
+    _pill = "loss" if _op["dir"] == "SHORT" else "win"
+    _opened_row = f'<div><span>Dibuka</span><b>{_op["openedAt"]}</b></div>' if _op.get("openedAt") else ""
+    openpos_html = f'''<section class="panel"><h2>Posisi Open <span class="tag" style="color:var(--grn)">LIVE &middot; #{_op["n"]}</span></h2>
+<div class="kv">
+<div><span>Coin</span><b>{_op["coin"]} / USDT</b></div>
+<div><span>Arah</span><b><span class="pill {_pill}">{_op["dir"]}</span></b></div>
+<div><span>Entry</span><b class="mono">{fmt_full(_op["entry"])}</b></div>
+<div><span>Stop Loss</span><b class="mono">{fmt_full(_op["sl"])} &middot; <span class="red">&minus;$3.00</span></b></div>
+<div><span>Take Profit</span><b class="mono">{fmt_full(_op["tp"])} &middot; <span class="grn">+$6.00</span></b></div>
+{_opened_row}<div><span>Harga sekarang</span><b class="mono" id="opPrice">{_price_txt}</b></div>
+<div><span>PNL berjalan</span><b class="mono {_pnl_cls}" id="opPnl">{_pnl_txt}</b></div>
+</div>
+<div class="opbar"><i id="opEntryMark" style="left:{_efrac * 100:.2f}%" title="Entry"></i><b id="opMark" style="left:{_frac_c * 100:.2f}%" title="Harga sekarang"></b></div>
+<div class="opbar-labels"><span>SL {fmt_full(_op["sl"])} &middot; &minus;$3.00</span><span>Entry {fmt_full(_op["entry"])}</span><span>TP {fmt_full(_op["tp"])} &middot; +$6.00</span></div>
+<p class="note" id="opDist" style="margin-top:8px">{_dist_txt}</p>
+</section>'''
+else:
+    openpos_html = '''<section class="panel"><h2>Posisi Open <span class="tag">FLAT</span></h2>
+<p class="note">Tidak ada posisi open. Panel ini muncul otomatis begitu ada trade baru dibuka, dan hilang saat trade ditutup.</p></section>'''
 html = """<!DOCTYPE html>
 <html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Paper Trading — BTC Top-20 Futures | zupin.tech</title>
@@ -123,6 +167,12 @@ border:1px solid #123f31;background:#0d1f18;padding:3px 9px;border-radius:999px;
 .panel h2 .tag{margin-left:auto;font-size:10.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--mut)}
 .bar{height:8px;background:#1a2029;border-radius:5px;overflow:hidden}
 .bar>i{display:block;height:100%;background:var(--grn)}
+.opbar{position:relative;height:12px;border-radius:6px;background:linear-gradient(90deg,var(--red),#f0b90b 45%,var(--grn));margin:20px 4px 8px}
+.opbar i{position:absolute;top:-4px;bottom:-4px;width:2px;background:#fff;opacity:.9}
+.opbar b{position:absolute;top:50%;width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid #0b0e11;transform:translate(-50%,-50%);box-shadow:0 0 0 1.5px #fff}
+.opbar-labels{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;color:var(--mut)}
+.opbar-labels span:nth-child(2){text-align:center}
+.opbar-labels span:last-child{text-align:right}
 table{width:100%;border-collapse:collapse;font-size:13px}
 th{font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);text-align:left;
 padding:6px 8px;border-bottom:1px solid var(--line)}
@@ -201,6 +251,8 @@ table{font-size:12px} th,td{padding:6px 6px}
 <div class="card"><div class="l">Posisi</div><div class="v" style="font-size:19px">__STATUS__</div><div class="s">__STATUS_SUB__</div></div>
 </section>
 
+__OPENPOS__
+
 <section class="panel"><h2>Equity Curve <span class="tag">Trade #0 &ndash; #__N__ &middot; 22&ndash;28 Nov 2026</span></h2>
 __SVG__
 <div style="margin-top:12px"><div class="bar"><i style="width:__TPROG__%"></i></div>
@@ -269,6 +321,27 @@ function rsi(closes,period){ period=period||14; if(closes.length<period+1) retur
     else { ag=(ag*(period-1))/period; al=(al*(period-1)-c)/period; } }
   if(al===0) return 100; return 100-(100/(1+ag/al)); }
 function regime(r){ if(r==null) return "&ndash;"; if(r>=70) return '<span class="red">Overbought</span>'; if(r<=30) return '<span class="grn">Oversold</span>'; return '<span class="mut">Netral</span>'; }
+// PRESISI: harga live dipakai MENTAH (parseFloat dari Binance, tanpa pembulatan)
+// untuk hitung PNL + posisi bar. toFixed hanya untuk string tampilan.
+function fmtFull(p){ if(p==null||isNaN(p)) return "&ndash;"; var s=p.toFixed(7); s=s.replace(/0+$/,"").replace(/\.$/,""); return "$"+s; }
+function renderOpenPos(live){
+  var op=SNAPSHOT.openPosition; if(!op) return;
+  var price=null;
+  if(live && live[op.coin] && live[op.coin].price!=null) price=live[op.coin].price;
+  else if(SNAPSHOT.marketSnapshot && SNAPSHOT.marketSnapshot[op.coin]) price=SNAPSHOT.marketSnapshot[op.coin].price;
+  var el=document.getElementById("opPrice"); if(!el) return;
+  if(price==null) return;
+  el.textContent=fmtFull(price);
+  var pnl=(op.dir==="SHORT"?(op.entry-price)/op.entry:(price-op.entry)/op.entry)*500;
+  var pe=document.getElementById("opPnl");
+  pe.textContent=(pnl>=0?"+":"\u2212")+"$"+Math.abs(pnl).toFixed(2);
+  pe.className="mono "+(pnl>=0?"grn":"red");
+  var frac=(price-op.sl)/(op.tp-op.sl); frac=Math.max(0,Math.min(1,frac));
+  var mk=document.getElementById("opMark"); if(mk) mk.style.left=(frac*100).toFixed(2)+"%";
+  var dTP=Math.abs(price-op.tp)/price*100, dSL=Math.abs(op.sl-price)/price*100;
+  var dd=document.getElementById("opDist");
+  if(dd) dd.textContent="Harga "+fmtFull(price)+" \u00b7 "+dTP.toFixed(2)+"% lagi ke TP \u00b7 "+dSL.toFixed(2)+"% ke SL \u00b7 update live tiap 30 dtk";
+}
 var MONTHS_ID=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
 var calCur=null, calSel=null;
 function isoDate(y,m,d){ return y+"-"+String(m+1).padStart(2,"0")+"-"+String(d).padStart(2,"0"); }
@@ -391,10 +464,12 @@ async function fetchLive(){
       }catch(e){}
     }));
     renderMarket(SNAPSHOT.marketSnapshot, live);
+    renderOpenPos(live);
     st.textContent="live \u00b7 Binance \u00b7 refresh 30 dtk";
     st.style.color="var(--grn)";
   }catch(e){
     renderMarket(SNAPSHOT.marketSnapshot, null);
+    renderOpenPos(null);
     st.textContent="offline \u00b7 snapshot "+SNAPSHOT.updatedLabel;
     st.style.color="var(--amb)";
   }
@@ -408,14 +483,19 @@ async function loadData(){
     if(!r.ok) return;
     var d=await r.json();
     if(d && d.updatedAt && d.updatedAt>SNAPSHOT.updatedAt){
+      var oldOp=SNAPSHOT.openPosition?JSON.stringify(SNAPSHOT.openPosition):"null";
+      var newOp=d.openPosition?JSON.stringify(d.openPosition):"null";
       SNAPSHOT=d;
       document.getElementById("kEq").textContent="$"+d.equity.toFixed(2);
       document.getElementById("updLabel").textContent=d.updatedLabel||d.updatedAt;
+      if(newOp!==oldOp){ location.reload(); return; }
+      renderOpenPos(null);
       if(calCur) renderCalendar();
     }
   }catch(e){}
 }
 renderMarket(SNAPSHOT.marketSnapshot, null);
+renderOpenPos(null);
 calInit();
 fetchLive(); setInterval(fetchLive,30000);
 tick(); setInterval(tick,1000);
@@ -445,6 +525,7 @@ else:
     _status_v = "FLAT"
     _status_s = ("M4 cooldown s/d " + _cd_until + " WIB") if _cd_active else "tidak ada cooldown aktif"
 toks = {"__N__": str(n_tr), "__W__": str(wins), "__L__": str(losses),
+ "__OPENPOS__": openpos_html,
  "__STATUS__": _status_v, "__STATUS_SUB__": _status_s,
  "__EQ__": f"${eq:.2f}", "__PNL__": f"+${pnl_tot:.2f}" if pnl_tot >= 0 else f"${pnl_tot:.2f}",
  "__PNLP__": f"{pnl_tot:+.1f}", "__PEAK__": f"${peak:.2f}", "__PEAKN__": str(peak_i),

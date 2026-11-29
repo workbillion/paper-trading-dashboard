@@ -80,10 +80,27 @@ meta = {"updatedAt": now.strftime("%Y-%m-%dT%H:%M:%S+07:00"),
         "updatedLabel": now.strftime("%d %b %Y, %H:%M WIB")}
 open_m = re.search(r'TRADE #(\d+)\s+OPEN\b[^\n]{0,120}?(\w+)\s+(LONG|SHORT)', text)
 closed_m = re.search(r'TRADE #(\d+)\s+CLOSED\s+(TP|SL)', text)
+op = None
 if open_m and (not closed_m or int(open_m.group(1)) > int(closed_m.group(1))):
     meta["status"] = f"OPEN #{open_m.group(1)} {open_m.group(2)} {open_m.group(3)}"
+    _n, _coin, _dir = int(open_m.group(1)), open_m.group(2), open_m.group(3)
+    # Detail entry/SL/TP — angka mentah float64, TANPA pembulatan (bar harus presisi,
+    # coin kecil seperti DOGE punya 5-7 desimal; pembulatan merusak posisi bar).
+    det = re.search(r'TRADE #%d\s+OPEN\b[^A-Z]{0,10}?%s\s+%s\s+entry\s+([\d.]+),\s*SL\s+([\d.]+),\s*TP\s+([\d.]+)' % (_n, _coin, _dir), text)
+    if det:
+        op = {"n": _n, "coin": _coin, "dir": _dir,
+              "entry": float(det.group(1)), "sl": float(det.group(2)), "tp": float(det.group(3)),
+              "openedAt": ""}
+        _tm = re.search(r"OPEN_POSITION\s*\(\s*'%sUSDT',\s*%d,\s*'%s',\s*[\d.]+,\s*[\d.]+,\s*[\d.]+,\s*'(\d{2}:\d{2})'" % (_coin, _n, _dir), text)
+        if _tm:
+            op["openedAt"] = _tm.group(1) + " WIB"
+        else:
+            _tm2 = re.search(r'TRADE #%d\s+OPEN\s*\([^)]*?trigger\s+(\d{2}:\d{2})' % _n, text)
+            if _tm2:
+                op["openedAt"] = _tm2.group(1) + " WIB"
 else:
     meta["status"] = "FLAT"
+meta["openPosition"] = op
 cd = re.search(r'M4 [Cc][Oo][Oo][Ll][Dd][Oo][Ww][Nn][^\n]{0,80}?(\d{2}:\d{2})\s*WIB', text)
 if cd:
     meta["cooldownUntil"] = cd.group(1) + " WIB"
@@ -92,7 +109,7 @@ try:
     prev = json.load(open(os.path.join(BASE, "meta.json")))
 except Exception:
     prev = {}
-if not new and prev.get("status") == meta["status"] and prev.get("cooldownUntil") == meta.get("cooldownUntil"):
+if not new and prev.get("status") == meta["status"] and prev.get("cooldownUntil") == meta.get("cooldownUntil") and prev.get("openPosition") == meta.get("openPosition"):
     print("no changes — nothing to push")
     sys.exit(0)
 json.dump(meta, open(os.path.join(BASE, "meta.json"), "w"), indent=1)
