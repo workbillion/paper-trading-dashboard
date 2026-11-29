@@ -78,10 +78,15 @@ if tracker_eq is not None and abs(eq - tracker_eq) > 0.005:
 now = datetime.now(WIB)
 meta = {"updatedAt": now.strftime("%Y-%m-%dT%H:%M:%S+07:00"),
         "updatedLabel": now.strftime("%d %b %Y, %H:%M WIB")}
-open_m = re.search(r'TRADE #(\d+)\s+OPEN\b[^\n]{0,120}?(\w+)\s+(LONG|SHORT)', text)
-closed_m = re.search(r'TRADE #(\d+)\s+CLOSED\s+(TP|SL)', text)
+_open_all = list(re.finditer(r'TRADE #(\d+)\s+OPEN\b[^\n]{0,120}?(\w+)\s+(LONG|SHORT)', text))
+_close_all = [int(m.group(1)) for m in re.finditer(r'TRADE #(\d+)\s+CLOSED\s+(TP|SL)', text)]
+# Posisi open = trade OPEN bernomor tertinggi yang belum ada CLOSED bernomor >= itu.
+# JANGAN pakai re.search pertama: baris log forward-test menulis trade kronologis
+# #37..#45, jadi CLOSED pertama yang ketemu selalu #37 dan posisi tak pernah jadi FLAT.
+open_m = max(_open_all, key=lambda m: int(m.group(1))) if _open_all else None
+closed_n = max(_close_all) if _close_all else None
 op = None
-if open_m and (not closed_m or int(open_m.group(1)) > int(closed_m.group(1))):
+if open_m and (closed_n is None or int(open_m.group(1)) > closed_n):
     meta["status"] = f"OPEN #{open_m.group(1)} {open_m.group(2)} {open_m.group(3)}"
     _n, _coin, _dir = int(open_m.group(1)), open_m.group(2), open_m.group(3)
     # Detail entry/SL/TP — angka mentah float64, TANPA pembulatan (bar harus presisi,

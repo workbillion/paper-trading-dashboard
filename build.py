@@ -500,7 +500,7 @@ renderOpenPos(null);
 calInit();
 fetchLive(); setInterval(fetchLive,30000);
 tick(); setInterval(tick,1000);
-loadData();
+loadData(); setInterval(loadData,30000);
 </script>
 </body></html>"""
 n_tr = len(trades)
