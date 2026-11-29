@@ -1,15 +1,7 @@
 {
- "updatedAt": "2026-11-29T20:56:28+07:00",
- "updatedLabel": "29 Nov 2026, 20:56 WIB",
- "status": "OPEN #47 XRP SHORT",
- "openPosition": {
-  "n": 47,
-  "coin": "XRP",
-  "dir": "SHORT",
-  "entry": 0.9441,
-  "sl": 0.949765,
-  "tp": 0.932771,
-  "openedAt": "20:25 WIB"
- },
- "cooldownUntil": "23:45 WIB"
+ "updatedAt": "2026-11-30T00:11:27+07:00",
+ "updatedLabel": "30 Nov 2026, 00:11 WIB",
+ "status": "FLAT",
+ "openPosition": null,
+ "cooldownUntil": "02:50 WIB"
 }
