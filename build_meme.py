@@ -39,6 +39,20 @@ assert abs(book - START) < 0.005, f"bookkeeping mismatch: cash+open+closed PNL $
 if "equity" not in state:
     raise SystemExit("state.json tidak punya equity — abort, jangan tampilkan angka karangan")
 eq = float(state["equity"])
+
+def fmt_price(p):
+    """Harga tampil sebagai desimal biasa ($0.00003999), bukan notasi ilmiah
+    ($3.999e-05) — format `.8g` Python mengubah harga kecil jadi ilmiah dan
+    tidak terbaca di dashboard. Maks 10 desimal, nol trailing dibuang."""
+    if p is None:
+        return "&ndash;"
+    p = float(p)
+    if p == 0:
+        return "$0"
+    s = f"{p:.10f}".rstrip("0").rstrip(".")
+    if s in ("0", "-0", ""):
+        s = f"{p:.2e}"
+    return "$" + s
 peak = float(state.get("peak_equity", eq))
 
 # --- trades untuk dashboard (urut nomor) ---
@@ -158,7 +172,7 @@ if rows_data:
         sign = "+" if t["pnl"] > 0 else "-" if t["pnl"] < 0 else ""
         link = f'<a href="https://dexscreener.com/solana/{t["mint"]}" target="_blank" rel="noopener" style="color:var(--blu)">Dexscreener &nearr;</a>' if t.get("mint") else "&ndash;"
         rows_html += (f'<tr><td class="num">{t["n"]}</td><td class="mono">{fmt_date(t["date"])}</td><td>{t["coin"]}</td>'
-                      f'<td class="num mono">${t["entry"]:.8g}</td><td class="num mono">${t["exit"]:.8g}</td>'
+                      f'<td class="num mono">{fmt_price(t["entry"])}</td><td class="num mono">{fmt_price(t["exit"])}</td>'
                       f'<td class="num">${t["size"]:.2f}</td>'
                       f'<td><span class="pill {cls}">{t["result"]}</span></td>'
                       f'<td class="num {cls}">{sign}${abs(t["pnl"]):.2f}</td><td class="num">${t["eq"]:.2f}</td><td>{link}</td></tr>\n')
@@ -182,10 +196,10 @@ if positions:
     for op in data["openPositions"]:
         op_rows += f'''<div class="kv" data-mint="{op["mint"]}">
 <div><span>Coin</span><b>{op["coin"]} / SOL</b></div>
-<div><span>Entry</span><b class="mono">${op["entry"]:.8g}</b></div>
+<div><span>Entry</span><b class="mono">{fmt_price(op["entry"])}</b></div>
 <div><span>Size</span><b class="mono">${op["size"]:.2f} (15% equity)</b></div>
-<div><span>Stop Loss &middot; -35%</span><b class="mono">${op["sl"]:.8g}</b></div>
-<div><span>Take Profit &middot; +100%</span><b class="mono">${op["tp"]:.8g}</b></div>
+<div><span>Stop Loss &middot; -35%</span><b class="mono">{fmt_price(op["sl"])}</b></div>
+<div><span>Take Profit &middot; +100%</span><b class="mono">{fmt_price(op["tp"])}</b></div>
 <div><span>Harga sekarang</span><b class="mono opPrice" data-mint="{op["mint"]}">&ndash;</b></div>
 <div><span>PNL berjalan</span><b class="mono opPnl" data-mint="{op["mint"]}">&ndash;</b></div>
 <div><span>Dexscreener</span><b><a href="https://dexscreener.com/solana/{op["mint"]}" target="_blank" rel="noopener" style="color:var(--blu)">Buka &nearr;</a></b></div>
