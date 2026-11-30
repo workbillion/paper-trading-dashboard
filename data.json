@@ -1,6 +1,6 @@
 {
- "updatedAt": "2026-11-30T05:11:27+07:00",
- "updatedLabel": "30 Nov 2026, 05:11 WIB",
+ "updatedAt": "2026-12-01T00:42:24+07:00",
+ "updatedLabel": "01 Dec 2026, 00:42 WIB",
  "equity": 125.5,
  "peak": 137.5,
  "target": 500,
@@ -496,8 +496,16 @@
   "l": 7,
   "ev": 0.75
  },
- "status": "FLAT",
- "openPosition": null,
+ "status": "OPEN #49 DOGE SHORT",
+ "openPosition": {
+  "n": 49,
+  "coin": "DOGE",
+  "dir": "SHORT",
+  "entry": 0.05853,
+  "sl": 0.0588812,
+  "tp": 0.0578276,
+  "openedAt": ""
+ },
  "cooldownUntil": "07:40 WIB",
  "deadline": "30 Des 2026 08:26 WIB",
  "marketSnapshot": {
