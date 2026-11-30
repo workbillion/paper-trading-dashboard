@@ -66,7 +66,7 @@ rows_data = []
 eq_run = START
 for t in sorted(closed, key=lambda x: x.get("no", 0)):
     eq_run = round(eq_run + t.get("pnl", 0), 2)
-    res = {"closed_tp": "TP", "closed_sl": "SL", "closed_timestop": "TIME"}.get(t.get("status", ""), t.get("status", ""))
+    res = {"closed_tp": "TP", "closed_sl": "SL", "closed_timestop": "TIME", "closed_be": "BE"}.get(t.get("status", ""), t.get("status", ""))
     rows_data.append({
         "n": t.get("no"), "coin": t.get("symbol"), "mint": t.get("mint"),
         "entry": t.get("entry"), "exit": t.get("exit_price"),
@@ -174,7 +174,7 @@ def fmt_date(iso):
 if rows_data:
     rows_html = ""
     for t in reversed(rows_data):
-        cls = "win" if t["result"] == "TP" else "loss"
+        cls = "win" if t["result"] == "TP" else ("neutral" if t["result"] == "BE" else "loss")
         sign = "+" if t["pnl"] > 0 else "-" if t["pnl"] < 0 else ""
         link = f'<a href="https://dexscreener.com/solana/{t["mint"]}" target="_blank" rel="noopener" style="color:var(--blu)">Dexscreener &nearr;</a>' if t.get("mint") else "&ndash;"
         rows_html += (f'<tr><td class="num">{t["n"]}</td><td class="mono">{fmt_date(t["date"])}</td><td>{t["coin"]}</td>'
@@ -265,6 +265,7 @@ td.num,th.num{text-align:right}
 .pill{display:inline-block;min-width:34px;text-align:center;font-size:11px;font-weight:700;padding:2px 7px;border-radius:5px}
 .pill.win{color:var(--grn);background:rgba(14,203,129,.12)}
 .pill.loss{color:var(--red);background:rgba(246,70,93,.12)}
+.pill.neutral{color:var(--mut);background:rgba(128,128,128,.14)}
 .kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:4px 24px;font-size:13px}
 .kv div{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #171c23}
 .kv span{color:var(--mut)}
@@ -461,7 +462,7 @@ function renderDayDetail(){
   var parts=calSel.split("-");
   var label=parts[2].replace(/^0/,"")+" "+MONTHS_ID[+parts[1]-1]+" "+parts[0];
   var rows=info.list.map(function(t){
-    var cls=t.result==="TP"?"win":"loss";
+    var cls=t.result==="TP"?"win":(t.result==="BE"?"neutral":"loss");
     return '<tr><td class="num">#'+t.n+'</td><td>'+t.coin+'</td>'
       +'<td><span class="pill '+cls+'">'+t.result+'</span></td>'
       +'<td class="num '+cls+'">'+fmtSigned(t.pnl)+'</td>'
