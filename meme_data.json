@@ -1,7 +1,7 @@
 {
- "updatedAt": "2026-11-30T08:56:29+07:00",
- "updatedLabel": "30 Nov 2026, 08:56 WIB",
- "equity": 128.89,
+ "updatedAt": "2026-11-30T09:13:31+07:00",
+ "updatedLabel": "30 Nov 2026, 09:13 WIB",
+ "equity": 101.86,
  "peak": 128.89,
  "target": 1000.0,
  "start": 100.0,
@@ -18,26 +18,28 @@
    "eq": 119.47,
    "date": "2026-11-29",
    "url": "https://dexscreener.com/solana/6sNP8xzLob1newFSnUNnKAnLXa1jF6wD3STajVCYVbP5"
-  }
- ],
- "wins": 1,
- "losses": 0,
- "avgWin": 19.47,
- "avgLoss": 0.0,
- "ev": 19.47,
- "status": "OPEN 1 posisi",
- "openPositions": [
+  },
   {
    "n": 2,
    "coin": "BPASS2",
    "mint": "13upyq2JdzHwEbsMLcwDcnHPuU8rNBaSHxhmpD1Ppump",
    "entry": 6.319e-05,
+   "exit": 1.386e-06,
    "size": 18.0,
-   "sl": 4.10735e-05,
-   "tp": 0.00012638,
-   "openedAt": "2026-11-30"
+   "result": "SL",
+   "pnl": -17.61,
+   "eq": 101.86,
+   "date": "2026-11-30",
+   "url": "https://dexscreener.com/solana/GaFP5oFtFJUzi5gLHSBiAJkJgB8CZPDjgcYwG1ScyxLx"
   }
  ],
+ "wins": 1,
+ "losses": 1,
+ "avgWin": 19.47,
+ "avgLoss": -17.61,
+ "ev": 0.93,
+ "status": "FLAT",
+ "openPositions": [],
  "equityCurve": [
   {
    "t": "2026-11-29T07:37:00Z",
@@ -58,6 +60,10 @@
   {
    "t": "2026-11-30T00:46:05Z",
    "equity": 119.47
+  },
+  {
+   "t": "2026-11-30T01:56:58Z",
+   "equity": 101.86
   }
  ],
  "coinsTraded": [
@@ -74,8 +80,8 @@
    "mint": "13upyq2JdzHwEbsMLcwDcnHPuU8rNBaSHxhmpD1Ppump",
    "n": 1,
    "w": 0,
-   "l": 0,
-   "pnl": 0.0
+   "l": 1,
+   "pnl": -17.61
   }
  ],
  "deadline": "29 Des 2026",

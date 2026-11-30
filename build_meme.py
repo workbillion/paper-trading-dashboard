@@ -34,9 +34,14 @@ positions = state.get("positions", [])
 # WIB menghitung $119,47 + $19,47 = $138,94. Rumus yang benar di bawah ini.
 # Equity TAMPIL diambil dari state.equity — itu sudah MTM dari harga live
 # Dexscreener yang dihitung scan_meme.py tiap run.
-book = round(float(state.get("cash", 0)) + sum(p.get("size_usd", 0) for p in positions), 2)
-book_target = round(START + sum(t.get("pnl", 0) for t in closed), 2)
-assert abs(book - book_target) < 0.005, f"bookkeeping mismatch: cash+open ${book} vs start+closed PNL ${book_target}"
+book = float(state.get("cash", 0)) + sum(p.get("size_usd", 0) for p in positions)
+book_target = START + sum(t.get("pnl", 0) for t in closed)
+# Bandingkan nilai MENTAH dengan toleransi $0,01 — membulatkan dulu ke 2 desimal
+# sebelum membandingkan justru menimbulkan false mismatch: 30 Nov 09:11 WIB
+# selisih mentah cuma $0,0011 tapi hasil bulat $101,86 vs $101,87 (> toleransi
+# $0,005). Toleransi 1 sen tidak mengubah apa pun yang tampil — equity yang
+# ditampilkan tetap dari state.equity, cek ini hanya sanity pembukuan.
+assert abs(book - book_target) < 0.01, f"bookkeeping mismatch: cash+open ${book:.2f} vs start+closed PNL ${book_target:.2f}"
 if "equity" not in state:
     raise SystemExit("state.json tidak punya equity — abort, jangan tampilkan angka karangan")
 eq = float(state["equity"])
