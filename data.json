@@ -1,8 +1,8 @@
 {
- "updatedAt": "2026-12-01T19:26:28+07:00",
- "updatedLabel": "01 Dec 2026, 19:26 WIB",
- "equity": 137.5,
- "peak": 137.5,
+ "updatedAt": "2026-12-01T20:26:27+07:00",
+ "updatedLabel": "01 Dec 2026, 20:26 WIB",
+ "equity": 143.5,
+ "peak": 143.5,
  "target": 500,
  "start": 100.0,
  "trades": [
@@ -535,9 +535,19 @@
    "pnl": 6.0,
    "eq": 137.5,
    "date": "2026-12-01"
+  },
+  {
+   "n": 54,
+   "v": "v5",
+   "coin": "ENA",
+   "dir": "SHORT",
+   "result": "TP",
+   "pnl": 6.0,
+   "eq": 143.5,
+   "date": "2026-12-01"
   }
  ],
- "wins": 22,
+ "wins": 23,
  "losses": 31,
  "avgWin": 5.93,
  "avgLoss": -3.0,
