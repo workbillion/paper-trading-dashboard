@@ -64,7 +64,7 @@ background:#0b0e11;text-align:center;padding:20px}
 </div>
 <div id="hint">Drag untuk memutar &nbsp;·&nbsp; Scroll untuk zoom &nbsp;·&nbsp; Klik lantai ruangan untuk masuk</div>
 <div id="hintTouch">Geser 1 jari untuk memutar &nbsp;·&nbsp; Cubit untuk zoom &nbsp;·&nbsp; Ketuk lantai ruangan untuk masuk</div>
-<div id="roomLabel"><div class="t" id="roomName">Zupin Office</div><div class="s" id="roomSub">Trade · Affiliate · Video — 3 ruangan</div></div>
+<div id="roomLabel"><div class="t" id="roomName">Zupin Office</div><div class="s" id="roomSub">Trade · Affiliate · Video · Gym · Makan · Padel · Game — 7 ruangan</div></div>
 <div id="fallback"><div><h2 style="margin-bottom:10px">Browser kamu tidak bisa menampilkan 3D</h2>
 <p style="color:#8a94a3">Butuh WebGL aktif. Sementara, buka dashboard 2D di<br><a href="trade.html">trade.html</a></p></div></div>
 <script type="importmap">{"imports":{
@@ -131,7 +131,7 @@ scene.background = new THREE.Color(0x8ec9e8);
 scene.fog = new THREE.Fog(0x8ec9e8, 55, 110);
 
 const camera = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, 0.1, 200);
-camera.position.set(0, 13, 24);
+camera.position.set(0, 16, 30);
 
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.target.set(0, 0.5, -2);
@@ -139,7 +139,7 @@ controls.enableDamping = true;
 controls.dampingFactor = 0.06;
 controls.maxPolarAngle = Math.PI * 0.62;
 controls.minDistance = 4;
-controls.maxDistance = 42;
+controls.maxDistance = 55;
 
 /* ---------- LIGHTS ---------- */
 scene.add(new THREE.AmbientLight(0xffffff, 0.75));
@@ -147,8 +147,8 @@ const sun = new THREE.DirectionalLight(0xfff2dd, 1.1);
 sun.position.set(14, 18, 10);
 sun.castShadow = true;
 sun.shadow.mapSize.set(2048, 2048);
-sun.shadow.camera.left = -22; sun.shadow.camera.right = 22;
-sun.shadow.camera.top = 16; sun.shadow.camera.bottom = -16;
+sun.shadow.camera.left = -32; sun.shadow.camera.right = 32;
+sun.shadow.camera.top = 24; sun.shadow.camera.bottom = -24;
 scene.add(sun);
 const ROOM_X = { trade: -12, affiliate: 0, video: 12 };
 Object.entries(ROOM_X).forEach(([room, x]) => {
@@ -223,25 +223,25 @@ const soilMat = new THREE.MeshStandardMaterial({ color: ISLAND.soil, roughness: 
 const rockMat = new THREE.MeshStandardMaterial({ color: ISLAND.rock, roughness: 1, flatShading: true });
 const rootMat = new THREE.MeshStandardMaterial({ color: ISLAND.root, roughness: 1 });
 // puncak pulau: slab tanah, top di y=0 (semua koordinat y lama tetap pas)
-const islandTop = new THREE.Mesh(new THREE.CylinderGeometry(21, 20.4, 1.4, 48), soilMat);
+const islandTop = new THREE.Mesh(new THREE.CylinderGeometry(30, 29.4, 1.4, 48), soilMat);
 islandTop.position.y = -0.7; islandTop.receiveShadow = true;
 scene.add(islandTop);
 // ring tanah cokelat di tepi bawah rumput
-const islandSoil = new THREE.Mesh(new THREE.CylinderGeometry(20.6, 19.8, 0.7, 48), soilMat);
+const islandSoil = new THREE.Mesh(new THREE.CylinderGeometry(29.6, 28.8, 0.7, 48), soilMat);
 islandSoil.position.y = -1.75; islandSoil.receiveShadow = true;
 scene.add(islandSoil);
 // kerucut batu terbalik (bagian bawah pulau)
-const islandRock = new THREE.Mesh(new THREE.CylinderGeometry(19.5, 1.8, 9.5, 24), rockMat);
-islandRock.position.y = -6.85; islandRock.castShadow = true;
+const islandRock = new THREE.Mesh(new THREE.CylinderGeometry(28, 2.2, 11, 24), rockMat);
+islandRock.position.y = -7.6; islandRock.castShadow = true;
 scene.add(islandRock);
 // gumpalan batu menempel di sisi bawah pulau (duduk di permukaan kerucut)
-[[11, -4.5, 8, 1.8], [-10, -5.5, -7, 2.0], [5, -7.5, 7, 1.5], [-7, -6.5, -8, 1.7], [5, -8.5, -5, 1.4]].forEach(([x, y, z, r]) => {
+[[16, -4.5, 13, 2.2], [-15, -5.5, -11, 2.4], [9, -7.5, 11, 1.8], [-10, -6.5, -12, 2.0], [9, -8.5, -8, 1.6]].forEach(([x, y, z, r]) => {
   const lump = new THREE.Mesh(new THREE.DodecahedronGeometry(r, 0), rockMat);
   lump.position.set(x, y, z); lump.castShadow = true;
   scene.add(lump);
 });
 // akar gantung dari bawah pulau
-[[17, 6, 3.2], [-18, -4, 2.6], [9, 17, 3.8], [-7, 18, 2.2], [18, -8, 4.0], [-16, 11, 3.0], [3, -18, 2.8]].forEach(([x, z, len]) => {
+[[25, 9, 3.2], [-26, -6, 2.6], [13, 25, 3.8], [-10, 26, 2.2], [26, -12, 4.0], [-24, 16, 3.0], [4, -26, 2.8]].forEach(([x, z, len]) => {
   const root = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.04, len, 6), rootMat);
   root.position.set(x, -1.4 - len / 2, z);
   scene.add(root);
@@ -255,16 +255,20 @@ const runner = new THREE.Mesh(new THREE.BoxGeometry(30, 0.02, 1.6),
 runner.position.set(0, 0.03, 6); runner.receiveShadow = true;
 scene.add(runner);
 // back wall + side walls (height 4) — kaca transparan + frame atas solid
-box(36, 4, 0.3, MAT.glass, 0, 2, -9, false);
-box(0.3, 4, 18, MAT.glass, -18, 2, 0, false);
-box(0.3, 4, 18, MAT.glass, 18, 2, 0, false);
+box(16.5, 4, 0.3, MAT.glass, -9.75, 2, -9, false);
+box(16.5, 4, 0.3, MAT.glass, 9.75, 2, -9, false);
+// pintu menuju sayap belakang (celah x -1.5..1.5) + tiang pintu
+box(0.14, 4, 0.36, MAT.bezel, -1.5, 2, -9);
+box(0.14, 4, 0.36, MAT.bezel, 1.5, 2, -9);
+box(0.3, 4, 30, MAT.glass, -18, 2, -6, false);
+box(0.3, 4, 30, MAT.glass, 18, 2, -6, false);
 // partitions between rooms (z -9..3) — kaca transparan + frame atas solid
 box(0.3, 4, 12, MAT.glass, -6, 2, -3, false);
 box(0.3, 4, 12, MAT.glass, 6, 2, -3, false);
 // frame atas dinding (balok tipis solid supaya struktur dinding tetap terbaca)
 box(36, 0.12, 0.36, MAT.bezel, 0, 4.06, -9);
-box(0.36, 0.12, 18, MAT.bezel, -18, 4.06, 0);
-box(0.36, 0.12, 18, MAT.bezel, 18, 4.06, 0);
+box(0.36, 0.12, 30, MAT.bezel, -18, 4.06, -6);
+box(0.36, 0.12, 30, MAT.bezel, 18, 4.06, -6);
 box(0.36, 0.12, 12, MAT.bezel, -6, 4.06, -3);
 box(0.36, 0.12, 12, MAT.bezel, 6, 4.06, -3);
 // room floor tints
@@ -339,7 +343,7 @@ fallTex.wrapS = fallTex.wrapT = THREE.RepeatWrapping;
 const waterfall = new THREE.Mesh(
   new THREE.PlaneGeometry(1.7, 7.5),
   new THREE.MeshBasicMaterial({ map: fallTex, transparent: true, opacity: 0.85, side: THREE.DoubleSide, depthWrite: false }));
-waterfall.position.set(-10, -4.1, 17.9);
+waterfall.position.set(-10, -4.1, 27.9);
 scene.add(waterfall);
 function updateSky(t, dt) {
   clouds.forEach(c => {
@@ -546,6 +550,360 @@ chair(14.6, 7.9, Math.PI); chair(16.4, 7.9, Math.PI);
 // tanaman lobi (di luar papan fund yang membentang x -5.5..5.5)
 plant(-8, 8.2); plant(8, 8.2);
 
+
+
+/* ---------- SAYAP BELAKANG: GYM, RUANG MAKAN, PADEL, GAME (Office v4 fase 1) ---------- */
+// dinding belakang sayap (z=-21) + frame atas
+box(36, 4, 0.3, MAT.glass, 0, 2, -21, false);
+box(36, 0.12, 0.36, MAT.bezel, 0, 4.06, -21);
+// partisi antar ruangan sayap (z -21..-9) + frame atas
+[-9, 0, 9].forEach(px => {
+  box(0.3, 4, 12, MAT.glass, px, 2, -15, false);
+  box(0.36, 0.12, 12, MAT.bezel, px, 4.06, -15);
+});
+// koridor kaca penghubung: panel kaca di x=±3, z -9..-8.1 (membingkai pintu; dipendekkan
+// dari z -7 agar tidak menabrak meja kerja ruangan affiliate di z -7.8..-6.0)
+[-3, 3].forEach(px => {
+  box(0.1, 2.2, 0.9, MAT.glass, px, 1.1, -8.55, false);
+  box(0.14, 0.08, 0.9, MAT.bezel, px, 2.24, -8.55);
+});
+// papan nama ruangan baru (teks di dinding belakang sayap)
+function roomSign(text, accent, cx) {
+  const tex = textTexture([{ text, font: '700 64px system-ui, sans-serif', color: '#e6e9ec' }],
+    { w: 512, h: 128, bg: '#12161c', accent });
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 0.8),
+    new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }));
+  m.position.set(cx, 3.3, -20.85);
+  scene.add(m);
+  return m;
+}
+// lampu gantung (seperti ruangan lama)
+function pendant(px, pz) {
+  const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 1.35, 6), MAT.bezel);
+  cord.position.set(px, 3.28, pz); scene.add(cord);
+  const shade = new THREE.Mesh(new THREE.ConeGeometry(0.3, 0.28, 16), MAT.bezel);
+  shade.position.set(px, 2.55, pz); shade.castShadow = true; scene.add(shade);
+  const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 8),
+    new THREE.MeshBasicMaterial({ color: 0xffe9b0, toneMapped: false }));
+  bulb.position.set(px, 2.42, pz); scene.add(bulb);
+}
+const NEW_ROOMS = {
+  gym: { x: -13.5, color: 0x27ae60, css: '#27ae60', sign: 'GYM' },
+  dining: { x: -4.5, color: 0xe67e22, css: '#e67e22', sign: 'RUANG MAKAN' },
+  padel: { x: 4.5, color: 0x3498db, css: '#3498db', sign: 'PADEL' },
+  game: { x: 13.5, color: 0x9b59b6, css: '#9b59b6', sign: null }, // TV sudah bertuliskan GAME ROOM
+};
+Object.entries(NEW_ROOMS).forEach(([room, info]) => {
+  const x = info.x;
+  const tint = new THREE.Mesh(new THREE.PlaneGeometry(8.4, 11.7),
+    new THREE.MeshStandardMaterial({ color: info.color, roughness: 1, transparent: true, opacity: 0.05 }));
+  tint.rotation.x = -Math.PI / 2; tint.position.set(x, 0.02, -15); tint.receiveShadow = true;
+  scene.add(tint);
+  const strip = new THREE.Mesh(new THREE.PlaneGeometry(5, 0.9),
+    new THREE.MeshBasicMaterial({ color: 0xfff6e0, toneMapped: false }));
+  strip.rotation.x = Math.PI / 2; strip.position.set(x, 3.95, -15);
+  scene.add(strip);
+  if (info.sign) roomSign(info.sign, info.css, x);
+  const hit = new THREE.Mesh(new THREE.PlaneGeometry(8.4, 11.7),
+    new THREE.MeshBasicMaterial({ visible: false }));
+  hit.rotation.x = -Math.PI / 2; hit.position.set(x, 0.05, -15);
+  hit.userData.room = room;
+  scene.add(hit); roomFloors.push(hit);
+});
+
+/* ----- GYM (x=-13.5) ----- */
+(function gymRoom() {
+  const x = -13.5;
+  const rug = new THREE.Mesh(new THREE.BoxGeometry(6, 0.02, 3),
+    new THREE.MeshStandardMaterial({ color: 0x27ae60, roughness: 1, transparent: true, opacity: 0.35 }));
+  rug.position.set(x, 0.04, -17); rug.receiveShadow = true; scene.add(rug);
+  // treadmill
+  const tm = new THREE.Group();
+  const tmBase = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.12, 2.2), MAT.bezel);
+  tmBase.position.y = 0.1; tmBase.castShadow = true; tm.add(tmBase);
+  const tmBelt = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.03, 1.8), MAT.desk);
+  tmBelt.position.y = 0.18; tm.add(tmBelt);
+  const tmPost = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.0, 0.08), MAT.bezel);
+  tmPost.position.set(0, 0.6, -1.05); tm.add(tmPost);
+  const tmConsole = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.4, 0.08), MAT.bezel);
+  tmConsole.position.set(0, 1.15, -1.05); tmConsole.rotation.x = -0.35; tm.add(tmConsole);
+  const tmScreen = screen(0.55, 0.28, 256, 128);
+  tmScreen.position.set(0, 1.15, -1.0); tmScreen.rotation.x = -0.35; tm.add(tmScreen);
+  (function () {
+    const { ctx, canvas, tex } = tmScreen.userData;
+    ctx.fillStyle = '#0e1319'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#27ae60'; ctx.font = '700 44px system-ui, sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('6.5 km/h', canvas.width / 2, canvas.height / 2 - 14);
+    ctx.fillStyle = '#8a94a3'; ctx.font = '500 28px system-ui, sans-serif';
+    ctx.fillText('2.4 km', canvas.width / 2, canvas.height / 2 + 28);
+    tex.needsUpdate = true;
+  })();
+  tm.position.set(x - 2.2, 0, -12.5); scene.add(tm);
+  // bench press
+  const bench = new THREE.Group();
+  const bTop = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.12, 1.9), MAT.deskTop);
+  bTop.position.y = 0.45; bTop.castShadow = true; bench.add(bTop);
+  [-0.8, 0.8].forEach(dz => {
+    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.45, 0.08), MAT.desk);
+    leg.position.set(0, 0.22, dz); bench.add(leg);
+  });
+  [-0.7, 0.7].forEach(dx => {
+    const rackU = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.7, 0.08), MAT.bezel);
+    rackU.position.set(dx, 0.75, -0.85); bench.add(rackU);
+  });
+  const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.9, 10), MAT.bezel);
+  bar.rotation.z = Math.PI / 2; bar.position.set(0, 1.1, -0.85); bench.add(bar);
+  [-0.85, 0.85].forEach(dx => {
+    const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.06, 16), MAT.desk);
+    disc.rotation.z = Math.PI / 2; disc.position.set(dx, 1.1, -0.85); bench.add(disc);
+  });
+  bench.position.set(x + 1.6, 0, -13); scene.add(bench);
+  // rak dumbbell + 3 dumbbell
+  const rack = new THREE.Group();
+  const rShelf = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.08, 0.5), MAT.desk);
+  rShelf.position.y = 0.35; rShelf.castShadow = true; rack.add(rShelf);
+  [-0.8, 0.8].forEach(dx => {
+    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.35, 0.45), MAT.desk);
+    leg.position.set(dx, 0.17, 0); rack.add(leg);
+  });
+  const dbMat = new THREE.MeshStandardMaterial({ color: 0x30363f, roughness: 0.5, metalness: 0.4 });
+  [-0.55, 0, 0.55].forEach((dx, i) => {
+    const db = new THREE.Group();
+    const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.4, 8), dbMat);
+    handle.rotation.z = Math.PI / 2; db.add(handle);
+    [-0.2, 0.2].forEach(hx => {
+      const w = new THREE.Mesh(new THREE.SphereGeometry(0.11 - i * 0.015, 10, 8), dbMat);
+      w.position.x = hx; db.add(w);
+    });
+    db.position.set(dx, 0.5, 0); rack.add(db);
+  });
+  rack.position.set(x - 2.2, 0, -18); scene.add(rack);
+  // 2 matras yoga
+  [[0xe74c3c, x + 2.2, -17.2], [0x16a085, x + 0.9, -18.6]].forEach(([c, mx, mz]) => {
+    const mat = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.02, 1.8),
+      new THREE.MeshStandardMaterial({ color: c, roughness: 0.95 }));
+    mat.position.set(mx, 0.05, mz); mat.receiveShadow = true; scene.add(mat);
+  });
+  // sepeda statis
+  const bike = new THREE.Group();
+  const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 0.06, 20), MAT.bezel);
+  wheel.rotation.x = Math.PI / 2; wheel.position.set(0, 0.35, -0.5); bike.add(wheel);
+  const frameB = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 1.1), MAT.desk);
+  frameB.position.set(0, 0.55, 0); frameB.rotation.x = 0.25; bike.add(frameB);
+  const seat = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.08, 0.25), MAT.chair);
+  seat.position.set(0, 0.85, 0.45); bike.add(seat);
+  const handleB = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.07, 0.07), MAT.bezel);
+  handleB.position.set(0, 0.95, -0.55); bike.add(handleB);
+  bike.position.set(x + 2.4, 0, -19.3); scene.add(bike);
+  // cermin dinding belakang
+  const mirrorFrame = new THREE.Mesh(new THREE.BoxGeometry(3.16, 2.16, 0.05), MAT.bezel);
+  mirrorFrame.position.set(x - 1.5, 1.8, -20.94); scene.add(mirrorFrame);
+  const mirror = new THREE.Mesh(new THREE.PlaneGeometry(3, 2),
+    new THREE.MeshStandardMaterial({ color: 0xbfd9e8, roughness: 0.12, metalness: 0.7 }));
+  mirror.position.set(x - 1.5, 1.8, -20.9); scene.add(mirror);
+  // botol minum di lantai dekat matras
+  [[x + 2.2, -16.4], [x + 2.5, -16.1]].forEach(([bx, bz]) => {
+    const bottle = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.28, 10),
+      new THREE.MeshStandardMaterial({ color: 0x4aa3df, roughness: 0.3, transparent: true, opacity: 0.7 }));
+    bottle.position.set(bx, 0.14, bz); bottle.castShadow = true; scene.add(bottle);
+  });
+  pendant(x, -15);
+  plant(x + 3.6, -20.2);
+})();
+
+/* ----- RUANG MAKAN (x=-4.5) ----- */
+(function diningRoom() {
+  const x = -4.5;
+  const rug = new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.02, 3),
+    new THREE.MeshStandardMaterial({ color: 0xc97b2d, roughness: 1, transparent: true, opacity: 0.4 }));
+  rug.position.set(x, 0.04, -15); rug.receiveShadow = true; scene.add(rug);
+  // meja makan + 6 kursi
+  const top = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.1, 1.6), MAT.deskTop);
+  top.position.set(x, 0.75, -15); top.castShadow = true; top.receiveShadow = true; scene.add(top);
+  [[-1.5, -0.65], [1.5, -0.65], [-1.5, 0.65], [1.5, 0.65]].forEach(([dx, dz]) => {
+    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.75, 0.12), MAT.desk);
+    leg.position.set(x + dx, 0.375, -15 + dz); leg.castShadow = true; scene.add(leg);
+  });
+  [-1.1, 0, 1.1].forEach(dx => { chair(x + dx, -16.35, 0); chair(x + dx, -13.65, Math.PI); });
+  // kitchen counter + kabinet atas + kulkas
+  const counter = new THREE.Mesh(new THREE.BoxGeometry(6, 0.9, 0.7), MAT.desk);
+  counter.position.set(x, 0.45, -20.4); counter.castShadow = true; scene.add(counter);
+  const counterTop = new THREE.Mesh(new THREE.BoxGeometry(6.2, 0.08, 0.8), MAT.deskTop);
+  counterTop.position.set(x, 0.94, -20.4); counterTop.castShadow = true; scene.add(counterTop);
+  const cabinet = new THREE.Mesh(new THREE.BoxGeometry(6, 0.8, 0.5), MAT.desk);
+  cabinet.position.set(x, 2.5, -20.55); cabinet.castShadow = true; scene.add(cabinet);
+  const fridgeMat = new THREE.MeshStandardMaterial({ color: 0xdfe3e6, roughness: 0.35, metalness: 0.3 });
+  const fridge = new THREE.Mesh(new THREE.BoxGeometry(1.2, 2.2, 0.8), fridgeMat);
+  fridge.position.set(x - 3.6, 1.1, -20.3); fridge.castShadow = true; scene.add(fridge);
+  const handleF = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.8, 0.05), MAT.bezel);
+  handleF.position.set(x - 3.15, 1.3, -19.88); scene.add(handleF);
+  // wastafel + coffee machine + cangkir
+  const sink = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.05, 0.5),
+    new THREE.MeshStandardMaterial({ color: 0x9aa5b3, roughness: 0.3, metalness: 0.6 }));
+  sink.position.set(x + 1.2, 0.99, -20.4); scene.add(sink);
+  const cm = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.42, 0.4), MAT.bezel);
+  cm.position.set(x - 1.6, 1.19, -20.4); cm.castShadow = true; scene.add(cm);
+  const cmCup = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.05, 0.1, 10),
+    new THREE.MeshStandardMaterial({ color: 0xf5f0e6, roughness: 0.5 }));
+  cmCup.position.set(x - 1.6, 1.03, -20.15); scene.add(cmCup);
+  // mangkuk buah di meja makan
+  const bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.2, 0.14, 14), MAT.pot);
+  bowl.position.set(x, 0.87, -15); scene.add(bowl);
+  [[0xe74c3c, 0.1, 0], [0xf39c12, -0.1, 0.05], [0x27ae60, 0, -0.08]].forEach(([c, dx, dz]) => {
+    const fruit = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 8),
+      new THREE.MeshStandardMaterial({ color: c, roughness: 0.6 }));
+    fruit.position.set(x + dx, 0.95, -15 + dz); scene.add(fruit);
+  });
+  pendant(x - 0.9, -15); pendant(x + 0.9, -15);
+  plant(x + 3.6, -20.2);
+})();
+
+/* ----- RUANG PADEL (x=4.5) ----- */
+(function padelRoom() {
+  const x = 4.5;
+  // lapangan biru
+  const court = new THREE.Mesh(new THREE.BoxGeometry(7.6, 0.04, 11),
+    new THREE.MeshStandardMaterial({ color: 0x2f6fd0, roughness: 0.9 }));
+  court.position.set(x, 0.04, -15); court.receiveShadow = true; scene.add(court);
+  // garis putih lapangan
+  const lineMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.8 });
+  function line(w, d, lx, lz) {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, 0.012, d), lineMat);
+    m.position.set(lx, 0.065, lz); scene.add(m);
+  }
+  line(0.08, 11, x - 3.7, -15); line(0.08, 11, x + 3.7, -15);
+  line(7.6, 0.08, x, -9.6); line(7.6, 0.08, x, -20.4);
+  line(7.6, 0.08, x, -12.5); line(7.6, 0.08, x, -17.5);
+  line(0.08, 5, x, -15);
+  // net tengah + tiang + pita putih
+  const net = new THREE.Mesh(new THREE.BoxGeometry(7.6, 0.85, 0.02),
+    new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0.9, transparent: true, opacity: 0.35 }));
+  net.position.set(x, 0.5, -15); scene.add(net);
+  const tape = new THREE.Mesh(new THREE.BoxGeometry(7.6, 0.06, 0.04),
+    new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.8 }));
+  tape.position.set(x, 0.95, -15); scene.add(tape);
+  [-3.8, 3.8].forEach(dx => {
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.95, 8), MAT.bezel);
+    post.position.set(x + dx, 0.48, -15); scene.add(post);
+  });
+  // papan skor di dinding belakang
+  const scoreTex = textTexture([
+    { text: 'PADEL  2 - 1', font: '700 56px system-ui, sans-serif', color: '#e6e9ec' },
+    { text: 'SET 1', font: '500 40px system-ui, sans-serif', color: '#8a94a3', gap: 70 }],
+    { w: 512, h: 192, bg: '#12161c', accent: '#3498db' });
+  const score = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 0.98),
+    new THREE.MeshBasicMaterial({ map: scoreTex, toneMapped: false }));
+  score.position.set(x + 2.2, 2.3, -20.85); scene.add(score);
+  // bola + 2 bangku pinggir
+  const ball = new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 8),
+    new THREE.MeshStandardMaterial({ color: 0xd7ff3e, roughness: 0.6 }));
+  ball.position.set(x + 1, 0.15, -13); ball.castShadow = true; scene.add(ball);
+  [-3.2, 3.2].forEach(dx => {
+    const benchTop = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.08, 1.6), MAT.deskTop);
+    benchTop.position.set(x + dx, 0.45, -11); benchTop.castShadow = true; scene.add(benchTop);
+    [-0.6, 0.6].forEach(dz => {
+      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.45, 0.08), MAT.desk);
+      leg.position.set(x + dx, 0.22, -11 + dz); scene.add(leg);
+    });
+  });
+  pendant(x, -15);
+  plant(x + 3.6, -20.2);
+})();
+
+/* ----- RUANG GAME (x=13.5) ----- */
+(function gameRoom() {
+  const x = 13.5;
+  const rug = new THREE.Mesh(new THREE.BoxGeometry(6, 0.02, 3.5),
+    new THREE.MeshStandardMaterial({ color: 0x9b59b6, roughness: 1, transparent: true, opacity: 0.35 }));
+  rug.position.set(x, 0.04, -16.5); rug.receiveShadow = true; scene.add(rug);
+  // TV besar di dinding belakang (dilukis sekali, tidak terdaftar di screens)
+  const tv = screen(4.5, 2.6, 768, 440);
+  tv.position.set(x, 2.2, -20.85); scene.add(tv);
+  const tvFrame = new THREE.Mesh(new THREE.BoxGeometry(4.66, 2.76, 0.08), MAT.bezel);
+  tvFrame.position.set(x, 2.2, -20.9); scene.add(tvFrame);
+  (function () {
+    const { ctx, canvas, tex } = tv.userData, W = canvas.width, H = canvas.height;
+    ctx.fillStyle = '#120a24'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#9b59b6'; ctx.fillRect(0, 0, W, 10);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#e6e9ec'; ctx.font = '700 64px system-ui, sans-serif';
+    ctx.fillText('GAME ROOM', W / 2, 70);
+    ctx.fillStyle = '#f1c40f'; ctx.font = '700 44px system-ui, sans-serif';
+    ctx.fillText('SCORE  12.450', W / 2, 150);
+    const cols = ['#e74c3c', '#3498db', '#2ecc71', '#f1c40f', '#9b59b6'];
+    for (let r = 0; r < 3; r++) for (let c = 0; c < 8; c++) {
+      ctx.fillStyle = cols[(r + c) % cols.length];
+      ctx.fillRect(60 + c * 84, 200 + r * 62, 68, 46);
+    }
+    ctx.fillStyle = '#8a94a3'; ctx.font = '500 28px system-ui, sans-serif';
+    ctx.fillText('PLAYER 1  vs  PLAYER 2', W / 2, H - 30);
+    tex.needsUpdate = true;
+  })();
+  // sofa menghadap TV
+  const sofaMat = new THREE.MeshStandardMaterial({ color: 0x2c3e50, roughness: 0.9 });
+  const sofa = new THREE.Group();
+  const sBase = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.5, 1.1), sofaMat);
+  sBase.position.y = 0.35; sBase.castShadow = true; sofa.add(sBase);
+  const sBack = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.9, 0.25), sofaMat);
+  sBack.position.set(0, 0.85, 0.42); sBack.castShadow = true; sofa.add(sBack);
+  [-1.58, 1.58].forEach(dx => {
+    const arm = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.75, 1.1), sofaMat);
+    arm.position.set(dx, 0.55, 0); sofa.add(arm);
+  });
+  [-0.8, 0.8].forEach(dx => {
+    const cushion = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.16, 0.95),
+      new THREE.MeshStandardMaterial({ color: 0x34495e, roughness: 0.9 }));
+    cushion.position.set(dx, 0.66, 0); sofa.add(cushion);
+  });
+  sofa.position.set(x, 0, -17.3); scene.add(sofa);
+  // mesin arcade
+  const arcadeMat = new THREE.MeshStandardMaterial({ color: 0xc0392b, roughness: 0.6 });
+  const arcade = new THREE.Group();
+  const aBody = new THREE.Mesh(new THREE.BoxGeometry(1.1, 2.0, 0.8), arcadeMat);
+  aBody.position.y = 1.0; aBody.castShadow = true; arcade.add(aBody);
+  const aScreen = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 0.6),
+    new THREE.MeshBasicMaterial({ color: 0x2e86ff, toneMapped: false }));
+  aScreen.position.set(0, 1.55, 0.41); aScreen.rotation.x = -0.15; arcade.add(aScreen);
+  const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.18, 8), MAT.bezel);
+  stick.position.set(-0.2, 1.15, 0.42); arcade.add(stick);
+  const stickTop = new THREE.Mesh(new THREE.SphereGeometry(0.06, 10, 8),
+    new THREE.MeshBasicMaterial({ color: 0xf1c40f }));
+  stickTop.position.set(-0.2, 1.26, 0.42); arcade.add(stickTop);
+  arcade.position.set(x - 3.2, 0, -19.6); scene.add(arcade);
+  // rak konsol + 3 konsol
+  const shelf = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.08, 0.4), MAT.deskTop);
+  shelf.position.set(x + 3.3, 1.6, -20.6); scene.add(shelf);
+  [[0x111111, -0.6], [0xf5f0e6, 0.1], [0x2e86ff, 0.7]].forEach(([c, dx]) => {
+    const con = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.14, 0.32),
+      new THREE.MeshStandardMaterial({ color: c, roughness: 0.5 }));
+    con.position.set(x + 3.3 + dx, 1.71, -20.6); scene.add(con);
+  });
+  // 2 bean bag
+  [[0xe74c3c, x + 2.9, -14.8], [0xf1c40f, x - 2.9, -14.6]].forEach(([c, bx, bz]) => {
+    const bean = new THREE.Mesh(new THREE.SphereGeometry(0.55, 12, 10),
+      new THREE.MeshStandardMaterial({ color: c, roughness: 0.95 }));
+    bean.scale.y = 0.6; bean.position.set(bx, 0.33, bz); bean.castShadow = true; scene.add(bean);
+  });
+  // poster di partisi kiri (menghadap ke dalam ruangan)
+  [['VS', 0xe74c3c, -13.5], ['1UP', 0x2ecc71, -17]].forEach(([t, c, pz]) => {
+    const pTex = textTexture([{ text: t, font: '700 72px system-ui, sans-serif', color: '#ffffff' }],
+      { w: 256, h: 256, bg: '#12161c', accent: '#' + c.toString(16).padStart(6, '0') });
+    const poster = new THREE.Mesh(new THREE.PlaneGeometry(1, 1),
+      new THREE.MeshBasicMaterial({ map: pTex, toneMapped: false }));
+    poster.position.set(x - 4.02, 2.2, pz); poster.rotation.y = Math.PI / 2; scene.add(poster);
+  });
+  // LED strip di tepi lantai (belakang + 2 sisi)
+  const ledMat = new THREE.MeshBasicMaterial({ color: 0x9b59b6, toneMapped: false });
+  const ledBack = new THREE.Mesh(new THREE.BoxGeometry(8.2, 0.06, 0.06), ledMat);
+  ledBack.position.set(x, 0.08, -20.8); scene.add(ledBack);
+  [-4.05, 4.05].forEach(dx => {
+    const ledSide = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.06, 11), ledMat);
+    ledSide.position.set(x + dx, 0.08, -15); scene.add(ledSide);
+  });
+  pendant(x, -15);
+  plant(x + 3.6, -11);
+})();
 
 /* ---------- SCREEN PAINTERS ---------- */
 function fmtMoney(n, dec = 2) {
@@ -873,10 +1231,14 @@ async function fetchLive() {
 
 /* ---------- CAMERA / NAVIGATION ---------- */
 const VIEWS = {
-  overview: { pos: [0, 13, 24], tgt: [0, 0.5, -2], name: 'Zupin Office', sub: 'Trade · Affiliate · Video — 3 ruangan' },
+  overview: { pos: [0, 16, 30], tgt: [0, 0.5, -5], name: 'Zupin Office', sub: 'Trade · Affiliate · Video · Gym · Makan · Padel · Game — 7 ruangan' },
   trade: { pos: [-12, 5.2, 5.5], tgt: [-12, 1.4, -6], name: 'Ruangan 1 — Zupin Trade', sub: 'Paper · Futures $125.50 / target $500 · Meme $105.61 / target $1.000' },
   affiliate: { pos: [0, 5.2, 5.5], tgt: [0, 1.4, -6], name: 'Ruangan 2 — Zupin Media Affiliate', sub: 'Threads × Shopee · 3 akun · target 100rb views' },
   video: { pos: [12, 5.2, 5.5], tgt: [12, 1.4, -6], name: 'Ruangan 3 — Zupin Media Video', sub: 'Kepo Sebentar · 2 video/hari · 07:00 + 18:00 WIB' },
+  gym: { pos: [-13.5, 5.2, -6.5], tgt: [-13.5, 1.4, -15], name: 'Ruangan 4 — Gym', sub: 'Treadmill · Bench press · Dumbbell · Yoga' },
+  dining: { pos: [-4.5, 5.2, -6.5], tgt: [-4.5, 1.4, -15], name: 'Ruangan 5 — Ruang Makan', sub: 'Meja makan · Dapur · Kopi' },
+  padel: { pos: [4.5, 5.2, -6.5], tgt: [4.5, 1.4, -15], name: 'Ruangan 6 — Padel', sub: 'Lapangan biru · Net · Skor 2 - 1' },
+  game: { pos: [13.5, 5.2, -6.5], tgt: [13.5, 1.4, -15], name: 'Ruangan 7 — Game Room', sub: 'TV · Arcade · Sofa · Konsol' },
 };
 let fly = null;
 function flyTo(room) {
