@@ -1,8 +1,8 @@
 {
- "updatedAt": "2026-12-01T21:41:27+07:00",
- "updatedLabel": "01 Dec 2026, 21:41 WIB",
- "equity": 140.5,
- "peak": 143.5,
+ "updatedAt": "2026-12-02T06:26:33+07:00",
+ "updatedLabel": "02 Dec 2026, 06:26 WIB",
+ "equity": 146.5,
+ "peak": 146.5,
  "target": 500,
  "start": 100.0,
  "trades": [
@@ -555,11 +555,21 @@
    "pnl": -3.0,
    "eq": 140.5,
    "date": "2026-12-01"
+  },
+  {
+   "n": 56,
+   "v": "v5",
+   "coin": "DOGE",
+   "dir": "LONG",
+   "result": "TP",
+   "pnl": 6.0,
+   "eq": 146.5,
+   "date": "2026-12-02"
   }
  ],
- "wins": 23,
+ "wins": 24,
  "losses": 32,
- "avgWin": 5.93,
+ "avgWin": 5.94,
  "avgLoss": -3.0,
  "v6": {
   "w": 6,
