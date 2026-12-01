@@ -61,15 +61,17 @@ for t in trades:
     eq = round(eq + t[5], 2)
 # Tracker trade-close lines read "Equity $X -> $Y" or "Equity $X → $Y"
 # (X = before, Y = after); a plain "Equity $X" (verdict lines) means X is current.
-# a plain "Equity $X" (verdict lines) means X is current. The tracker is
-# newest-first, so the FIRST match is the latest entry — but a plain
-# re.search for "Equity $" grabs X (the OLD equity) on a close line.
-m = re.search(r'Equity \$(\d+(?:\.\d+)?) (?:->|→) \$(\d+(?:\.\d+)?)', text)
+# The tracker is newest-first, so the FIRST "Equity $" match in the file is
+# the latest entry — but the old code tried the arrow pattern first across the
+# WHOLE file, so a newer plain-equity verdict line (e.g. #51's close) was
+# ignored in favour of an older arrow line (#50's close), aborting the sync.
+# Fix: one combined search — first match in the file wins; use group 2 (Y)
+# when the arrow form matched, else group 1 (plain current equity).
+m = re.search(r'Equity \$(\d+(?:\.\d+)?)(?: (?:->|→) \$(\d+(?:\.\d+)?))?', text)
 if m:
-    tracker_eq = float(m.group(2))
+    tracker_eq = float(m.group(2) if m.group(2) else m.group(1))
 else:
-    m = re.search(r'Equity \$(\d+(?:\.\d+)?)', text)
-    tracker_eq = float(m.group(1)) if m else None
+    tracker_eq = None
 print(f"trades={len(trades)} new={len(new)} computed_equity=${eq:.2f} tracker_equity=${tracker_eq}")
 if tracker_eq is not None and abs(eq - tracker_eq) > 0.005:
     print(f"ABORT: computed equity ${eq:.2f} != tracker ${tracker_eq:.2f} — not pushing")
