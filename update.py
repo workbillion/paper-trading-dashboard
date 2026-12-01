@@ -40,15 +40,28 @@ max_n = max(t[0] for t in trades)
 text = open(TRACKER).read()
 
 # --- find newly closed trades ---
+# Current strategy version from the NEWEST scan header (tracker is newest-first),
+# so a newly closed trade is tagged with the strategy that actually traded it
+# (v5 segment 2 after the 1 Dec 2026 revert — NOT hardcoded v6).
+_cur = re.search(r'STRATEGY (v\d+)', text)
+cur_ver = _cur.group(1) if _cur else "v6"
 found = {}
 for m in re.finditer(r'TRADE #(\d+)\s+CLOSED\s+(TP|SL)\s+([+-]\$[\d.]+)\s*\((\w+)\s+(LONG|SHORT)', text):
     n = int(m.group(1))
     if n > max_n and n not in found:
-        found[n] = (n, "v6", m.group(4), m.group(5), m.group(2), float(m.group(3).replace("$", "").replace("+", "")), close_date(text, m, n))
+        found[n] = (n, cur_ver, m.group(4), m.group(5), m.group(2), float(m.group(3).replace("$", "").replace("+", "")), close_date(text, m, n))
 for m in re.finditer(r'TRADE #(\d+)\s+CLOSED\s+(TP|SL)\s+([+-]\$[\d.]+)[^\n]{0,80}?(\w+)\s+(LONG|SHORT)\s+entry', text):
     n = int(m.group(1))
     if n > max_n and n not in found:
-        found[n] = (n, "v6", m.group(4), m.group(5), m.group(2), float(m.group(3).replace("$", "").replace("+", "")), close_date(text, m, n))
+        found[n] = (n, cur_ver, m.group(4), m.group(5), m.group(2), float(m.group(3).replace("$", "").replace("+", "")), close_date(text, m, n))
+# Fallback: newer verdict format "TRADE #N CLOSED TP +$6 — COIN LONG, trigger ..."
+# (separator "—" / "***" between amount and coin, no "(" and no "entry" right
+# after the direction). Without this, #52's TP close was never parsed and the
+# sync kept ABORTing on the equity guard (16:26 WIB 1 Dec).
+for m in re.finditer(r'TRADE #(\d+)\s+CLOSED\s+(TP|SL)\s+([+-]\$[\d.]+)[^\n]{0,80}?(\w+)\s+(LONG|SHORT)', text):
+    n = int(m.group(1))
+    if n > max_n and n not in found:
+        found[n] = (n, cur_ver, m.group(4), m.group(5), m.group(2), float(m.group(3).replace("$", "").replace("+", "")), close_date(text, m, n))
 new = [found[k] for k in sorted(found)]
 if new:
     trades.extend(new)
