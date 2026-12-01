@@ -1,7 +1,15 @@
 {
- "updatedAt": "2026-12-01T05:41:26+07:00",
- "updatedLabel": "01 Dec 2026, 05:41 WIB",
- "status": "FLAT",
- "openPosition": null,
+ "updatedAt": "2026-12-01T09:41:28+07:00",
+ "updatedLabel": "01 Dec 2026, 09:41 WIB",
+ "status": "OPEN #51 LINK SHORT",
+ "openPosition": {
+  "n": 51,
+  "coin": "LINK",
+  "dir": "SHORT",
+  "entry": 9.3,
+  "sl": 9.3558,
+  "tp": 9.1884,
+  "openedAt": "09:20 WIB"
+ },
  "cooldownUntil": "08:15 WIB"
 }
