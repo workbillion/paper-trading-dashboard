@@ -760,6 +760,7 @@ Object.entries(NEW_ROOMS).forEach(([room, info]) => {
 })();
 
 /* ----- RUANG PADEL (x=4.5) ----- */
+let padelBall = null;
 (function padelRoom() {
   const x = 4.5;
   // lapangan biru
@@ -799,6 +800,7 @@ Object.entries(NEW_ROOMS).forEach(([room, info]) => {
   const ball = new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 8),
     new THREE.MeshStandardMaterial({ color: 0xd7ff3e, roughness: 0.6 }));
   ball.position.set(x + 1, 0.15, -13); ball.castShadow = true; scene.add(ball);
+  padelBall = ball;
   [-3.2, 3.2].forEach(dx => {
     const benchTop = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.08, 1.6), MAT.deskTop);
     benchTop.position.set(x + dx, 0.45, -11); benchTop.castShadow = true; scene.add(benchTop);
@@ -1343,10 +1345,12 @@ function buildAgent({ shirt, skin = 0xe8b98a, hair = 0x232323, seated = true, ta
   head.position.y = seated ? 1.5 : 1.66; head.castShadow = true; g.add(head);
   const hairM = new THREE.Mesh(new THREE.SphereGeometry(0.215, 18, 14, 0, Math.PI * 2, 0, Math.PI * 0.55), hairMat);
   hairM.position.y = head.position.y + 0.03; g.add(hairM);
+  const eyeMeshes = [];
   [-0.07, 0.07].forEach(dx => {
     const eye = new THREE.Mesh(new THREE.SphereGeometry(0.022, 8, 6),
       new THREE.MeshBasicMaterial({ color: 0x111111 }));
     eye.position.set(dx, head.position.y + 0.02, 0.19);
+    eyeMeshes.push(eye);
     g.add(eye);
   });
   function arm(side) {
@@ -1361,35 +1365,36 @@ function buildAgent({ shirt, skin = 0xe8b98a, hair = 0x232323, seated = true, ta
   }
   const armL = arm(-1), armR = arm(1);
   armL.rotation.x = -1.1; armR.rotation.x = -1.1;
-  let legL = null, legR = null;
+  const seatedLegs = [];
   if (seated) {
     [-1, 1].forEach(s => {
       const thigh = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.16, 0.5), pantsMat);
-      thigh.position.set(0.13 * s, 0.62, 0.22); thigh.castShadow = true; g.add(thigh);
+      thigh.position.set(0.13 * s, 0.62, 0.22); thigh.castShadow = true; g.add(thigh); seatedLegs.push(thigh);
       const calf = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.5, 0.15), pantsMat);
-      calf.position.set(0.13 * s, 0.32, 0.44); calf.castShadow = true; g.add(calf);
+      calf.position.set(0.13 * s, 0.32, 0.44); calf.castShadow = true; g.add(calf); seatedLegs.push(calf);
       const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.09, 0.3), MAT.bezel);
-      shoe.position.set(0.13 * s, 0.05, 0.5); g.add(shoe);
+      shoe.position.set(0.13 * s, 0.05, 0.5); g.add(shoe); seatedLegs.push(shoe);
     });
-  } else {
-    function leg(side) {
-      const pivot = new THREE.Group();
-      pivot.position.set(0.14 * side, 0.8, 0);
-      const l = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.06, 0.72, 10), pantsMat);
-      l.position.y = -0.36; l.castShadow = true; pivot.add(l);
-      const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.08, 0.28), MAT.bezel);
-      shoe.position.set(0, -0.72, 0.05); pivot.add(shoe);
-      g.add(pivot);
-      return pivot;
-    }
-    legL = leg(-1); legR = leg(1);
   }
+  function leg(side) {
+    const pivot = new THREE.Group();
+    pivot.position.set(0.14 * side, 0.8, 0);
+    const l = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.06, 0.72, 10), pantsMat);
+    l.position.y = -0.36; l.castShadow = true; pivot.add(l);
+    const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.08, 0.28), MAT.bezel);
+    shoe.position.set(0, -0.72, 0.05); pivot.add(shoe);
+    g.add(pivot);
+    return pivot;
+  }
+  const legL = leg(-1), legR = leg(1);
+  if (seated) { legL.visible = false; legR.visible = false; }
+  let tagSprite = null;
   if (tag) {
     const sp = nameTag(tag[0], tag[1], tag[2]);
     sp.position.y = seated ? 2.05 : 2.25;
-    g.add(sp);
+    g.add(sp); tagSprite = sp;
   }
-  g.userData = { torso, head, armL, armR, legL, legR, seated, phase: Math.random() * 10 };
+  g.userData = { torso, head, hair: hairM, eyes: eyeMeshes, armL, armR, legL, legR, seatedLegs, tagSprite, seated, phase: Math.random() * 10 };
   return g;
 }
 const seatedAgents = [];
@@ -1416,31 +1421,326 @@ const walker = buildAgent({ shirt: 0xe8e8e8, skin: 0xd9a066, hair: 0x3a2a1a, sea
 walker.position.set(-14, 0, 6);
 scene.add(walker);
 const walkerState = { x: -14, dir: 1, speed: 1.15 };
+
+/* ---------- FASE 2: KARAKTER JALAN & NGOBROL (Office v4) ---------- */
+let walkerPaused = false;
+let roamingBusy = null;
+
+// gerakkan agen menuju titik (tx, tz); true kalau sudah sampai
+function moveAlong(a, tx, tz, speed, dt) {
+  const dx = tx - a.position.x, dz = tz - a.position.z;
+  const d = Math.hypot(dx, dz);
+  if (d < 0.12) return true;
+  const step = Math.min(d, speed * dt);
+  a.position.x += dx / d * step;
+  a.position.z += dz / d * step;
+  const tr = Math.atan2(dx, dz);
+  let rd = tr - a.rotation.y;
+  while (rd > Math.PI) rd -= Math.PI * 2;
+  while (rd < -Math.PI) rd += Math.PI * 2;
+  a.rotation.y += rd * Math.min(1, dt * 6);
+  return false;
+}
+// pose jalan (ayun kaki/tangan + bobbing)
+function walkPose(a, t) {
+  const u = a.userData, sw = Math.sin(t * 6.5);
+  if (u.legL) { u.legL.rotation.x = sw * 0.55; u.legR.rotation.x = -sw * 0.55; }
+  u.armL.rotation.x = -sw * 0.45;
+  u.armR.rotation.x = sw * 0.45;
+  a.position.y = Math.abs(Math.cos(t * 6.5)) * 0.04;
+  u.head.rotation.x = 0; u.head.rotation.y = 0;
+  u.torso.rotation.x = 0.06;
+}
+// pose duduk <-> berdiri (0 = duduk, 1 = berdiri)
+function applyPose(a, pose) {
+  const u = a.userData;
+  u.torso.position.y = 0.95 + 0.13 * pose;
+  const hy = 1.5 + 0.16 * pose;
+  u.head.position.y = hy;
+  if (u.hair) u.hair.position.y = hy + 0.03;
+  u.eyes.forEach(e => { e.position.y = hy + 0.02; });
+  u.armL.position.y = 1.22 + 0.12 * pose;
+  u.armR.position.y = 1.22 + 0.12 * pose;
+  if (u.tagSprite) u.tagSprite.position.y = 2.05 + 0.2 * pose;
+  const standing = pose >= 0.5;
+  u.seatedLegs.forEach(m => { m.visible = !standing; });
+  if (u.legL) { u.legL.visible = standing; u.legR.visible = standing; }
+}
+function relaxLegs(a) {
+  const u = a.userData;
+  if (u.legL) { u.legL.rotation.x *= 0.8; u.legR.rotation.x *= 0.8; }
+}
+function relaxArms(a, target, dt) {
+  const u = a.userData, k = Math.min(1, dt * 5);
+  u.armL.rotation.x += (target - u.armL.rotation.x) * k;
+  u.armR.rotation.x += (target - u.armR.rotation.x) * k;
+}
+// state machine satu agen yang bisa jalan-jalan
+function stepRoamer(c, t, dt) {
+  const a = c.agent, u = a.userData;
+  switch (c.state) {
+    case 'work':
+      c.timer -= dt;
+      if (c.timer <= 0 && !roamingBusy) { roamingBusy = c; c.state = 'stand'; }
+      break;
+    case 'stand':
+      c.pose = Math.min(1, c.pose + dt / 0.8);
+      applyPose(a, c.pose);
+      relaxArms(a, -0.15, dt);
+      if (c.pose >= 1) { c.state = 'walk'; c.wpI = 0; c.wps = c.makeWps(); }
+      break;
+    case 'walk': {
+      const wp = c.wps[c.wpI];
+      walkPose(a, t);
+      if (moveAlong(a, wp.x, wp.z, 1.25, dt)) {
+        c.wpI++;
+        if (c.wpI >= c.wps.length) {
+          if (c.kind === 'chat') c.state = 'approach';
+          else { c.state = 'pause'; c.timer = c.pauseDur; }
+        }
+      }
+      break;
+    }
+    case 'approach': {
+      const dx = walker.position.x - a.position.x, dz = walker.position.z - a.position.z;
+      const d = Math.hypot(dx, dz);
+      if (d > 1.3) { walkPose(a, t); moveAlong(a, walker.position.x, walker.position.z, 1.25, dt); }
+      else {
+        c.state = 'chat'; c.chatT = 8; walkerPaused = true;
+        a.rotation.y = Math.atan2(dx, dz);
+        relaxLegs(a);
+      }
+      break;
+    }
+    case 'chat':
+      c.chatT -= dt;
+      u.head.rotation.x = 0.08 + Math.sin(t * 3.1 + 1) * 0.1;
+      u.head.rotation.y = Math.sin(t * 0.7) * 0.12;
+      u.torso.rotation.x = 0.03 + Math.sin(t * 1.4) * 0.02;
+      relaxArms(a, -0.15, dt);
+      a.position.y = 0; relaxLegs(a);
+      if (c.chatT <= 0) { walkerPaused = false; c.state = 'walkBack'; c.wpI = 0; c.wps = c.makeWpsBack(); }
+      break;
+    case 'walkBack': {
+      const wp = c.wps[c.wpI];
+      walkPose(a, t);
+      if (moveAlong(a, wp.x, wp.z, 1.25, dt)) {
+        c.wpI++;
+        if (c.wpI >= c.wps.length) c.state = 'sit';
+      }
+      break;
+    }
+    case 'pause': {
+      c.timer -= dt;
+      let rd = c.pauseRot - a.rotation.y;
+      while (rd > Math.PI) rd -= Math.PI * 2;
+      while (rd < -Math.PI) rd += Math.PI * 2;
+      a.rotation.y += rd * Math.min(1, dt * 3);
+      u.head.rotation.y = Math.sin(t * 0.6) * 0.4;
+      u.head.rotation.x = 0;
+      a.position.y = 0; relaxLegs(a);
+      if (c.timer <= 0) { c.state = 'walkBack'; c.wpI = 0; c.wps = c.makeWpsBack(); }
+      break;
+    }
+    case 'sit':
+      c.pose = Math.max(0, c.pose - dt / 0.8);
+      applyPose(a, c.pose);
+      relaxArms(a, -1.1, dt);
+      a.position.y = 0; relaxLegs(a);
+      if (c.pose <= 0) {
+        c.state = 'work';
+        c.timer = c.idleMin + Math.random() * (c.idleMax - c.idleMin);
+        a.rotation.y = c.home.rot;
+        roamingBusy = null;
+      }
+      break;
+  }
+}
+// agen affiliate: jalan ke lobi & ngobrol dengan SPV (~8 detik, jeda 20-40 detik)
+const chatCtl = {
+  kind: 'chat', agent: seatedAgents[1],
+  home: { x: -2.4, z: -5.7, rot: Math.PI },
+  state: 'work', timer: 20, pose: 0, chatT: 0, idleMin: 20, idleMax: 40,
+  makeWps: () => [{ x: -2.4, z: 2.8 }, { x: -2.4, z: 6 }],
+  makeWpsBack: () => [{ x: -2.4, z: 6 }, { x: -2.4, z: 2.8 }, { x: -2.4, z: -5.7 }],
+};
+seatedAgents[1].userData.roamer = chatCtl;
+// agen trade: jalan santai — papan fund atau koridor sayap belakang (bergantian, jeda 30-60 detik)
+const ambCtl = {
+  kind: 'amb', agent: seatedAgents[0],
+  home: { x: -14.4, z: -5.7, rot: Math.PI },
+  state: 'work', timer: 45, pose: 0, idleMin: 30, idleMax: 60,
+  routeAlt: false, pauseDur: 5, pauseRot: 0, dest: [],
+  makeWps() {
+    this.routeAlt = !this.routeAlt;
+    if (!this.routeAlt) {
+      this.pauseDur = 5; this.pauseRot = 0;
+      this.dest = [{ x: -14.4, z: 2.8 }, { x: -14.4, z: 6 }, { x: 0, z: 6 }, { x: 0, z: 7.6 }];
+    } else {
+      this.pauseDur = 4; this.pauseRot = Math.PI;
+      this.dest = [{ x: -14.4, z: 2.8 }, { x: -14.4, z: 6 }, { x: 0, z: 6 }, { x: 2.4, z: 6 }, { x: 2.4, z: 2.8 }, { x: 2.4, z: -5 }, { x: 0, z: -5 }, { x: 0, z: -8.2 }];
+    }
+    return this.dest;
+  },
+  makeWpsBack() {
+    return [...this.dest].reverse().slice(1).concat([{ x: this.home.x, z: this.home.z }]);
+  },
+};
+seatedAgents[0].userData.roamer = ambCtl;
+
+// --- karakter ruangan baru (animasi ringan di tempat) ---
+function smallDumbbell() {
+  const g = new THREE.Group();
+  const m = new THREE.MeshStandardMaterial({ color: 0x30363f, roughness: 0.5, metalness: 0.4 });
+  const h = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.3, 8), m);
+  h.rotation.z = Math.PI / 2; g.add(h);
+  [-0.16, 0.16].forEach(dx => {
+    const w = new THREE.Mesh(new THREE.SphereGeometry(0.08, 10, 8), m);
+    w.position.x = dx; g.add(w);
+  });
+  return g;
+}
+function racketProp() {
+  const g = new THREE.Group();
+  const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.3, 8), MAT.bezel);
+  handle.position.y = -0.12; g.add(handle);
+  const head = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.03, 16),
+    new THREE.MeshStandardMaterial({ color: 0xf1c40f, roughness: 0.6 }));
+  head.position.y = 0.12; g.add(head);
+  return g;
+}
+function controllerProp() {
+  return new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.05, 0.1),
+    new THREE.MeshStandardMaterial({ color: 0x222222, roughness: 0.5 }));
+}
+const lively = [];
+// pelari treadmill (gym, menghadap konsol -z)
+const gymRunner = buildAgent({ shirt: 0x27ae60, skin: 0xc98d64, hair: 0x111111, seated: false });
+gymRunner.position.set(-15.7, 0, -12.3); gymRunner.rotation.y = Math.PI; scene.add(gymRunner);
+lively.push({ kind: 'runner', agent: gymRunner });
+// pengangkat dumbbell (gym, menghadap rak di z=-18)
+const gymLifter = buildAgent({ shirt: 0xe74c3c, skin: 0xe8b98a, hair: 0x3a2a1a, seated: false });
+gymLifter.position.set(-15.7, 0, -17.2); gymLifter.rotation.y = Math.PI; scene.add(gymLifter);
+[gymLifter.userData.armL, gymLifter.userData.armR].forEach(p => {
+  const db = smallDumbbell(); db.position.set(0, -0.52, 0.02); p.add(db);
+});
+lively.push({ kind: 'lifter', agent: gymLifter });
+// makan di ruang makan (duduk di kursi tengah meja makan, menghadap meja +z)
+const diner = buildAgent({ shirt: 0xe67e22, skin: 0xd9a066, hair: 0x232323, seated: true });
+diner.position.set(-4.5, 0, -16.35); diner.rotation.y = 0; scene.add(diner);
+lively.push({ kind: 'eater', agent: diner });
+// 2 pemain padel (raket di tangan kanan)
+const padelA = buildAgent({ shirt: 0xffffff, skin: 0xe8b98a, hair: 0x111111, seated: false });
+padelA.position.set(2.5, 0, -12); padelA.rotation.y = Math.PI; scene.add(padelA);
+const padelB = buildAgent({ shirt: 0xf1c40f, skin: 0xc98d64, hair: 0x3a2a1a, seated: false });
+padelB.position.set(6.5, 0, -18); padelB.rotation.y = 0; scene.add(padelB);
+[padelA, padelB].forEach(p => {
+  const r = racketProp(); r.position.set(0, -0.55, 0.05); r.rotation.x = -0.4;
+  p.userData.armR.add(r);
+});
+lively.push({ kind: 'padelA', agent: padelA, homeX: 2.5 });
+lively.push({ kind: 'padelB', agent: padelB, homeX: 6.5 });
+// 2 pemain game di sofa (controller di kedua tangan, menghadap TV -z)
+const gamer1 = buildAgent({ shirt: 0x9b59b6, skin: 0xe8b98a, hair: 0x111111, seated: true });
+gamer1.position.set(12.7, 0, -17.3); gamer1.rotation.y = Math.PI; scene.add(gamer1);
+const gamer2 = buildAgent({ shirt: 0x2ecc71, skin: 0xd9a066, hair: 0x232323, seated: true });
+gamer2.position.set(14.3, 0, -17.3); gamer2.rotation.y = Math.PI; scene.add(gamer2);
+[gamer1, gamer2].forEach(g => {
+  [g.userData.armL, g.userData.armR].forEach(p => {
+    const c = controllerProp(); c.position.set(0, -0.52, 0.03); p.add(c);
+  });
+});
+lively.push({ kind: 'gamer', agent: gamer1, phase: 0 });
+lively.push({ kind: 'gamer', agent: gamer2, phase: 1.3 });
 function updateAgents(t, dt) {
+  // agen kerja yang sedang duduk bekerja: animasi mengetik
   seatedAgents.forEach(a => {
-    const u = a.userData, tt = t + u.phase;
+    const u = a.userData, ctl = u.roamer;
+    if (ctl && ctl.state !== 'work') return;
+    const tt = t + u.phase;
     u.armL.rotation.x = -1.1 + Math.sin(tt * 6.5) * 0.16;
     u.armR.rotation.x = -1.1 + Math.sin(tt * 6.5 + Math.PI) * 0.16;
     u.head.rotation.y = Math.sin(tt * 0.35) * 0.32;
     u.head.rotation.x = 0.06 + Math.sin(tt * 0.9) * 0.05;
     u.torso.rotation.x = 0.05 + Math.sin(tt * 1.2) * 0.02;
   });
+  stepRoamer(chatCtl, t, dt);
+  stepRoamer(ambCtl, t, dt);
+  // supervisor: jalan di lobi, berhenti + mengangguk saat ngobrol
   const w = walker.userData;
-  walkerState.x += walkerState.dir * walkerState.speed * dt;
-  if (walkerState.x > 14) walkerState.dir = -1;
-  if (walkerState.x < -14) walkerState.dir = 1;
-  walker.position.x = walkerState.x;
-  walker.position.z = 6;
-  const targetRot = walkerState.dir > 0 ? Math.PI / 2 : -Math.PI / 2;
-  let d = targetRot - walker.rotation.y;
-  while (d > Math.PI) d -= Math.PI * 2;
-  while (d < -Math.PI) d += Math.PI * 2;
-  walker.rotation.y += d * Math.min(1, dt * 4);
-  const sw = Math.sin(t * 6);
-  if (w.legL) { w.legL.rotation.x = sw * 0.5; w.legR.rotation.x = -sw * 0.5; }
-  w.armL.rotation.x = -sw * 0.4;
-  w.armR.rotation.x = sw * 0.4;
-  walker.position.y = Math.abs(Math.cos(t * 6)) * 0.04;
+  if (!walkerPaused) {
+    walkerState.x += walkerState.dir * walkerState.speed * dt;
+    if (walkerState.x > 14) walkerState.dir = -1;
+    if (walkerState.x < -14) walkerState.dir = 1;
+    walker.position.x = walkerState.x;
+    walker.position.z = 6;
+    const targetRot = walkerState.dir > 0 ? Math.PI / 2 : -Math.PI / 2;
+    let d = targetRot - walker.rotation.y;
+    while (d > Math.PI) d -= Math.PI * 2;
+    while (d < -Math.PI) d += Math.PI * 2;
+    walker.rotation.y += d * Math.min(1, dt * 4);
+    const sw = Math.sin(t * 6);
+    if (w.legL) { w.legL.rotation.x = sw * 0.5; w.legR.rotation.x = -sw * 0.5; }
+    w.armL.rotation.x = -sw * 0.4;
+    w.armR.rotation.x = sw * 0.4;
+    walker.position.y = Math.abs(Math.cos(t * 6)) * 0.04;
+    w.head.rotation.x = 0; w.head.rotation.y = 0;
+  } else {
+    const a = chatCtl.agent;
+    walker.rotation.y = Math.atan2(a.position.x - walker.position.x, a.position.z - walker.position.z);
+    w.head.rotation.x = 0.08 + Math.sin(t * 3.1) * 0.1;
+    w.head.rotation.y = Math.sin(t * 0.8) * 0.15;
+    w.armL.rotation.x += (-0.15 - w.armL.rotation.x) * Math.min(1, dt * 5);
+    w.armR.rotation.x += (-0.15 - w.armR.rotation.x) * Math.min(1, dt * 5);
+    if (w.legL) { w.legL.rotation.x *= 0.8; w.legR.rotation.x *= 0.8; }
+    walker.position.y = 0;
+  }
+  // karakter ruangan baru: animasi ringan di tempat
+  lively.forEach(item => {
+    const a = item.agent, u = a.userData;
+    if (item.kind === 'runner') {
+      const sw = Math.sin(t * 9);
+      u.legL.rotation.x = sw * 0.75; u.legR.rotation.x = -sw * 0.75;
+      u.armL.rotation.x = -sw * 0.6; u.armR.rotation.x = sw * 0.6;
+      a.position.y = Math.abs(Math.cos(t * 9)) * 0.05;
+      u.torso.rotation.x = 0.12; u.head.rotation.x = 0.05;
+    } else if (item.kind === 'lifter') {
+      const curl = (Math.sin(t * 2.2) + 1) / 2;
+      u.armL.rotation.x = -0.25 - curl * 1.25;
+      u.armR.rotation.x = -0.25 - curl * 1.25;
+      u.torso.rotation.x = 0.05 + curl * 0.05;
+      a.position.y = 0;
+    } else if (item.kind === 'eater') {
+      u.head.rotation.x = 0.22 + Math.sin(t * 1.1) * 0.12;
+      u.head.rotation.y = Math.sin(t * 0.4) * 0.1;
+      u.armL.rotation.x = -1.1 + Math.sin(t * 1.1) * 0.05;
+      u.armR.rotation.x = -1.1 + Math.sin(t * 1.1 + 0.6) * 0.05;
+    } else if (item.kind === 'padelA' || item.kind === 'padelB') {
+      const swing = item.kind === 'padelA'
+        ? Math.max(0, Math.cos(t * Math.PI / 2))
+        : Math.max(0, -Math.cos(t * Math.PI / 2));
+      a.position.x = item.homeX + Math.sin(t * 0.7 + (item.kind === 'padelB' ? Math.PI : 0)) * 0.5;
+      u.armR.rotation.x = -0.9 - swing * 0.9;
+      u.armL.rotation.x = -0.3;
+      u.torso.rotation.x = 0.05 + swing * 0.08;
+      a.position.y = Math.abs(Math.cos(t * 3)) * 0.02;
+    } else if (item.kind === 'gamer') {
+      const tt = t + item.phase;
+      u.head.rotation.y = Math.sin(tt * 0.5) * 0.3;
+      u.head.rotation.x = 0.05;
+      u.armL.rotation.x = -1.1 + Math.sin(tt * 5) * 0.07;
+      u.armR.rotation.x = -1.1 + Math.sin(tt * 5 + 0.8) * 0.07;
+    }
+  });
+  // bola padel: parabola bolak-balik melewati net (2 detik tiap arah)
+  if (padelBall) {
+    const leg = Math.floor(t / 2) % 2;
+    const p = (t % 2) / 2;
+    const ax = 2.5, az = -12.5, bx = 6.5, bz = -17.5;
+    padelBall.position.x = leg === 0 ? ax + (bx - ax) * p : bx + (ax - bx) * p;
+    padelBall.position.z = leg === 0 ? az + (bz - az) * p : bz + (az - bz) * p;
+    padelBall.position.y = 0.15 + 1.15 * 4 * p * (1 - p);
+  }
 }
 
 /* ---------- START ---------- */
