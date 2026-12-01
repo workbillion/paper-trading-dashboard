@@ -92,20 +92,31 @@ table{font-size:12px} th,td{padding:6px 6px}
 <span class="live"><i></i>Data Nyata</span>
 <a class="navlink" href="./">3D Office &rarr;</a>
 <a class="navlink" href="trade.html">2D Trade &rarr;</a>
-<span class="clock">WIB <b class="mono" id="clock">--:--:--</b> &nbsp;·&nbsp; Data: <b id="updLabel">01 Dec 2026, 10:56 WIB</b></span>
+<span class="clock">WIB <b class="mono" id="clock">--:--:--</b> &nbsp;·&nbsp; Data: <b id="updLabel">01 Dec 2026, 11:11 WIB</b></span>
 </header>
 
 <section class="grid">
-<div class="card"><div class="l">Equity</div><div class="v num" id="kEq">$101.86</div><div class="s">dari $100.00 &middot; <span class="grn">+$1.86 (+1.9%)</span></div></div>
+<div class="card"><div class="l">Equity</div><div class="v num" id="kEq">$101.87</div><div class="s">dari $100.00 &middot; <span class="grn">+$1.87 (+1.9%)</span></div></div>
 <div class="card"><div class="l">Peak Equity</div><div class="v num">$128.89</div><div class="s">target $1.000 &middot; stop $50</div></div>
 <div class="card"><div class="l">Win Rate</div><div class="v num">50.0%</div><div class="s">1W / 1L &middot; 2 trade</div></div>
 <div class="card"><div class="l">Avg Win / Loss</div><div class="v num" style="font-size:19px">+$19.47 / &minus;$17.61</div><div class="s">EV +$0.93/trade &middot; strategi v3</div></div>
-<div class="card"><div class="l">Target $1.000</div><div class="v num">10.2%</div><div class="s">sisa $898.14 &middot; deadline 29 Des 2026</div></div>
-<div class="card"><div class="l">Posisi</div><div class="v" style="font-size:19px">FLAT</div><div class="s">tidak ada posisi open</div></div>
+<div class="card"><div class="l">Target $1.000</div><div class="v num">10.2%</div><div class="s">sisa $898.13 &middot; deadline 29 Des 2026</div></div>
+<div class="card"><div class="l">Posisi</div><div class="v" style="font-size:19px">OPEN 1</div><div class="s">1 posisi open &middot; live Dexscreener</div></div>
 </section>
 
-<section class="panel"><h2>Posisi Open <span class="tag">FLAT</span></h2>
-<p class="note">Tidak ada posisi open. Panel ini muncul otomatis begitu ada trade baru dibuka, dan hilang saat trade ditutup (TP / SL / time-stop 12 jam).</p></section>
+<section class="panel"><h2>Posisi Open <span class="tag" style="color:var(--grn)">LIVE &middot; 1 posisi</span></h2>
+<div class="kv" data-mint="4NgxkTkpWMa6rztKpdRLGNsRBbNyxx12kn97MvPwpump">
+<div><span>Coin</span><b>ELBOCA / SOL</b></div>
+<div><span>Entry</span><b class="mono">$0.0001351</b></div>
+<div><span>Size</span><b class="mono">$15.50 (15% equity)</b></div>
+<div><span>Stop Loss &middot; -35%</span><b class="mono">$0.000087815</b></div>
+<div><span>Take Profit &middot; +100%</span><b class="mono">$0.0002702</b></div>
+<div><span>Harga sekarang</span><b class="mono opPrice" data-mint="4NgxkTkpWMa6rztKpdRLGNsRBbNyxx12kn97MvPwpump">&ndash;</b></div>
+<div><span>PNL berjalan</span><b class="mono opPnl" data-mint="4NgxkTkpWMa6rztKpdRLGNsRBbNyxx12kn97MvPwpump">&ndash;</b></div>
+<div><span>Dexscreener</span><b><a href="https://dexscreener.com/solana/4NgxkTkpWMa6rztKpdRLGNsRBbNyxx12kn97MvPwpump" target="_blank" rel="noopener" style="color:var(--blu)">Buka &nearr;</a></b></div>
+</div>
+<p class="note" style="margin-top:10px">Harga live diambil langsung di browser kamu dari Dexscreener API, refresh tiap 30 detik. PNL dihitung dari harga mentah (float64), pembulatan hanya untuk tampilan.</p>
+</section>
 
 <section class="panel"><h2>Equity Curve <span class="tag">Data nyata &middot; 2 trade</span></h2>
 <svg viewBox="0 0 960 320" style="width:100%;height:auto;display:block" role="img" aria-label="Kurva equity memecoin">
@@ -114,20 +125,21 @@ table{font-size:12px} th,td{padding:6px 6px}
 </linearGradient></defs>
 <line x1="52" y1="288.0" x2="942" y2="288.0" stroke="#1e242e" stroke-width="1"/><text x="44" y="292.0" text-anchor="end" font-size="11" fill="#5c6675">$90</text><line x1="52" y1="220.6" x2="942" y2="220.6" stroke="#1e242e" stroke-width="1"/><text x="44" y="224.6" text-anchor="end" font-size="11" fill="#5c6675">$100</text><line x1="52" y1="153.2" x2="942" y2="153.2" stroke="#1e242e" stroke-width="1"/><text x="44" y="157.2" text-anchor="end" font-size="11" fill="#5c6675">$110</text><line x1="52" y1="25.2" x2="942" y2="25.2" stroke="#1e242e" stroke-width="1"/><text x="44" y="29.2" text-anchor="end" font-size="11" fill="#5c6675">$129</text>
 <line x1="52" y1="220.6" x2="942" y2="220.6" stroke="#3a4350" stroke-width="1" stroke-dasharray="4 4"/>
-<polygon points="52.0,220.6 52.0,220.6 200.3,220.6 348.7,220.6 497.0,89.4 645.3,89.4 793.7,208.1 942.0,208.1 942.0,288.0 52.0,288.0" fill="url(#ag)"/>
-<polyline points="52.0,220.6 200.3,220.6 348.7,220.6 497.0,89.4 645.3,89.4 793.7,208.1 942.0,208.1" fill="none" stroke="#0ecb81" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="497.0" cy="89.4" r="4.5" fill="#0ecb81" stroke="#0b0e11" stroke-width="2"/>
-<text x="497.0" y="77.4" text-anchor="middle" font-size="12" font-weight="600" fill="#0ecb81">$119.47</text>
+<polygon points="52.0,220.6 52.0,220.6 179.1,220.6 306.3,220.6 433.4,89.4 560.6,89.4 687.7,208.1 814.9,208.1 942.0,208.1 942.0,288.0 52.0,288.0" fill="url(#ag)"/>
+<polyline points="52.0,220.6 179.1,220.6 306.3,220.6 433.4,89.4 560.6,89.4 687.7,208.1 814.9,208.1 942.0,208.1" fill="none" stroke="#0ecb81" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="433.4" cy="89.4" r="4.5" fill="#0ecb81" stroke="#0b0e11" stroke-width="2"/>
+<text x="433.4" y="77.4" text-anchor="middle" font-size="12" font-weight="600" fill="#0ecb81">$119.47</text>
 <text x="52" y="312" font-size="11" fill="#5c6675">29 Nov 2026 &middot; titik nol</text>
 <text x="942" y="312" font-size="11" fill="#5c6675" text-anchor="end">2 trade</text>
 </svg>
 <div style="margin-top:12px"><div class="bar"><i style="width:10.2%"></i></div>
-<p class="note" style="margin-top:8px">Progress ke target $1.000: <b style="color:var(--txt)">10.2%</b> &middot; $101.86 dari $1.000. Kurva ini hanya dari trade nyata + harga live Dexscreener — titik baru hanya muncul saat trade buka/tutup atau checkpoint terjadwal. Garis putus-putus = modal awal $100.</p></div>
+<p class="note" style="margin-top:8px">Progress ke target $1.000: <b style="color:var(--txt)">10.2%</b> &middot; $101.87 dari $1.000. Kurva ini hanya dari trade nyata + harga live Dexscreener — titik baru hanya muncul saat trade buka/tutup atau checkpoint terjadwal. Garis putus-putus = modal awal $100.</p></div>
 </section>
 
 <section class="panel"><h2>Coin yang Diperdagangkan <span class="tag">2 trade</span></h2>
 <div class="xscroll"><table><thead><tr><th>Coin</th><th>Mint</th><th class="num">Trade</th><th class="num">W / L</th><th class="num">Net PNL</th><th>Dexscreener</th></tr></thead><tbody>
 <tr><td><b>BADEND</b></td><td class="mono">6oJ9Vs&hellip;pump</td><td class="num">1</td><td class="num">1W / 0L</td><td class="num win">+$19.47</td><td><a href="https://dexscreener.com/solana/6oJ9Vsbm2b54rPNKc8zGGKkGHZNVAQVSLymVLtDbpump" target="_blank" rel="noopener" style="color:var(--blu)">Dexscreener &nearr;</a></td></tr>
+<tr><td><b>ELBOCA</b></td><td class="mono">4NgxkT&hellip;pump</td><td class="num">1</td><td class="num">0W / 0L</td><td class="num win">$0.00</td><td><a href="https://dexscreener.com/solana/4NgxkTkpWMa6rztKpdRLGNsRBbNyxx12kn97MvPwpump" target="_blank" rel="noopener" style="color:var(--blu)">Dexscreener &nearr;</a></td></tr>
 <tr><td><b>BPASS2</b></td><td class="mono">13upyq&hellip;pump</td><td class="num">1</td><td class="num">0W / 1L</td><td class="num loss">-$17.61</td><td><a href="https://dexscreener.com/solana/13upyq2JdzHwEbsMLcwDcnHPuU8rNBaSHxhmpD1Ppump" target="_blank" rel="noopener" style="color:var(--blu)">Dexscreener &nearr;</a></td></tr>
 
 </tbody></table></div>
@@ -172,7 +184,7 @@ Equity curve &amp; riwayat hanya dari trade nyata — file meme_data.json di rep
 Paper trading only. Bukan uang asli, bukan saran beli/jual. &middot; zupin.tech/meme.html</p>
 </div>
 <script>
-var SNAPSHOT = {"updatedAt": "2026-12-01T10:56:31+07:00", "updatedLabel": "01 Dec 2026, 10:56 WIB", "equity": 101.86, "peak": 128.89, "target": 1000.0, "start": 100.0, "trades": [{"n": 1, "coin": "BADEND", "mint": "6oJ9Vsbm2b54rPNKc8zGGKkGHZNVAQVSLymVLtDbpump", "entry": 3.999e-05, "exit": 9.19e-05, "size": 15.0, "result": "TP", "pnl": 19.47, "eq": 119.47, "date": "2026-11-29", "url": "https://dexscreener.com/solana/6sNP8xzLob1newFSnUNnKAnLXa1jF6wD3STajVCYVbP5"}, {"n": 2, "coin": "BPASS2", "mint": "13upyq2JdzHwEbsMLcwDcnHPuU8rNBaSHxhmpD1Ppump", "entry": 6.319e-05, "exit": 1.386e-06, "size": 18.0, "result": "SL", "pnl": -17.61, "eq": 101.86, "date": "2026-11-30", "url": "https://dexscreener.com/solana/GaFP5oFtFJUzi5gLHSBiAJkJgB8CZPDjgcYwG1ScyxLx"}], "wins": 1, "losses": 1, "avgWin": 19.47, "avgLoss": -17.61, "ev": 0.93, "status": "FLAT", "openPositions": [], "equityCurve": [{"t": "2026-11-29T07:37:00Z", "equity": 100.0}, {"t": "2026-11-29T12:00:00Z", "equity": 100.0}, {"t": "2026-11-29T15:29:07Z", "equity": 100.0}, {"t": "2026-11-29T16:41:51Z", "equity": 119.47}, {"t": "2026-11-30T00:46:05Z", "equity": 119.47}, {"t": "2026-11-30T01:56:58Z", "equity": 101.86}, {"t": "2026-11-30T12:00:00Z", "equity": 101.86}], "coinsTraded": [{"coin": "BADEND", "mint": "6oJ9Vsbm2b54rPNKc8zGGKkGHZNVAQVSLymVLtDbpump", "n": 1, "w": 1, "l": 0, "pnl": 19.47}, {"coin": "BPASS2", "mint": "13upyq2JdzHwEbsMLcwDcnHPuU8rNBaSHxhmpD1Ppump", "n": 1, "w": 0, "l": 1, "pnl": -17.61}], "deadline": "29 Des 2026", "strategy": "v3"};
+var SNAPSHOT = {"updatedAt": "2026-12-01T11:11:30+07:00", "updatedLabel": "01 Dec 2026, 11:11 WIB", "equity": 101.87, "peak": 128.89, "target": 1000.0, "start": 100.0, "trades": [{"n": 1, "coin": "BADEND", "mint": "6oJ9Vsbm2b54rPNKc8zGGKkGHZNVAQVSLymVLtDbpump", "entry": 3.999e-05, "exit": 9.19e-05, "size": 15.0, "result": "TP", "pnl": 19.47, "eq": 119.47, "date": "2026-11-29", "url": "https://dexscreener.com/solana/6sNP8xzLob1newFSnUNnKAnLXa1jF6wD3STajVCYVbP5"}, {"n": 2, "coin": "BPASS2", "mint": "13upyq2JdzHwEbsMLcwDcnHPuU8rNBaSHxhmpD1Ppump", "entry": 6.319e-05, "exit": 1.386e-06, "size": 18.0, "result": "SL", "pnl": -17.61, "eq": 101.86, "date": "2026-11-30", "url": "https://dexscreener.com/solana/GaFP5oFtFJUzi5gLHSBiAJkJgB8CZPDjgcYwG1ScyxLx"}], "wins": 1, "losses": 1, "avgWin": 19.47, "avgLoss": -17.61, "ev": 0.93, "status": "OPEN 1 posisi", "openPositions": [{"n": 3, "coin": "ELBOCA", "mint": "4NgxkTkpWMa6rztKpdRLGNsRBbNyxx12kn97MvPwpump", "entry": 0.0001351, "size": 15.5, "sl": 8.7815e-05, "tp": 0.0002702, "openedAt": "2026-12-01"}], "equityCurve": [{"t": "2026-11-29T07:37:00Z", "equity": 100.0}, {"t": "2026-11-29T12:00:00Z", "equity": 100.0}, {"t": "2026-11-29T15:29:07Z", "equity": 100.0}, {"t": "2026-11-29T16:41:51Z", "equity": 119.47}, {"t": "2026-11-30T00:46:05Z", "equity": 119.47}, {"t": "2026-11-30T01:56:58Z", "equity": 101.86}, {"t": "2026-11-30T12:00:00Z", "equity": 101.86}, {"t": "2026-12-01T04:06:20Z", "equity": 101.86}], "coinsTraded": [{"coin": "BADEND", "mint": "6oJ9Vsbm2b54rPNKc8zGGKkGHZNVAQVSLymVLtDbpump", "n": 1, "w": 1, "l": 0, "pnl": 19.47}, {"coin": "ELBOCA", "mint": "4NgxkTkpWMa6rztKpdRLGNsRBbNyxx12kn97MvPwpump", "n": 1, "w": 0, "l": 0, "pnl": 0.0}, {"coin": "BPASS2", "mint": "13upyq2JdzHwEbsMLcwDcnHPuU8rNBaSHxhmpD1Ppump", "n": 1, "w": 0, "l": 1, "pnl": -17.61}], "deadline": "29 Des 2026", "strategy": "v3"};
 var MONTHS_ID=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
 var calCur=null, calSel=null;
 function isoDate(y,m,d){ return y+"-"+String(m+1).padStart(2,"0")+"-"+String(d).padStart(2,"0"); }

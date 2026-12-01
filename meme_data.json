@@ -1,7 +1,7 @@
 {
- "updatedAt": "2026-12-01T10:56:31+07:00",
- "updatedLabel": "01 Dec 2026, 10:56 WIB",
- "equity": 101.86,
+ "updatedAt": "2026-12-01T11:11:30+07:00",
+ "updatedLabel": "01 Dec 2026, 11:11 WIB",
+ "equity": 101.87,
  "peak": 128.89,
  "target": 1000.0,
  "start": 100.0,
@@ -38,8 +38,19 @@
  "avgWin": 19.47,
  "avgLoss": -17.61,
  "ev": 0.93,
- "status": "FLAT",
- "openPositions": [],
+ "status": "OPEN 1 posisi",
+ "openPositions": [
+  {
+   "n": 3,
+   "coin": "ELBOCA",
+   "mint": "4NgxkTkpWMa6rztKpdRLGNsRBbNyxx12kn97MvPwpump",
+   "entry": 0.0001351,
+   "size": 15.5,
+   "sl": 8.7815e-05,
+   "tp": 0.0002702,
+   "openedAt": "2026-12-01"
+  }
+ ],
  "equityCurve": [
   {
    "t": "2026-11-29T07:37:00Z",
@@ -68,6 +79,10 @@
   {
    "t": "2026-11-30T12:00:00Z",
    "equity": 101.86
+  },
+  {
+   "t": "2026-12-01T04:06:20Z",
+   "equity": 101.86
   }
  ],
  "coinsTraded": [
@@ -78,6 +93,14 @@
    "w": 1,
    "l": 0,
    "pnl": 19.47
+  },
+  {
+   "coin": "ELBOCA",
+   "mint": "4NgxkTkpWMa6rztKpdRLGNsRBbNyxx12kn97MvPwpump",
+   "n": 1,
+   "w": 0,
+   "l": 0,
+   "pnl": 0.0
   },
   {
    "coin": "BPASS2",
