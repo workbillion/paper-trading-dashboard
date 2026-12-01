@@ -160,7 +160,7 @@ Object.entries(ROOM_X).forEach(([room, x]) => {
 /* ---------- MATERIALS / HELPERS ---------- */
 const MAT = {
   floor: new THREE.MeshStandardMaterial({ color: 0x1a1f27, roughness: 0.9 }),
-  lobby: new THREE.MeshStandardMaterial({ color: 0x232a35, roughness: 0.9 }),
+  lobby: new THREE.MeshStandardMaterial({ color: 0xC7A87C, roughness: 0.8 }),
   glass: new THREE.MeshPhysicalMaterial({ color: 0xbfd9e8, roughness: 0.08, metalness: 0, transparent: true, opacity: 0.25, side: THREE.DoubleSide, depthWrite: false }),
   desk: new THREE.MeshStandardMaterial({ color: 0x3a4350, roughness: 0.6, metalness: 0.25 }),
   deskTop: new THREE.MeshStandardMaterial({ color: 0x4a5462, roughness: 0.45, metalness: 0.2 }),
@@ -249,6 +249,11 @@ scene.add(islandRock);
 const lobby = new THREE.Mesh(new THREE.PlaneGeometry(36, 6), MAT.lobby);
 lobby.rotation.x = -Math.PI / 2; lobby.position.set(0, 0.01, 6); lobby.receiveShadow = true;
 scene.add(lobby);
+// karpet runner di jalur SPV (teal gelap, tipis di atas lantai kayu)
+const runner = new THREE.Mesh(new THREE.BoxGeometry(30, 0.02, 1.6),
+  new THREE.MeshStandardMaterial({ color: 0x2F5D5A, roughness: 0.95 }));
+runner.position.set(0, 0.03, 6); runner.receiveShadow = true;
+scene.add(runner);
 // back wall + side walls (height 4) — kaca transparan + frame atas solid
 box(36, 4, 0.3, MAT.glass, 0, 2, -9, false);
 box(0.3, 4, 18, MAT.glass, -18, 2, 0, false);
@@ -430,6 +435,84 @@ Object.entries(ROOMS).forEach(([room, info]) => {
     screens[room + '_desk_' + (dx < 0 ? 'a' : 'b') + '_1'] = m1;
     screens[room + '_desk_' + (dx < 0 ? 'a' : 'b') + '_2'] = m2;
   });
+  // --- INTERIOR REAL OFFICE: karpet, meja meeting, rak buku, whiteboard, jam, lampu gantung ---
+  // karpet bawah area meja kerja (aksen ruangan)
+  const rug = new THREE.Mesh(new THREE.BoxGeometry(8, 0.02, 4),
+    new THREE.MeshStandardMaterial({ color: ACCENT[room], roughness: 1, transparent: true, opacity: 0.35 }));
+  rug.position.set(x, 0.04, -6.2); rug.receiveShadow = true;
+  scene.add(rug);
+  // meja meeting + 4 kursi (area depan z -1..2)
+  const mtTop = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.1, 1.2), MAT.deskTop);
+  mtTop.position.set(x, 0.75, 0.5); mtTop.castShadow = true; mtTop.receiveShadow = true;
+  scene.add(mtTop);
+  [[-1, -0.5], [1, -0.5], [-1, 0.5], [1, 0.5]].forEach(([dx, dz]) => {
+    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.75, 0.1), MAT.desk);
+    leg.position.set(x + dx, 0.375, 0.5 + dz); leg.castShadow = true;
+    scene.add(leg);
+  });
+  chair(x, -0.45, 0); chair(x, 1.45, Math.PI);
+  chair(x - 1.55, 0.5, Math.PI / 2); chair(x + 1.55, 0.5, -Math.PI / 2);
+  // rak buku tinggi di sudut partisi kanan (membuka ke tengah ruangan)
+  const shelf = new THREE.Group();
+  [[-0.77, 0], [0.77, 0]].forEach(([sx, sz]) => {
+    const side = new THREE.Mesh(new THREE.BoxGeometry(0.06, 2.2, 0.5), MAT.desk);
+    side.position.set(sx, 1.1, sz); side.castShadow = true; shelf.add(side);
+  });
+  const shelfBack = new THREE.Mesh(new THREE.BoxGeometry(1.6, 2.2, 0.06), MAT.desk);
+  shelfBack.position.set(0, 1.1, -0.22); shelfBack.castShadow = true; shelf.add(shelfBack);
+  const shelfTop = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.06, 0.5), MAT.deskTop);
+  shelfTop.position.set(0, 2.17, 0); shelf.add(shelfTop);
+  const shelfBase = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.06, 0.5), MAT.deskTop);
+  shelfBase.position.set(0, 0.03, 0); shelf.add(shelfBase);
+  const bookColors = [0xc0392b, 0x2980b9, 0x27ae60, 0xf39c12, 0x8e44ad, 0x16a085, 0xd35400];
+  [0.6, 1.2, 1.8].forEach((sy, si) => {
+    const board = new THREE.Mesh(new THREE.BoxGeometry(1.54, 0.04, 0.44), MAT.deskTop);
+    board.position.set(0, sy, 0); shelf.add(board);
+    for (let b = 0; b < 5; b++) {
+      const bh = 0.34 + ((si + b) % 3) * 0.05;
+      const book = new THREE.Mesh(new THREE.BoxGeometry(0.22, bh, 0.14),
+        new THREE.MeshStandardMaterial({ color: bookColors[(si * 5 + b) % bookColors.length], roughness: 0.8 }));
+      book.position.set(-0.6 + b * 0.3, sy + 0.02 + bh / 2, 0);
+      book.castShadow = true; shelf.add(book);
+    }
+  });
+  shelf.position.set(x + 5.45, 0, -5.0);
+  shelf.rotation.y = -Math.PI / 2;
+  scene.add(shelf);
+  // whiteboard di dinding belakang kanan (di luar tepi layar besar 7.6)
+  const wbFrame = new THREE.Mesh(new THREE.BoxGeometry(1.68, 1.28, 0.06), MAT.bezel);
+  wbFrame.position.set(x + 4.8, 2.2, -8.72); wbFrame.castShadow = true; scene.add(wbFrame);
+  const wb = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 1.2),
+    new THREE.MeshStandardMaterial({ color: 0xf5f5f0, roughness: 0.35 }));
+  wb.position.set(x + 4.8, 2.2, -8.68); scene.add(wb);
+  [[0.9, 2.35, 0x2e86ff], [0.6, 2.15, 0x333333], [0.4, 1.95, 0xc0392b]].forEach(([w, wy, c]) => {
+    const line = new THREE.Mesh(new THREE.BoxGeometry(w, 0.03, 0.01),
+      new THREE.MeshBasicMaterial({ color: c }));
+    line.position.set(x + 4.65, wy, -8.66); scene.add(line);
+  });
+  // jam dinding di dinding belakang kiri (di luar tepi layar besar)
+  const clockFace = new THREE.Mesh(new THREE.CircleGeometry(0.45, 32),
+    new THREE.MeshStandardMaterial({ color: 0xf5f0e6, roughness: 0.6 }));
+  clockFace.position.set(x - 4.75, 3.0, -8.7); scene.add(clockFace);
+  const clockRim = new THREE.Mesh(new THREE.TorusGeometry(0.45, 0.045, 10, 32), MAT.bezel);
+  clockRim.position.set(x - 4.75, 3.0, -8.7); scene.add(clockRim);
+  const h1 = new THREE.Group(); h1.position.set(x - 4.75, 3.0, -8.66); h1.rotation.z = -0.7;
+  const h1m = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.24, 0.02), MAT.bezel);
+  h1m.position.y = 0.12; h1.add(h1m); scene.add(h1);
+  const h2 = new THREE.Group(); h2.position.set(x - 4.75, 3.0, -8.66); h2.rotation.z = 0.5;
+  const h2m = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.34, 0.02), MAT.bezel);
+  h2m.position.y = 0.17; h2.add(h2m); scene.add(h2);
+  // lampu gantung di atas tiap meja kerja
+  [-2.4, 2.4].forEach(dx => {
+    const px = x + dx, pz = -6.9;
+    const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 1.35, 6), MAT.bezel);
+    cord.position.set(px, 3.28, pz); scene.add(cord);
+    const shade = new THREE.Mesh(new THREE.ConeGeometry(0.3, 0.28, 16), MAT.bezel);
+    shade.position.set(px, 2.55, pz); shade.castShadow = true; scene.add(shade);
+    const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 8),
+      new THREE.MeshBasicMaterial({ color: 0xffe9b0, toneMapped: false }));
+    bulb.position.set(px, 2.42, pz); scene.add(bulb);
+  });
   plant(x - 5.1, -8.2); plant(x + 5.1, 2.2);
 });
 
@@ -443,6 +526,26 @@ screens.fund_board = fundBoard;
   pole.position.set(px, 1.1, 8.5); pole.castShadow = true;
   scene.add(pole);
 });
+/* ---------- LOBI: dispenser air, kursi tunggu, tanaman ---------- */
+// dispenser air (ujung kiri lobi, di luar jalur SPV)
+const dispBody = new THREE.Mesh(new THREE.BoxGeometry(0.5, 1.1, 0.5), MAT.desk);
+dispBody.position.set(-16.5, 0.55, 7.5); dispBody.castShadow = true; scene.add(dispBody);
+const gallon = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.45, 14),
+  new THREE.MeshStandardMaterial({ color: 0x4aa3df, roughness: 0.2, transparent: true, opacity: 0.6 }));
+gallon.position.set(-16.5, 1.32, 7.5); gallon.castShadow = true; scene.add(gallon);
+const tap = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.1, 0.08), MAT.bezel);
+tap.position.set(-16.5, 0.95, 7.22); scene.add(tap);
+// meja kecil + 2 kursi tunggu (ujung kanan lobi, di luar jalur SPV z=6)
+const wtTop = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.08, 0.6), MAT.deskTop);
+wtTop.position.set(15.5, 0.5, 7.0); wtTop.castShadow = true; scene.add(wtTop);
+[[-0.45, -0.25], [0.45, -0.25], [-0.45, 0.25], [0.45, 0.25]].forEach(([dx, dz]) => {
+  const leg = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.5, 0.07), MAT.desk);
+  leg.position.set(15.5 + dx, 0.25, 7.0 + dz); scene.add(leg);
+});
+chair(14.6, 7.9, Math.PI); chair(16.4, 7.9, Math.PI);
+// tanaman lobi (di luar papan fund yang membentang x -5.5..5.5)
+plant(-8, 8.2); plant(8, 8.2);
+
 
 /* ---------- SCREEN PAINTERS ---------- */
 function fmtMoney(n, dec = 2) {
