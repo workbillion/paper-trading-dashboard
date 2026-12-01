@@ -161,8 +161,7 @@ Object.entries(ROOM_X).forEach(([room, x]) => {
 const MAT = {
   floor: new THREE.MeshStandardMaterial({ color: 0x1a1f27, roughness: 0.9 }),
   lobby: new THREE.MeshStandardMaterial({ color: 0x232a35, roughness: 0.9 }),
-  wall: new THREE.MeshStandardMaterial({ color: 0x2b333f, roughness: 0.95 }),
-  wallDark: new THREE.MeshStandardMaterial({ color: 0x1e242e, roughness: 0.95 }),
+  glass: new THREE.MeshPhysicalMaterial({ color: 0xbfd9e8, roughness: 0.08, metalness: 0, transparent: true, opacity: 0.25, side: THREE.DoubleSide, depthWrite: false }),
   desk: new THREE.MeshStandardMaterial({ color: 0x3a4350, roughness: 0.6, metalness: 0.25 }),
   deskTop: new THREE.MeshStandardMaterial({ color: 0x4a5462, roughness: 0.45, metalness: 0.2 }),
   chair: new THREE.MeshStandardMaterial({ color: 0x222a35, roughness: 0.8 }),
@@ -223,8 +222,8 @@ const grassMat = new THREE.MeshStandardMaterial({ color: ISLAND.grass, roughness
 const soilMat = new THREE.MeshStandardMaterial({ color: ISLAND.soil, roughness: 1 });
 const rockMat = new THREE.MeshStandardMaterial({ color: ISLAND.rock, roughness: 1, flatShading: true });
 const rootMat = new THREE.MeshStandardMaterial({ color: ISLAND.root, roughness: 1 });
-// puncak pulau: slab rumput, top di y=0 (semua koordinat y lama tetap pas)
-const islandTop = new THREE.Mesh(new THREE.CylinderGeometry(21, 20.4, 1.4, 48), grassMat);
+// puncak pulau: slab tanah, top di y=0 (semua koordinat y lama tetap pas)
+const islandTop = new THREE.Mesh(new THREE.CylinderGeometry(21, 20.4, 1.4, 48), soilMat);
 islandTop.position.y = -0.7; islandTop.receiveShadow = true;
 scene.add(islandTop);
 // ring tanah cokelat di tepi bawah rumput
@@ -250,13 +249,19 @@ scene.add(islandRock);
 const lobby = new THREE.Mesh(new THREE.PlaneGeometry(36, 6), MAT.lobby);
 lobby.rotation.x = -Math.PI / 2; lobby.position.set(0, 0.01, 6); lobby.receiveShadow = true;
 scene.add(lobby);
-// back wall + side walls (height 4)
-box(36, 4, 0.3, MAT.wall, 0, 2, -9);
-box(0.3, 4, 18, MAT.wall, -18, 2, 0);
-box(0.3, 4, 18, MAT.wall, 18, 2, 0);
-// partitions between rooms (z -9..3)
-box(0.3, 4, 12, MAT.wallDark, -6, 2, -3);
-box(0.3, 4, 12, MAT.wallDark, 6, 2, -3);
+// back wall + side walls (height 4) — kaca transparan + frame atas solid
+box(36, 4, 0.3, MAT.glass, 0, 2, -9, false);
+box(0.3, 4, 18, MAT.glass, -18, 2, 0, false);
+box(0.3, 4, 18, MAT.glass, 18, 2, 0, false);
+// partitions between rooms (z -9..3) — kaca transparan + frame atas solid
+box(0.3, 4, 12, MAT.glass, -6, 2, -3, false);
+box(0.3, 4, 12, MAT.glass, 6, 2, -3, false);
+// frame atas dinding (balok tipis solid supaya struktur dinding tetap terbaca)
+box(36, 0.12, 0.36, MAT.bezel, 0, 4.06, -9);
+box(0.36, 0.12, 18, MAT.bezel, -18, 4.06, 0);
+box(0.36, 0.12, 18, MAT.bezel, 18, 4.06, 0);
+box(0.36, 0.12, 12, MAT.bezel, -6, 4.06, -3);
+box(0.36, 0.12, 12, MAT.bezel, 6, 4.06, -3);
 // room floor tints
 [['trade', -12], ['affiliate', 0], ['video', 12]].forEach(([room, x]) => {
   const tint = new THREE.Mesh(new THREE.PlaneGeometry(11.4, 11.7),
