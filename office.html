@@ -76,11 +76,14 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 /* ---------- DATA (snapshot 28 Nov 2026; Trade live via data.json + Binance) ---------- */
 const SNAPSHOT = {
-  trade: { equity: 122.50, peak: 137.50, target: 500, wins: 17, losses: 26,
-    trades: 43, updated: '28 Nov 2026, 15:30 WIB', status: 'FLAT',
+  trade: { equity: 125.50, peak: 137.50, target: 500, wins: 20, losses: 31,
+    trades: 51, updated: '01 Dec 2026, 11:46 WIB', status: 'FLAT',
     coins: { BTC: { price: 59678.29, rsi: 44.3 }, ENA: { price: 0.1024, rsi: 50.4 },
       DOGE: { price: 0.05682, rsi: 42.3 }, SUI: { price: 0.6689, rsi: 50.9 },
       XRP: { price: 0.9422, rsi: 38.0 }, LINK: { price: 9.175, rsi: 52.4 } } },
+  meme: { equity: 105.61, peak: 128.89, target: 1000, wins: 1, losses: 1,
+    trades: 2, updated: '01 Dec 2026, 12:26 WIB', status: 'OPEN 1 posisi',
+    openCoin: 'ELBOCA', strategy: 'v3' },
   affiliate: {
     target: '100rb views/konten · Rp500rb/hari · 1.000 klik/hari (3 akun)',
     baseline: '25 Nov: 4 klik · 0 pesanan · Rp0 komisi',
@@ -408,23 +411,62 @@ function paintMarket(s, live) {
   ctx.fillText('Refresh 30 dtk · data-api.binance.vision', 28, H - 18);
   tex.needsUpdate = true;
 }
-function paintTradeStatus(s, d) {
+function paintPaperFutures(s, d) {
   const { ctx, canvas, tex } = s.userData, W = canvas.width, H = canvas.height;
-  paintScreenBase(ctx, W, H, 'STRATEGI v6 — Live', ACCENT_CSS.trade);
+  paintScreenBase(ctx, W, H, 'FUTURES \u2014 PAPER (BTC)', ACCENT_CSS.trade);
+  const pnl = d.equity - 100;
+  const wr = d.trades ? (d.wins / d.trades * 100).toFixed(1) : '0.0';
+  ctx.font = '700 56px system-ui, sans-serif'; ctx.fillStyle = '#e6e9ec';
+  ctx.fillText(fmtMoney(d.equity), 28, 102);
+  ctx.font = '500 24px system-ui, sans-serif'; ctx.fillStyle = pnl >= 0 ? '#0ecb81' : '#f6465d';
+  ctx.fillText((pnl >= 0 ? '+' : '') + fmtMoney(pnl) + '  \u00b7  WR ' + wr + '%  \u00b7  ' + d.wins + 'W/' + d.losses + 'L', 28, 146);
+  ctx.fillStyle = '#8a94a3'; ctx.font = '500 22px system-ui, sans-serif';
+  ctx.fillText('Peak ' + fmtMoney(d.peak) + '   \u00b7   Target $500 (' + (d.equity / 5).toFixed(1) + '%)   \u00b7   ' + (d.status || 'FLAT'), 28, 182);
+  ctx.fillStyle = '#1a2029'; ctx.fillRect(28, 200, W - 56, 12);
+  ctx.fillStyle = '#0ecb81'; ctx.fillRect(28, 200, (W - 56) * Math.min(d.equity / 500, 1), 12);
   const lines = [
-    ['Setup', 'MR RSI 30/70 · range edge'],
-    ['Coin', 'ENA · DOGE · SUI · XRP · LINK'],
-    ['SL / TP', '0.60% / 1.20% · RR 1:2'],
-    ['Risiko', '$3/trade · stop $70'],
+    ['Strategi', 'v5 \u00b7 MR RSI 30/70 \u00b7 SL 0,30% / TP 0,60%'],
+    ['Coin', 'ENA \u00b7 DOGE \u00b7 SUI \u00b7 XRP \u00b7 LINK'],
+    ['Risiko', '$3/trade \u00b7 stop $70'],
     ['M4 cooldown', '3 jam setelah SL'],
-    ['Checkpoint', 'trade #46 vs EV v5 +$0.72'],
-    ['Deadline', '30 Des 2026 · target $500']];
-  ctx.font = '500 24px system-ui, sans-serif';
+    ['Deadline', '30 Des 2026 \u00b7 target $500']];
+  ctx.font = '500 22px system-ui, sans-serif';
   lines.forEach(([k, v], i) => {
-    const y = 96 + i * 46;
+    const y = 238 + i * 36;
     ctx.fillStyle = '#8a94a3'; ctx.fillText(k, 28, y);
     ctx.fillStyle = '#e6e9ec'; ctx.fillText(v, 240, y);
   });
+  ctx.fillStyle = '#5c6675'; ctx.font = '500 19px system-ui, sans-serif';
+  ctx.fillText('PAPER \u2014 bukan uang asli \u00b7 ' + (d.updated || ''), 28, H - 16);
+  tex.needsUpdate = true;
+}
+function paintPaperMeme(s, m) {
+  const { ctx, canvas, tex } = s.userData, W = canvas.width, H = canvas.height;
+  paintScreenBase(ctx, W, H, 'MEME \u2014 PAPER (Solana)', ACCENT_CSS.trade);
+  const pnl = m.equity - 100;
+  const wr = m.trades ? (m.wins / m.trades * 100).toFixed(1) : '0.0';
+  ctx.font = '700 56px system-ui, sans-serif'; ctx.fillStyle = '#e6e9ec';
+  ctx.fillText(fmtMoney(m.equity), 28, 102);
+  ctx.font = '500 24px system-ui, sans-serif'; ctx.fillStyle = pnl >= 0 ? '#0ecb81' : '#f6465d';
+  ctx.fillText((pnl >= 0 ? '+' : '') + fmtMoney(pnl) + '  \u00b7  WR ' + wr + '%  \u00b7  ' + m.wins + 'W/' + m.losses + 'L', 28, 146);
+  ctx.fillStyle = '#8a94a3'; ctx.font = '500 22px system-ui, sans-serif';
+  ctx.fillText('Peak ' + fmtMoney(m.peak) + '   \u00b7   Target $1.000 (' + (m.equity / 10).toFixed(1) + '%)   \u00b7   ' + (m.status || 'FLAT'), 28, 182);
+  ctx.fillStyle = '#1a2029'; ctx.fillRect(28, 200, W - 56, 12);
+  ctx.fillStyle = '#0ecb81'; ctx.fillRect(28, 200, (W - 56) * Math.min(m.equity / 1000, 1), 12);
+  const lines = [
+    ['Strategi', (m.strategy || 'v3') + ' \u00b7 MR \u00b7 TP +100% / SL -35%'],
+    ['Posisi open', m.openCoin ? m.openCoin + ' \u00b7 1 posisi' : 'FLAT'],
+    ['Size', '15% equity/trade \u00b7 max 3 posisi'],
+    ['Time-stop', '12 jam \u00b7 max 3 SL/hari'],
+    ['Deadline', '29 Des 2026 \u00b7 target $1.000']];
+  ctx.font = '500 22px system-ui, sans-serif';
+  lines.forEach(([k, v], i) => {
+    const y = 238 + i * 36;
+    ctx.fillStyle = '#8a94a3'; ctx.fillText(k, 28, y);
+    ctx.fillStyle = '#e6e9ec'; ctx.fillText(v, 240, y);
+  });
+  ctx.fillStyle = '#5c6675'; ctx.font = '500 19px system-ui, sans-serif';
+  ctx.fillText('PAPER \u2014 bukan uang asli \u00b7 ' + (m.updated || ''), 28, H - 16);
   tex.needsUpdate = true;
 }
 function paintAffMain(s) {
@@ -522,17 +564,18 @@ function paintFundBoard(s, f) {
   });
   tex.needsUpdate = true;
 }
-function paintAll(tradeData, live, fundD) {
+function paintAll(tradeData, live, fundD, memeD) {
   const f = Object.assign({}, SNAPSHOT.fund, fundD || {});
   const d = Object.assign({}, SNAPSHOT.trade, tradeData || {});
+  const m = Object.assign({}, SNAPSHOT.meme, memeD || {});
   paintFundBoard(screens.fund_board, f);
   const chip = document.getElementById('fundTotal');
   if (chip) chip.textContent = fmtIDR(f.total);
   paintTradeMain(screens.trade_main, d);
   paintMarket(screens.trade_desk_a_1, live);
   paintMarket(screens.trade_desk_b_1, live);
-  paintTradeStatus(screens.trade_desk_a_2, d);
-  paintTradeStatus(screens.trade_desk_b_2, d);
+  paintPaperFutures(screens.trade_desk_a_2, d);
+  paintPaperMeme(screens.trade_desk_b_2, m);
   paintAffMain(screens.affiliate_main);
   paintAffProducts(screens.affiliate_desk_a_1);
   paintAffProducts(screens.affiliate_desk_b_1);
@@ -569,7 +612,7 @@ function paintAffSchedule(s) {
 }
 
 /* ---------- LIVE DATA ---------- */
-let tradeData = null, liveMarket = null, fundData = null;
+let tradeData = null, liveMarket = null, fundData = null, memeData = null;
 function fund() { return Object.assign({}, SNAPSHOT.fund, fundData || {}); }
 function rsi(closes, period = 14) {
   if (closes.length < period + 1) return null;
@@ -598,6 +641,16 @@ async function fetchLive() {
     if (rf.ok) fundData = await rf.json();
   } catch (e) { /* keep snapshot */ }
   try {
+    const rm = await fetch('meme_data.json?t=' + Date.now());
+    if (rm.ok) {
+      const md = await rm.json();
+      memeData = { equity: md.equity, peak: md.peak, wins: md.wins, losses: md.losses,
+        trades: md.trades.length, updated: md.updatedLabel, status: md.status,
+        openCoin: (md.openPositions && md.openPositions[0]) ? md.openPositions[0].coin : null,
+        strategy: md.strategy };
+    }
+  } catch (e) { /* keep snapshot */ }
+  try {
     const syms = COINS.map(c => c + 'USDT');
     const t = await fetch('https://data-api.binance.vision/api/v3/ticker/24hr?symbols=' + encodeURIComponent(JSON.stringify(syms))).then(r => r.json());
     const live = {};
@@ -610,13 +663,13 @@ async function fetchLive() {
     }));
     liveMarket = live;
   } catch (e) { /* keep snapshot */ }
-  paintAll(tradeData, liveMarket, fundData);
+  paintAll(tradeData, liveMarket, fundData, memeData);
 }
 
 /* ---------- CAMERA / NAVIGATION ---------- */
 const VIEWS = {
   overview: { pos: [0, 13, 24], tgt: [0, 0.5, -2], name: 'Zupin Office', sub: 'Trade · Affiliate · Video — 3 ruangan' },
-  trade: { pos: [-12, 5.2, 5.5], tgt: [-12, 1.4, -6], name: 'Ruangan 1 — Zupin Trade', sub: 'Paper trading BTC futures · equity $122.50 · target $500' },
+  trade: { pos: [-12, 5.2, 5.5], tgt: [-12, 1.4, -6], name: 'Ruangan 1 — Zupin Trade', sub: 'Paper · Futures $125.50 / target $500 · Meme $105.61 / target $1.000' },
   affiliate: { pos: [0, 5.2, 5.5], tgt: [0, 1.4, -6], name: 'Ruangan 2 — Zupin Media Affiliate', sub: 'Threads × Shopee · 3 akun · target 100rb views' },
   video: { pos: [12, 5.2, 5.5], tgt: [12, 1.4, -6], name: 'Ruangan 3 — Zupin Media Video', sub: 'Kepo Sebentar · 2 video/hari · 07:00 + 18:00 WIB' },
 };
