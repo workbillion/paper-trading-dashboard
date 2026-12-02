@@ -1,7 +1,7 @@
 {
- "updatedAt": "2026-12-02T16:26:27+07:00",
- "updatedLabel": "02 Dec 2026, 16:26 WIB",
- "equity": 84.98,
+ "updatedAt": "2026-12-02T16:41:25+07:00",
+ "updatedLabel": "02 Dec 2026, 16:41 WIB",
+ "equity": 81.97,
  "peak": 128.89,
  "target": 1000.0,
  "start": 100.0,
@@ -44,26 +44,28 @@
    "eq": 86.55,
    "date": "2026-12-01",
    "url": "https://dexscreener.com/solana/EsE6R8gxsyy2wzqh25uusdW2BKjwCrEk7AGmiergtEHm"
-  }
- ],
- "wins": 1,
- "losses": 2,
- "avgWin": 19.47,
- "avgLoss": -16.46,
- "ev": -4.48,
- "status": "OPEN 1 posisi",
- "openPositions": [
+  },
   {
    "n": 4,
    "coin": "BUFFET",
    "mint": "8Gk4uEN4gNWmfvgRXaryy2irZ8cRG6ainR7MHd26pump",
    "entry": 0.0001273,
+   "exit": 8.247e-05,
    "size": 13.0,
-   "sl": 8.2745e-05,
-   "tp": 0.0002546,
-   "openedAt": "2026-12-02"
+   "result": "SL",
+   "pnl": -4.58,
+   "eq": 81.97,
+   "date": "2026-12-02",
+   "url": "https://dexscreener.com/solana/CJrwV2TYzEwNsBB6TUY67pJPHnBUqAmia3tLTeSWzHNW"
   }
  ],
+ "wins": 1,
+ "losses": 3,
+ "avgWin": 19.47,
+ "avgLoss": -12.5,
+ "ev": -4.51,
+ "status": "FLAT",
+ "openPositions": [],
  "equityCurve": [
   {
    "t": "2026-11-29T07:37:00Z",
@@ -108,6 +110,10 @@
   {
    "t": "2026-12-02T08:28:25Z",
    "equity": 86.55
+  },
+  {
+   "t": "2026-12-02T09:29:33Z",
+   "equity": 81.97
   }
  ],
  "coinsTraded": [
@@ -124,8 +130,8 @@
    "mint": "8Gk4uEN4gNWmfvgRXaryy2irZ8cRG6ainR7MHd26pump",
    "n": 1,
    "w": 0,
-   "l": 0,
-   "pnl": 0.0
+   "l": 1,
+   "pnl": -4.58
   },
   {
    "coin": "ELBOCA",
