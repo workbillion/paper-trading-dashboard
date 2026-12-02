@@ -62,6 +62,14 @@ for m in re.finditer(r'TRADE #(\d+)\s+CLOSED\s+(TP|SL)\s+([+-]\$[\d.]+)[^\n]{0,8
     n = int(m.group(1))
     if n > max_n and n not in found:
         found[n] = (n, cur_ver, m.group(4), m.group(5), m.group(2), float(m.group(3).replace("$", "").replace("+", "")), close_date(text, m, n))
+# Newest verdict format "TRADE #N COIN LONG|SHORT closed TP|SL +$X"
+# (coin+direction BEFORE "closed", "closed" lowercase — #58, 3 Dec 2026).
+# Without this, #58's SL close was never parsed and the sync kept ABORTing
+# on the equity guard.
+for m in re.finditer(r'TRADE #(\d+)\s+(\w+)\s+(LONG|SHORT)\s+closed\s+(TP|SL)\s+([+-]\$[\d.]+)', text, re.IGNORECASE):
+    n = int(m.group(1))
+    if n > max_n and n not in found:
+        found[n] = (n, cur_ver, m.group(2), m.group(3), m.group(4), float(m.group(5).replace("$", "").replace("+", "")), close_date(text, m, n))
 new = [found[k] for k in sorted(found)]
 if new:
     trades.extend(new)
@@ -95,7 +103,7 @@ now = datetime.now(WIB)
 meta = {"updatedAt": now.strftime("%Y-%m-%dT%H:%M:%S+07:00"),
         "updatedLabel": now.strftime("%d %b %Y, %H:%M WIB")}
 _open_all = list(re.finditer(r'TRADE #(\d+)\s+OPEN\b[^\n]{0,120}?(\w+)\s+(LONG|SHORT)', text))
-_close_all = [int(m.group(1)) for m in re.finditer(r'TRADE #(\d+)\s+CLOSED\s+(TP|SL)', text)]
+_close_all = [int(m.group(1)) for m in re.finditer(r'TRADE #(\d+)\s+CLOSED\s+(TP|SL)', text, re.IGNORECASE)]
 # Posisi open = trade OPEN bernomor tertinggi yang belum ada CLOSED bernomor >= itu.
 # JANGAN pakai re.search pertama: baris log forward-test menulis trade kronologis
 # #37..#45, jadi CLOSED pertama yang ketemu selalu #37 dan posisi tak pernah jadi FLAT.
