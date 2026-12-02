@@ -24,6 +24,36 @@ v6_tr = [t for t in trades if t[1] == "v6"]
 v6_ev = sum(t[5] for t in v6_tr) / len(v6_tr) if v6_tr else 0.0
 v6_w = sum(1 for t in v6_tr if t[4] == "TP")
 v6_l = len(v6_tr) - v6_w
+v6_net = sum(t[5] for t in v6_tr)
+
+v5_tr = [t for t in trades if t[1] == "v5"]
+v5_ev = sum(t[5] for t in v5_tr) / len(v5_tr) if v5_tr else 0.0
+v5_w = sum(1 for t in v5_tr if t[4] == "TP")
+v5_l = len(v5_tr) - v5_w
+v5_net = sum(t[5] for t in v5_tr)
+
+def _rng(ns):
+    ns = sorted(ns)
+    if not ns:
+        return "-"
+    parts, s, p = [], ns[0], ns[0]
+    for n in ns[1:]:
+        if n == p + 1:
+            p = n
+        else:
+            parts.append(f"{s}–{p}" if s != p else f"{s}")
+            s = p = n
+    parts.append(f"{s}–{p}" if s != p else f"{s}")
+    return ", ".join(parts)
+v5_range = _rng([t[0] for t in v5_tr])
+v6_range = _rng([t[0] for t in v6_tr])
+all_range = _rng([t[0] for t in trades])
+# segmen v5 ke-2: trade v5 setelah blok v6 terakhir (revert 1 Des 2026)
+_v6max = max([t[0] for t in v6_tr]) if v6_tr else 0
+v5_seg2 = [t for t in v5_tr if t[0] > _v6max]
+v5_seg2_w = sum(1 for t in v5_seg2 if t[4] == "TP")
+v5_seg2_l = len(v5_seg2) - v5_seg2_w
+v5_seg2_ev = sum(t[5] for t in v5_seg2) / len(v5_seg2) if v5_seg2 else 0.0
 
 data = {
     "updatedAt": __import__("datetime").datetime.now(__import__("datetime").timezone(__import__("datetime").timedelta(hours=7))).strftime("%Y-%m-%dT%H:%M:%S+07:00"),
@@ -33,6 +63,7 @@ data = {
     "wins": wins, "losses": losses,
     "avgWin": round(avg_win, 2), "avgLoss": -3.00,
     "v6": {"w": v6_w, "l": v6_l, "ev": round(v6_ev, 2)},
+    "v5": {"w": v5_w, "l": v5_l, "ev": round(v5_ev, 2)},
     "status": "FLAT",
     "openPosition": None,
     "cooldownUntil": "",
@@ -53,16 +84,18 @@ json.dump(data, open(os.path.join(BASE, "data.json"), "w"), indent=1)
 
 # ---- SVG equity curve (dark) ----
 W, H, PL, PR, PT, PB = 960, 320, 52, 18, 22, 32
-emin, emax = 90, 142
+emin, emax = 90, max(142, int(peak // 10 + 1) * 10)
 def X(i): return PL + i / (len(curve) - 1) * (W - PL - PR)
 def Y(e): return PT + (emax - e) / (emax - emin) * (H - PT - PB)
 pts = " ".join(f"{X(i):.1f},{Y(e):.1f}" for i, e in curve)
 area = f"{X(0):.1f},{Y(100):.1f} " + pts + f" {X(len(trades)):.1f},{Y(90):.1f} {X(0):.1f},{Y(90):.1f}"
 grid = ""
-for gv in [100, 110, 120, 130, 140]:
+for gv in range(100, emax + 1, 10):
     grid += (f'<line x1="{PL}" y1="{Y(gv):.1f}" x2="{W-PR}" y2="{Y(gv):.1f}" stroke="#1e242e" stroke-width="1"/>'
              f'<text x="{PL-8}" y="{Y(gv)+4:.1f}" text-anchor="end" font-size="11" fill="#5c6675">${gv}</text>')
 peak_i, peak_e = max(curve, key=lambda p: p[1])
+# kalau peak = trade terakhir, label peak & nilai akhir menumpuk — tampilkan satu saja
+peak_text = "" if peak_i == len(trades) else f'<text x="{X(peak_i):.1f}" y="{Y(peak_e)-12:.1f}" text-anchor="middle" font-size="12" font-weight="600" fill="#0ecb81">Peak ${peak_e:.2f} &middot; #{peak_i}</text>'
 svg = f'''<svg viewBox="0 0 {W} {H}" style="width:100%;height:auto;display:block" role="img" aria-label="Kurva equity">
 <defs><linearGradient id="ag" x1="0" y1="0" x2="0" y2="1">
 <stop offset="0%" stop-color="#0ecb81" stop-opacity="0.25"/><stop offset="100%" stop-color="#0ecb81" stop-opacity="0"/>
@@ -72,7 +105,7 @@ svg = f'''<svg viewBox="0 0 {W} {H}" style="width:100%;height:auto;display:block
 <polygon points="{area}" fill="url(#ag)"/>
 <polyline points="{pts}" fill="none" stroke="#0ecb81" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
 <circle cx="{X(peak_i):.1f}" cy="{Y(peak_e):.1f}" r="4.5" fill="#0ecb81" stroke="#0b0e11" stroke-width="2"/>
-<text x="{X(peak_i):.1f}" y="{Y(peak_e)-12:.1f}" text-anchor="middle" font-size="12" font-weight="600" fill="#0ecb81">Peak ${peak_e:.2f} &middot; #{peak_i}</text>
+{peak_text}
 <circle cx="{X(len(trades)):.1f}" cy="{Y(eq):.1f}" r="4.5" fill="#e6e9ec" stroke="#0b0e11" stroke-width="2"/>
 <text x="{X(len(trades)):.1f}" y="{Y(eq)-12:.1f}" text-anchor="end" font-size="12" font-weight="600" fill="#e6e9ec">${eq:.2f} &middot; #{len(trades)}</text>
 <text x="{X(0):.1f}" y="{Y(100)-10:.1f}" font-size="12" font-weight="600" fill="#8a94a3">$100 awal</text>
@@ -245,16 +278,16 @@ table{font-size:12px} th,td{padding:6px 6px}
 
 <section class="grid">
 <div class="card"><div class="l">Equity</div><div class="v num" id="kEq">__EQ__</div><div class="s">dari $100.00 &middot; <span class="grn">__PNL__ (__PNLP__%)</span></div></div>
-<div class="card"><div class="l">Peak Equity</div><div class="v num">__PEAK__</div><div class="s">24 Nov 2026 &middot; trade #__PEAKN__</div></div>
+<div class="card"><div class="l">Peak Equity</div><div class="v num">__PEAK__</div><div class="s">__PEAKDATE__ &middot; trade #__PEAKN__</div></div>
 <div class="card"><div class="l">Win Rate</div><div class="v num">__WR__%</div><div class="s">__W__W / __L__L &middot; __N__ trade</div></div>
-<div class="card"><div class="l">Avg Win / Loss</div><div class="v num" style="font-size:19px">__AW__ / &minus;$3.00</div><div class="s">EV __EV__/trade &middot; v6 EV __V6EV__</div></div>
+<div class="card"><div class="l">Avg Win / Loss</div><div class="v num" style="font-size:19px">__AW__ / &minus;$3.00</div><div class="s">EV __EV__/trade &middot; v5 EV __V5EV__</div></div>
 <div class="card"><div class="l">Target $500</div><div class="v num">__TPROG__%</div><div class="s">sisa __TREMAIN__ &middot; stop $70</div></div>
 <div class="card"><div class="l">Posisi</div><div class="v" style="font-size:19px">__STATUS__</div><div class="s">__STATUS_SUB__</div></div>
 </section>
 
 __OPENPOS__
 
-<section class="panel"><h2>Equity Curve <span class="tag">Trade #0 &ndash; #__N__ &middot; 22&ndash;28 Nov 2026</span></h2>
+<section class="panel"><h2>Equity Curve <span class="tag">Trade #0 &ndash; #__N__ &middot; __DATERANGE__</span></h2>
 __SVG__
 <div style="margin-top:12px"><div class="bar"><i style="width:__TPROG__%"></i></div>
 <p class="note" style="margin-top:8px">Progress ke target $500: <b style="color:var(--txt)">__TPROG__%</b> &middot; __EQ__ dari $500. Target naik +$100 setiap tercapai. Garis putus-putus = modal awal $100.</p></div>
@@ -266,17 +299,16 @@ __SVG__
 <p class="note" style="margin-top:10px">Harga &amp; RSI dihitung langsung di browser kamu dari Binance public API, refresh tiap 30 detik. Kalau koneksi ke Binance gagal, tampil nilai snapshot terakhir.</p>
 </section>
 
-<section class="panel"><h2>Strategi Aktif — v6 <span class="tag">Mean-Reversion &middot; M1&ndash;M4</span></h2>
+<section class="panel"><h2>Strategi Aktif — v5 <span class="tag">Mean-Reversion &middot; MR murni</span></h2>
 <div class="kv">
 <div><span>Setup</span><b>MR RSI14 30 / 70 di range edge</b></div>
 <div><span>Coin</span><b>ENA &middot; DOGE &middot; SUI &middot; XRP &middot; LINK</b></div>
-<div><span>Entry / SL / TP</span><b class="mono">next open / 0.60% / 1.20%</b></div>
+<div><span>Entry / SL / TP</span><b class="mono">next open / 0.30% / 0.60%</b></div>
 <div><span>Risiko / Reward</span><b class="mono">$3 / +$6 &middot; RR 1:2</b></div>
-<div><span>M1 — Rejection</span><b>close harus di sisi range</b></div>
-<div><span>M2 — Breakout pause</span><b>3+ coin di atas high &rarr; short pause</b></div>
-<div><span>M3 — SL lebar</span><b>0.60% agar survive candle entry</b></div>
+<div><span>MR-long</span><b>opsi C diperketat + flush filter</b></div>
+<div><span>M1–M3</span><b>dihapus saat revert 1 Des</b></div>
 <div><span>M4 — Cooldown</span><b>3 jam setelah SL + post-mortem</b></div>
-<div><span>Checkpoint</span><b>trade #46 vs EV v5 +$0.72</b></div>
+<div><span>Checkpoint</span><b>__V5SEG2__</b></div>
 <div><span>Deadline</span><b>30 Des 2026, 08:26 WIB</b></div>
 </div></section>
 
@@ -284,9 +316,9 @@ __SVG__
 <div class="xscroll"><table><thead><tr><th>Strategi</th><th>Trade</th><th class="num">W</th><th class="num">L</th><th class="num">WR</th><th class="num">Net</th><th class="num">EV/trade</th></tr></thead><tbody>
 <tr><td>v3 &middot; MR + breakout</td><td class="mono">#1&ndash;#5</td><td class="num">2</td><td class="num">3</td><td class="num">40.0%</td><td class="num">+$1.50</td><td class="num">+$0.30</td></tr>
 <tr><td>v4 &middot; konfirmasi + swing SL</td><td class="mono">#6&ndash;#7</td><td class="num">0</td><td class="num">2</td><td class="num">0%</td><td class="num">&minus;$6.00</td><td class="num">&minus;$3.00</td></tr>
-<tr><td>v5 &middot; MR murni, SL 0.30% / TP 0.60%</td><td class="mono">#8&ndash;#36</td><td class="num">12</td><td class="num">17</td><td class="num">41.4%</td><td class="num">+$21.00</td><td class="num">+$0.72</td></tr>
-<tr><td><b>v6 &middot; aktif</b> — MR + M1&ndash;M4, SL 0.60% / TP 1.20%</td><td class="mono">#37&ndash;#44</td><td class="num">3</td><td class="num">5</td><td class="num">37.5%</td><td class="num">+$3.00</td><td class="num">+$0.38</td></tr>
-<tr><td><b>Total</b></td><td class="mono"><b>#1&ndash;#44</b></td><td class="num"><b>17</b></td><td class="num"><b>27</b></td><td class="num"><b>38.6%</b></td><td class="num"><b>+$19.50</b></td><td class="num"><b>+$0.44</b></td></tr>
+<tr><td><b>v5 &middot; aktif</b> — MR murni, SL 0.30% / TP 0.60%</td><td class="mono">#__V5RANGE__</td><td class="num">__V5W__</td><td class="num">__V5L__</td><td class="num">__V5WR__%</td><td class="num">__V5NET__</td><td class="num">__V5EV__</td></tr>
+<tr><td>v6 &middot; beku — MR + M1&ndash;M4, SL 0.60% / TP 1.20%</td><td class="mono">#__V6RANGE__</td><td class="num">__V6W__</td><td class="num">__V6L__</td><td class="num">__V6WR__%</td><td class="num">__V6NET__</td><td class="num">__V6EV__</td></tr>
+<tr><td><b>Total</b></td><td class="mono"><b>#__ALLRANGE__</b></td><td class="num"><b>__W__</b></td><td class="num"><b>__L__</b></td><td class="num"><b>__WR__%</b></td><td class="num"><b>__PNL__</b></td><td class="num"><b>__EV__</b></td></tr>
 </tbody></table></div></section>
 
 <section class="panel"><h2>Kalender PNL <span class="tag" id="calSummary"></span></h2>
@@ -525,13 +557,24 @@ if _status.startswith("OPEN"):
 else:
     _status_v = "FLAT"
     _status_s = ("M4 cooldown s/d " + _cd_until + " WIB") if _cd_active else "tidak ada cooldown aktif"
+_peak_date_iso = [t[6] for t in trades if t[0] == peak_i][0]
+peak_date = fmt_date(_peak_date_iso) + " " + _peak_date_iso[:4]
+date_range = f"{fmt_date(trades[0][6])}–{fmt_date(trades[-1][6])} {trades[-1][6][:4]}"
 toks = {"__N__": str(n_tr), "__W__": str(wins), "__L__": str(losses),
  "__OPENPOS__": openpos_html,
  "__STATUS__": _status_v, "__STATUS_SUB__": _status_s,
  "__EQ__": f"${eq:.2f}", "__PNL__": f"+${pnl_tot:.2f}" if pnl_tot >= 0 else f"${pnl_tot:.2f}",
  "__PNLP__": f"{pnl_tot:+.1f}", "__PEAK__": f"${peak:.2f}", "__PEAKN__": str(peak_i),
+ "__PEAKDATE__": peak_date, "__DATERANGE__": date_range,
  "__WR__": f"{wins / n_tr * 100:.1f}", "__AW__": f"+${avg_win:.2f}",
  "__EV__": f"+${sum(t[5] for t in trades) / n_tr:.2f}", "__V6EV__": f"+${v6_ev:.2f}",
+ "__V5EV__": f"+${v5_ev:.2f}", "__V5W__": str(v5_w), "__V5L__": str(v5_l),
+ "__V5NET__": f"+${v5_net:.2f}", "__V5WR__": f"{v5_w / len(v5_tr) * 100:.1f}",
+ "__V5RANGE__": v5_range,
+ "__V6W__": str(v6_w), "__V6L__": str(v6_l),
+ "__V6NET__": f"+${v6_net:.2f}", "__V6WR__": f"{v6_w / len(v6_tr) * 100:.1f}",
+ "__V6RANGE__": v6_range, "__ALLRANGE__": all_range,
+ "__V5SEG2__": f"sejak revert 1 Des: {len(v5_seg2)} trade, {v5_seg2_w}W/{v5_seg2_l}L, EV +${v5_seg2_ev:.2f}",
  "__TPROG__": f"{eq / 500 * 100:.1f}", "__TREMAIN__": f"${500 - eq:.2f}"}
 html = html.replace("__SVG__", svg).replace("__ROWS__", rows_html).replace("__SNAPSHOT__", snap).replace("28 Nov 2026, 15:30 WIB", data["updatedLabel"])
 for _k, _v in toks.items():

@@ -576,6 +576,11 @@
   "l": 9,
   "ev": 0.6
  },
+ "v5": {
+  "w": 16,
+  "l": 18,
+  "ev": 1.24
+ },
  "status": "FLAT",
  "openPosition": null,
  "cooldownUntil": "00:00 WIB",
