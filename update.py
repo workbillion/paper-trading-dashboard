@@ -88,7 +88,11 @@ for t in trades:
 # ignored in favour of an older arrow line (#50's close), aborting the sync.
 # Fix: one combined search — first match in the file wins; use group 2 (Y)
 # when the arrow form matched, else group 1 (plain current equity).
-m = re.search(r'Equity \$(\d+(?:\.\d+)?)(?: (?:->|→) \$(\d+(?:\.\d+)?))?', text)
+# Case-insensitive: newest scan headers write "EQUITY $X" in caps, and
+# verdict lines write "equity $X" lowercase — a case-sensitive search
+# skipped both and fell through to a stale "Equity $134.50" line in an
+# older NEXT RUN block (21:56 WIB 3 Dec abort on trade #61).
+m = re.search(r'Equity \$(\d+(?:\.\d+)?)(?: (?:->|→) \$(\d+(?:\.\d+)?))?', text, re.IGNORECASE)
 if m:
     tracker_eq = float(m.group(2) if m.group(2) else m.group(1))
 else:
