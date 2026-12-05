@@ -381,6 +381,61 @@ const waterfall = new THREE.Mesh(
   new THREE.MeshBasicMaterial({ map: fallTex, transparent: true, opacity: 0.85, side: THREE.DoubleSide, depthWrite: false }));
 waterfall.position.set(-10, -4.1, 27.9);
 scene.add(waterfall);
+// air terjun lebar di tengah depan pulau + hiu yang kepalanya nongol
+const waterfall2 = new THREE.Mesh(
+  new THREE.PlaneGeometry(7, 9.5),
+  new THREE.MeshBasicMaterial({ map: fallTex, transparent: true, opacity: 0.85, side: THREE.DoubleSide, depthWrite: false }));
+waterfall2.position.set(0, -4.3, 28.6);
+scene.add(waterfall2);
+const shark = new THREE.Group();
+let sharkTail;
+{
+  const topMat = new THREE.MeshStandardMaterial({ color: 0x6b8cae, roughness: 0.6 });
+  const bellyMat = new THREE.MeshStandardMaterial({ color: 0xeef2f5, roughness: 0.6 });
+  const darkMat = new THREE.MeshBasicMaterial({ color: 0x111111 });
+  const body = new THREE.Mesh(new THREE.SphereGeometry(0.9, 16, 12), topMat);
+  body.scale.set(0.75, 0.7, 1.9); body.castShadow = true; shark.add(body);
+  const belly = new THREE.Mesh(new THREE.SphereGeometry(0.85, 16, 12), bellyMat);
+  belly.scale.set(0.7, 0.55, 1.7); belly.position.y = -0.28; shark.add(belly);
+  const snout = new THREE.Mesh(new THREE.ConeGeometry(0.55, 1.3, 12), topMat);
+  snout.rotation.x = Math.PI / 2; snout.position.z = 1.9; shark.add(snout);
+  const dorsal = new THREE.Mesh(new THREE.ConeGeometry(0.55, 1.1, 4), topMat);
+  dorsal.scale.set(0.18, 1, 0.9); dorsal.position.set(0, 0.85, -0.2); dorsal.rotation.x = -0.3; shark.add(dorsal);
+  [-1, 1].forEach(s => {
+    const pec = new THREE.Mesh(new THREE.ConeGeometry(0.35, 0.9, 4), topMat);
+    pec.scale.set(0.2, 1, 0.7); pec.position.set(0.75 * s, -0.35, 0.5);
+    pec.rotation.z = -0.9 * s; pec.rotation.x = 0.4; shark.add(pec);
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 6), darkMat);
+    eye.position.set(0.42 * s, 0.18, 1.55); shark.add(eye);
+    [0.7, 0.95].forEach(z => {
+      const gill = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.35, 0.08), darkMat);
+      gill.position.set(0.68 * s, 0, z); shark.add(gill);
+    });
+  });
+  const mouth = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.05, 0.3), darkMat);
+  mouth.position.set(0, -0.38, 1.75); shark.add(mouth);
+  const teeth = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.08, 0.06),
+    new THREE.MeshBasicMaterial({ color: 0xffffff }));
+  teeth.position.set(0, -0.3, 1.98); shark.add(teeth);
+  sharkTail = new THREE.Group();
+  sharkTail.position.z = -1.8; shark.add(sharkTail);
+  const tailUp = new THREE.Mesh(new THREE.ConeGeometry(0.45, 1.0, 4), topMat);
+  tailUp.scale.set(0.15, 1, 0.7); tailUp.position.set(0, 0.45, -0.4); sharkTail.add(tailUp);
+  const tailDown = new THREE.Mesh(new THREE.ConeGeometry(0.35, 0.8, 4), topMat);
+  tailDown.scale.set(0.15, 1, 0.7); tailDown.position.set(0, -0.35, -0.4);
+  tailDown.rotation.x = Math.PI; sharkTail.add(tailDown);
+  shark.position.set(0, -3.6, 28.4);
+  scene.add(shark);
+}
+function updateShark(t) {
+  const emerge = (Math.sin(t * 0.45) + 1) / 2; // 0 = ngumpet di air, 1 = kepala nongol
+  shark.position.z = 28.4 + emerge * 1.8;
+  shark.position.y = -3.6 + Math.sin(t * 0.9) * 0.3;
+  shark.rotation.y = Math.sin(t * 2.0) * 0.15;
+  shark.rotation.x = -0.05 + emerge * 0.18;
+  sharkTail.rotation.y = Math.sin(t * 3.5) * 0.35;
+}
+
 function updateSky(t, dt) {
   clouds.forEach(c => {
     c.position.x += c.userData.speed * dt;
@@ -1586,6 +1641,7 @@ function animate() {
   updatePlane(clock.elapsedTime, dt);
   updateBalloons(clock.elapsedTime);
   updateTitan(clock.elapsedTime);
+  updateShark(clock.elapsedTime);
   if (fly) {
     fly.t += dt / fly.dur;
     const k = ease(Math.min(fly.t, 1));
