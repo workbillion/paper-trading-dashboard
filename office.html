@@ -646,6 +646,58 @@ function updateTitan(t) {
   });
 }
 
+// rumput + pepohonan di tanah pulau (biar tidak gersang)
+{
+  // ring rumput di tepi pulau
+  const ring = new THREE.Mesh(new THREE.RingGeometry(26, 29.8, 48), grassMat);
+  ring.rotation.x = -Math.PI / 2; ring.position.y = 0.04; ring.receiveShadow = true;
+  scene.add(ring);
+  let seed = 7;
+  const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  const tuftCols = [0x5da24a, 0x4c8a3e, 0x6fb457];
+  function makeTuft(x, z, s) {
+    const g = new THREE.Group();
+    for (let i = 0; i < 3; i++) {
+      const c = new THREE.Mesh(new THREE.ConeGeometry(0.16 * s, 0.65 * s, 6),
+        new THREE.MeshStandardMaterial({ color: tuftCols[i % 3], roughness: 1 }));
+      c.position.set((i - 1) * 0.18 * s, 0.32 * s, (i % 2 ? 0.1 : -0.1) * s);
+      c.rotation.z = (i - 1) * 0.15;
+      g.add(c);
+    }
+    g.position.set(x, 0, z); scene.add(g);
+  }
+  function makeTree(x, z, s, pine) {
+    const g = new THREE.Group();
+    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.14 * s, 0.2 * s, 1.2 * s, 8), MAT.trunk);
+    trunk.position.y = 0.6 * s; trunk.castShadow = true; g.add(trunk);
+    if (pine) {
+      [[0.95, 1.6, 1.9], [0.7, 1.3, 2.9], [0.45, 1.0, 3.8]].forEach(([r, h, y]) => {
+        const c = new THREE.Mesh(new THREE.ConeGeometry(r * s, h * s, 10), MAT.leaf);
+        c.position.y = y * s; c.castShadow = true; g.add(c);
+      });
+    } else {
+      [[0, 2.0, 0], [0.7, 1.4, 0.5], [-0.6, 1.2, 0.4]].forEach(([dx, r, dz]) => {
+        const c = new THREE.Mesh(new THREE.SphereGeometry(r * s, 12, 10), MAT.leaf);
+        c.position.set(dx * s, 2.0 * s, dz * s); c.castShadow = true; g.add(c);
+      });
+    }
+    g.position.set(x, 0, z); scene.add(g);
+  }
+  function makeBush(x, z, s) {
+    const b = new THREE.Mesh(new THREE.SphereGeometry(0.7 * s, 12, 10), MAT.leaf);
+    b.scale.y = 0.7; b.position.set(x, 0.45 * s, z); b.castShadow = true; scene.add(b);
+  }
+  // rumpun rumput: halaman depan, strip belakang, sisi kiri-kanan
+  for (let i = 0; i < 18; i++) makeTuft(-17 + rnd() * 34, 10 + rnd() * 17, 0.8 + rnd() * 0.6);
+  for (let i = 0; i < 10; i++) makeTuft(-26 + rnd() * 52, -28 + rnd() * 6, 0.8 + rnd() * 0.6);
+  for (let i = 0; i < 12; i++) makeTuft((rnd() < 0.5 ? -1 : 1) * (19 + rnd() * 8), -20 + rnd() * 40, 0.8 + rnd() * 0.6);
+  // pepohonan: pinus + pohon rindang
+  [[-13, 13], [14, 15], [-17, 20], [18, 22], [-22, -14], [23, -8], [-8, -25], [9, -25]].forEach(([x, z]) => makeTree(x, z, 0.9 + rnd() * 0.5, true));
+  [[-15, 18], [16, 12], [-24, 4], [24, 10], [-20, -24], [21, -24]].forEach(([x, z]) => makeTree(x, z, 0.9 + rnd() * 0.4, false));
+  // semak
+  [[-10, 11], [11, 11], [-19, -18], [19, -18]].forEach(([x, z]) => makeBush(x, z, 0.9 + rnd() * 0.4));
+}
+
 /* ---------- ROOM FURNITURE ---------- */
 const screens = {};   // key -> screen mesh (for repainting)
 const roomFloors = []; // raycast targets for click-to-enter
