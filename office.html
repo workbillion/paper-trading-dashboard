@@ -473,6 +473,118 @@ function updateBalloons(t) {
   });
 }
 
+// Titan Kolosal di belakang pulau — penjaga kantor.
+// GERAK HANYA mata (lirik + kedip) dan tangan (genggaman di tepi pulau).
+// Badan, kepala, dan kaki diam.
+const titanEyes = [];
+const titanFingers = [];
+const titanHands = [];
+{
+  const muscleMat = new THREE.MeshStandardMaterial({ color: 0x9e3b2c, roughness: 0.9 });
+  const darkMat = new THREE.MeshStandardMaterial({ color: 0x7e2f22, roughness: 0.95 });
+  const boneMat = new THREE.MeshStandardMaterial({ color: 0xd8cfc0, roughness: 0.8 });
+  const TZ = -42; // titan berdiri di belakang pulau (utara)
+  const titan = new THREE.Group();
+  scene.add(titan);
+  function limbBetween(a, b, r, mat) {
+    const dir = new THREE.Vector3().subVectors(b, a);
+    const len = dir.length();
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 0.85, len, 10), mat);
+    m.position.copy(a).addScaledVector(dir, 0.5);
+    m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
+    m.castShadow = true; titan.add(m);
+    return m;
+  }
+  const V = (x, y, z) => new THREE.Vector3(x, y, z);
+  // badan
+  const torso = new THREE.Mesh(new THREE.CapsuleGeometry(7, 10, 6, 14), muscleMat);
+  torso.position.set(0, 4, TZ); torso.castShadow = true; titan.add(torso);
+  const chest = new THREE.Mesh(new THREE.SphereGeometry(7.5, 16, 12), muscleMat);
+  chest.scale.set(1.15, 0.8, 0.9); chest.position.set(0, 11, TZ); titan.add(chest);
+  const hips = new THREE.Mesh(new THREE.SphereGeometry(6.5, 16, 12), muscleMat);
+  hips.scale.set(1.1, 0.7, 0.9); hips.position.set(0, -5, TZ); titan.add(hips);
+  // kaki (diam, sebagian di balik pulau)
+  [-1, 1].forEach(s => {
+    limbBetween(V(3.5 * s, -6, TZ), V(4 * s, -26, TZ), 2.6, muscleMat);
+    const foot = new THREE.Mesh(new THREE.BoxGeometry(3, 1.6, 6), darkMat);
+    foot.position.set(4 * s, -27, TZ + 1); titan.add(foot);
+  });
+  // bahu + kepala (diam)
+  [-1, 1].forEach(s => {
+    const sh = new THREE.Mesh(new THREE.SphereGeometry(3, 12, 10), muscleMat);
+    sh.position.set(8.5 * s, 14, TZ); titan.add(sh);
+  });
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(2, 2.4, 5, 10), muscleMat);
+  neck.position.set(0, 17, TZ); titan.add(neck);
+  const head = new THREE.Group();
+  head.position.set(0, 21, TZ); titan.add(head);
+  const skull = new THREE.Mesh(new THREE.SphereGeometry(3.4, 16, 12), muscleMat);
+  skull.scale.set(0.95, 1.05, 1); skull.castShadow = true; head.add(skull);
+  const jaw = new THREE.Mesh(new THREE.BoxGeometry(4.4, 1.6, 3.2), darkMat);
+  jaw.position.set(0, -2.2, 0.9); head.add(jaw);
+  const teeth = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.5, 0.4), boneMat);
+  teeth.position.set(0, -1.5, 2.4); head.add(teeth);
+  [-1, 1].forEach(s => {
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.55, 10, 8),
+      new THREE.MeshBasicMaterial({ color: 0xffe9a8, toneMapped: false }));
+    eye.position.set(1.25 * s, 0.4, 2.9);
+    eye.userData = { bx: 1.25 * s, by: 0.4 };
+    head.add(eye); titanEyes.push(eye);
+  });
+  // lengan ke tepi pulau (diam, yang gerak cuma tangannya)
+  function makeHand(side) {
+    const wrist = V(16 * side, -0.5, -26);
+    limbBetween(V(8.5 * side, 14, TZ), V(12 * side, 5, -36), 2.2, muscleMat);
+    limbBetween(V(12 * side, 5, -36), wrist, 1.9, muscleMat);
+    const hand = new THREE.Group();
+    hand.position.copy(wrist);
+    hand.rotation.y = -0.3 * side;
+    hand.userData = { baseY: -0.5, phase: side > 0 ? 1.3 : 0 };
+    const palm = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.4, 3.4), muscleMat);
+    palm.castShadow = true; hand.add(palm);
+    // 4 jari mencengkeram ke atas tepi pulau, ibu jari di samping
+    [-0.9, -0.3, 0.3, 0.9].forEach((dx, i) => {
+      const pivot = new THREE.Group();
+      pivot.position.set(dx, 0.6, 0.6);
+      pivot.rotation.x = -0.6;
+      const finger = new THREE.Mesh(new THREE.CapsuleGeometry(0.32, 1.3, 4, 8), muscleMat);
+      finger.position.y = 0.8; finger.castShadow = true; pivot.add(finger);
+      hand.add(pivot);
+      titanFingers.push({ pivot, base: -0.6, phase: i * 0.7 + (side > 0 ? 1.3 : 0) });
+    });
+    const thumbPivot = new THREE.Group();
+    thumbPivot.position.set(1.4 * side, 0.2, 0.4);
+    thumbPivot.rotation.z = -0.7 * side;
+    const thumb = new THREE.Mesh(new THREE.CapsuleGeometry(0.3, 0.9, 4, 8), muscleMat);
+    thumb.position.y = 0.6; thumbPivot.add(thumb);
+    hand.add(thumbPivot);
+    titanFingers.push({ pivot: thumbPivot, base: -0.7 * side, phase: 2.5, isThumb: true });
+    scene.add(hand); titanHands.push(hand);
+    return hand;
+  }
+  makeHand(-1); makeHand(1);
+  // label penjaga
+  const tag = nameTag('COLOSSAL TITAN', 'Penjaga Kantor', '#e74c3c');
+  tag.scale.set(10, 3.3, 1); tag.position.set(0, 28, TZ); scene.add(tag);
+}
+function updateTitan(t) {
+  // mata: melirik + kedip tiap ~4,5 detik
+  const blink = (t % 4.5) < 0.15 ? 0.1 : 1;
+  titanEyes.forEach((e, i) => {
+    e.scale.y = blink;
+    e.position.x = e.userData.bx + Math.sin(t * 0.35 + i * 0.5) * 0.18;
+    e.position.y = e.userData.by + Math.sin(t * 0.22) * 0.08;
+  });
+  // tangan: genggaman menyesuaikan pelan + jari meremas halus
+  titanHands.forEach(h => {
+    h.position.y = h.userData.baseY + Math.sin(t * 0.6 + h.userData.phase) * 0.12;
+  });
+  titanFingers.forEach(f => {
+    if (f.isThumb) { f.pivot.rotation.z = f.base + Math.sin(t * 0.8 + f.phase) * 0.05; }
+    else { f.pivot.rotation.x = f.base + Math.sin(t * 0.8 + f.phase) * 0.07; }
+  });
+}
+
 /* ---------- ROOM FURNITURE ---------- */
 const screens = {};   // key -> screen mesh (for repainting)
 const roomFloors = []; // raycast targets for click-to-enter
@@ -1473,6 +1585,7 @@ function animate() {
   updateSky(clock.elapsedTime, dt);
   updatePlane(clock.elapsedTime, dt);
   updateBalloons(clock.elapsedTime);
+  updateTitan(clock.elapsedTime);
   if (fly) {
     fly.t += dt / fly.dur;
     const k = ease(Math.min(fly.t, 1));
