@@ -698,6 +698,73 @@ function updateTitan(t) {
   [[-10, 11], [11, 11], [-19, -18], [19, -18]].forEach(([x, z]) => makeBush(x, z, 0.9 + rnd() * 0.4));
 }
 
+// 3 karakter joging di ring hijau, muter keliling pulau (gerakan lari beneran)
+const joggers = [];
+function makeJogger(shirt, shorts, skin, phase, speed, cadence) {
+  const g = new THREE.Group();
+  const body = new THREE.Group(); // badan condong ke depan pas lari
+  g.add(body);
+  const shirtMat = new THREE.MeshStandardMaterial({ color: shirt, roughness: 0.8 });
+  const shortsMat = new THREE.MeshStandardMaterial({ color: shorts, roughness: 0.8 });
+  const skinMat = new THREE.MeshStandardMaterial({ color: skin, roughness: 0.7 });
+  const shoeMat = new THREE.MeshStandardMaterial({ color: 0xf5f7fa, roughness: 0.6 });
+  const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.2, 0.35, 4, 10), shirtMat);
+  torso.position.y = 1.3; torso.castShadow = true; body.add(torso);
+  const hips = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.2, 0.22), shortsMat);
+  hips.position.y = 0.95; body.add(hips);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.21, 12, 10), skinMat);
+  head.position.y = 1.82; head.castShadow = true; body.add(head);
+  const hair = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.55),
+    new THREE.MeshStandardMaterial({ color: 0x2b2b2b, roughness: 0.9 }));
+  hair.position.y = 1.86; body.add(hair);
+  function limb(parent, x, y, r, len, mat) {
+    const pivot = new THREE.Group();
+    pivot.position.set(x, y, 0); parent.add(pivot);
+    const seg = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 0.85, len, 8), mat);
+    seg.position.y = -len / 2; seg.castShadow = true; pivot.add(seg);
+    return pivot;
+  }
+  const parts = {};
+  [-1, 1].forEach(s => {
+    const shoulder = limb(body, 0.27 * s, 1.52, 0.07, 0.45, shirtMat);
+    const elbow = limb(shoulder, 0, -0.45, 0.06, 0.4, skinMat);
+    const hand = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 6), skinMat);
+    hand.position.y = -0.42; elbow.add(hand);
+    const hip = limb(body, 0.13 * s, 0.92, 0.09, 0.45, skinMat);
+    const knee = limb(hip, 0, -0.45, 0.07, 0.42, skinMat);
+    const foot = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.07, 0.26), shoeMat);
+    foot.position.set(0, -0.44, 0.06); knee.add(foot);
+    if (s < 0) { parts.shL = shoulder; parts.elL = elbow; parts.hipL = hip; parts.kneeL = knee; }
+    else { parts.shR = shoulder; parts.elR = elbow; parts.hipR = hip; parts.kneeR = knee; }
+  });
+  body.rotation.x = 0.12; // condong ke depan
+  g.userData = { phase, speed, cadence, body, parts };
+  scene.add(g); joggers.push(g);
+  return g;
+}
+makeJogger(0xe74c3c, 0x2c3e50, 0xc68863, 0, 0.10, 8.0);
+makeJogger(0x3498db, 0x1a1a1a, 0x8d5524, 2.1, 0.115, 8.6);
+makeJogger(0xf1c40f, 0x34495e, 0xe0ac69, 4.2, 0.09, 7.5);
+function updateJoggers(t) {
+  joggers.forEach(j => {
+    const u = j.userData, p = t * u.cadence;
+    const a = u.phase + t * u.speed; // sudut di ring hijau (r=28)
+    j.position.set(28 * Math.cos(a), 0.04 + Math.abs(Math.sin(p)) * 0.1, 28 * Math.sin(a));
+    j.rotation.y = -a; // menghadap arah lari (tangen lingkaran)
+    const q = u.parts;
+    // kaki: paha ayun maju-mundur, lutut tekuk pas kaki ke belakang/angkat
+    q.hipL.rotation.x = -0.85 * Math.sin(p);
+    q.hipR.rotation.x = -0.85 * Math.sin(p + Math.PI);
+    q.kneeL.rotation.x = 0.25 + 0.9 * (0.5 + 0.5 * Math.sin(p - 1.2));
+    q.kneeR.rotation.x = 0.25 + 0.9 * (0.5 + 0.5 * Math.sin(p + Math.PI - 1.2));
+    // lengan: ayun berlawanan sama kaki se-sisi, siku tekuk ~60 derajat
+    q.shL.rotation.x = -0.6 * Math.sin(p + Math.PI);
+    q.shR.rotation.x = -0.6 * Math.sin(p);
+    q.elL.rotation.x = -1.0 - 0.15 * Math.sin(p + Math.PI);
+    q.elR.rotation.x = -1.0 - 0.15 * Math.sin(p);
+  });
+}
+
 /* ---------- ROOM FURNITURE ---------- */
 const screens = {};   // key -> screen mesh (for repainting)
 const roomFloors = []; // raycast targets for click-to-enter
@@ -1700,6 +1767,7 @@ function animate() {
   updateBalloons(clock.elapsedTime);
   updateTitan(clock.elapsedTime);
   updateShark(clock.elapsedTime);
+  updateJoggers(clock.elapsedTime);
   if (fly) {
     fly.t += dt / fly.dur;
     const k = ease(Math.min(fly.t, 1));
