@@ -87,6 +87,7 @@ const SNAPSHOT = {
     updated: '05 Dec 2026, 22:15 WIB', status: 'BELUM MULAI',
     openCoin: null, openList: [], closedList: [],
     strategy: 'Meteora DLMM Fast Flip BidAsk -8%' },
+  followers: { count: 401, account: '@tegudaily', note: '1 follower = 1 pelari di jalur bertingkat' },
   affiliate: {
     target: '100rb views/konten · Rp100rb/hari · 1.000 klik/hari (@teguhproduktif)',
     baseline: '4 Des: 3 klik · 1 pesanan · Rp2.600 komisi',
@@ -648,10 +649,6 @@ function updateTitan(t) {
 
 // rumput + pepohonan di tanah pulau (biar tidak gersang)
 {
-  // ring rumput di tepi pulau
-  const ring = new THREE.Mesh(new THREE.RingGeometry(26, 29.8, 48), grassMat);
-  ring.rotation.x = -Math.PI / 2; ring.position.y = 0.04; ring.receiveShadow = true;
-  scene.add(ring);
   let seed = 7;
   const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
   const tuftCols = [0x5da24a, 0x4c8a3e, 0x6fb457];
@@ -688,82 +685,259 @@ function updateTitan(t) {
     b.scale.y = 0.7; b.position.set(x, 0.45 * s, z); b.castShadow = true; scene.add(b);
   }
   // rumpun rumput: halaman depan, strip belakang, sisi kiri-kanan
-  for (let i = 0; i < 18; i++) makeTuft(-17 + rnd() * 34, 10 + rnd() * 17, 0.8 + rnd() * 0.6);
-  for (let i = 0; i < 10; i++) makeTuft(-26 + rnd() * 52, -28 + rnd() * 6, 0.8 + rnd() * 0.6);
-  for (let i = 0; i < 12; i++) makeTuft((rnd() < 0.5 ? -1 : 1) * (19 + rnd() * 8), -20 + rnd() * 40, 0.8 + rnd() * 0.6);
+  const onLawn = (x, z) => Math.hypot(x, z) < 25.5; // di luar itu jalur lari
+  for (let i = 0; i < 18; i++) { const x = -17 + rnd() * 34, z = 10 + rnd() * 17; if (onLawn(x, z)) makeTuft(x, z, 0.8 + rnd() * 0.6); }
+  for (let i = 0; i < 10; i++) { const x = -26 + rnd() * 52, z = -28 + rnd() * 6; if (onLawn(x, z)) makeTuft(x, z, 0.8 + rnd() * 0.6); }
+  for (let i = 0; i < 12; i++) { const x = (rnd() < 0.5 ? -1 : 1) * (19 + rnd() * 8), z = -20 + rnd() * 40; if (onLawn(x, z)) makeTuft(x, z, 0.8 + rnd() * 0.6); }
   // pepohonan: pinus + pohon rindang
-  [[-13, 13], [14, 15], [-17, 20], [18, 22], [-22, -14], [23, -8], [-8, -25], [9, -25]].forEach(([x, z]) => makeTree(x, z, 0.9 + rnd() * 0.5, true));
-  [[-15, 18], [16, 12], [-24, 4], [24, 10], [-20, -24], [21, -24]].forEach(([x, z]) => makeTree(x, z, 0.9 + rnd() * 0.4, false));
+  [[-13, 13], [14, 15], [-15, 19], [14, 20], [-20, -13], [23, -8], [-7, -23], [8, -23]].forEach(([x, z]) => makeTree(x, z, 0.9 + rnd() * 0.5, true));
+  [[-15, 18], [16, 12], [-24, 4], [24, 10], [-16, -19], [15, -19]].forEach(([x, z]) => makeTree(x, z, 0.9 + rnd() * 0.4, false));
   // semak
-  [[-10, 11], [11, 11], [-19, -18], [19, -18]].forEach(([x, z]) => makeBush(x, z, 0.9 + rnd() * 0.4));
+  [[-10, 11], [11, 11], [-17, -17], [17, -17]].forEach(([x, z]) => makeBush(x, z, 0.9 + rnd() * 0.4));
 }
 
-// 3 karakter joging di ring hijau, muter keliling pulau (gerakan lari beneran)
-const joggers = [];
-function makeJogger(shirt, shorts, skin, phase, speed, cadence) {
-  const g = new THREE.Group();
-  const body = new THREE.Group(); // badan condong ke depan pas lari
-  g.add(body);
-  const shirtMat = new THREE.MeshStandardMaterial({ color: shirt, roughness: 0.8 });
-  const shortsMat = new THREE.MeshStandardMaterial({ color: shorts, roughness: 0.8 });
-  const skinMat = new THREE.MeshStandardMaterial({ color: skin, roughness: 0.7 });
-  const shoeMat = new THREE.MeshStandardMaterial({ color: 0xf5f7fa, roughness: 0.6 });
-  const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.2, 0.35, 4, 10), shirtMat);
-  torso.position.y = 1.3; torso.castShadow = true; body.add(torso);
-  const hips = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.2, 0.22), shortsMat);
-  hips.position.y = 0.95; body.add(hips);
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.21, 12, 10), skinMat);
-  head.position.y = 1.82; head.castShadow = true; body.add(head);
-  const hair = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.55),
-    new THREE.MeshStandardMaterial({ color: 0x2b2b2b, roughness: 0.9 }));
-  hair.position.y = 1.86; body.add(hair);
-  function limb(parent, x, y, r, len, mat) {
-    const pivot = new THREE.Group();
-    pivot.position.set(x, y, 0); parent.add(pivot);
-    const seg = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 0.85, len, 8), mat);
-    seg.position.y = -len / 2; seg.castShadow = true; pivot.add(seg);
-    return pivot;
+// ---------- STADION JALUR LARI BERTINGKAT (1 follower @tegudaily = 1 pelari) ----------
+let followerCount = SNAPSHOT.followers.count;
+let runnerCount = 0;
+let currentTiers = 1;
+const RUNNER_MAX = 2000;
+const TRACK_MAT = new THREE.MeshStandardMaterial({ color: 0xc8552d, roughness: 1 });
+const TRACK_LINE_MAT = new THREE.MeshBasicMaterial({ color: 0xffffff });
+const TIER_SIDE_MAT = new THREE.MeshStandardMaterial({ color: 0x8a6b48, roughness: 1 });
+const SHIRT_COLORS = [0xe74c3c, 0x3498db, 0xf1c40f, 0x2ecc71, 0x8e44ad];
+const SKIN_TONES = [0xc68863, 0x8d5524, 0xe0ac69, 0xe8b98a];
+const SHORTS_COLORS = [0x2c3e50, 0x1a1a1a, 0x34495e, 0x5d4037];
+
+function tierOuter(k) { return 30 + 4 * k; }
+function tierTopY(k) { return -1.2 * k; }
+function laneListForTiers(nTiers) {
+  const lanes = [{ r: 27, y: 0.04 }, { r: 29, y: 0.04 }];
+  for (let k = 1; k < nTiers; k++) {
+    const o = tierOuter(k), y = tierTopY(k) + 0.04;
+    lanes.push({ r: o - 3, y }, { r: o - 1, y });
   }
-  const parts = {};
-  [-1, 1].forEach(s => {
-    const shoulder = limb(body, 0.27 * s, 1.52, 0.07, 0.45, shirtMat);
-    const elbow = limb(shoulder, 0, -0.45, 0.06, 0.4, skinMat);
-    const hand = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 6), skinMat);
-    hand.position.y = -0.42; elbow.add(hand);
-    const hip = limb(body, 0.13 * s, 0.92, 0.09, 0.45, skinMat);
-    const knee = limb(hip, 0, -0.45, 0.07, 0.42, skinMat);
-    const foot = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.07, 0.26), shoeMat);
-    foot.position.set(0, -0.44, 0.06); knee.add(foot);
-    if (s < 0) { parts.shL = shoulder; parts.elL = elbow; parts.hipL = hip; parts.kneeL = knee; }
-    else { parts.shR = shoulder; parts.elR = elbow; parts.hipR = hip; parts.kneeR = knee; }
-  });
-  body.rotation.x = 0.12; // condong ke depan
-  g.userData = { phase, speed, cadence, body, parts };
-  scene.add(g); joggers.push(g);
-  return g;
+  lanes.forEach(l => { l.cap = Math.floor(2 * Math.PI * l.r / 1.2); });
+  return lanes;
 }
-makeJogger(0xe74c3c, 0x2c3e50, 0xc68863, 0, 0.10, 8.0);
-makeJogger(0x3498db, 0x1a1a1a, 0x8d5524, 2.1, 0.115, 8.6);
-makeJogger(0xf1c40f, 0x34495e, 0xe0ac69, 4.2, 0.09, 7.5);
-function updateJoggers(t) {
-  joggers.forEach(j => {
-    const u = j.userData, p = t * u.cadence;
-    const a = u.phase + t * u.speed; // sudut di ring hijau (r=28)
-    j.position.set(28 * Math.cos(a), 0.04 + Math.abs(Math.sin(p)) * 0.1, 28 * Math.sin(a));
-    j.rotation.y = -a; // menghadap arah lari (tangen lingkaran)
-    const q = u.parts;
-    // kaki: paha ayun maju-mundur, lutut tekuk pas kaki ke belakang/angkat
-    q.hipL.rotation.x = -0.85 * Math.sin(p);
-    q.hipR.rotation.x = -0.85 * Math.sin(p + Math.PI);
-    q.kneeL.rotation.x = 0.25 + 0.9 * (0.5 + 0.5 * Math.sin(p - 1.2));
-    q.kneeR.rotation.x = 0.25 + 0.9 * (0.5 + 0.5 * Math.sin(p + Math.PI - 1.2));
-    // lengan: ayun berlawanan sama kaki se-sisi, siku tekuk ~60 derajat
-    q.shL.rotation.x = -0.6 * Math.sin(p + Math.PI);
-    q.shR.rotation.x = -0.6 * Math.sin(p);
-    q.elL.rotation.x = -1.0 - 0.15 * Math.sin(p + Math.PI);
-    q.elR.rotation.x = -1.0 - 0.15 * Math.sin(p);
+function tiersNeeded(count) {
+  let n = 1;
+  while (n < 8) {
+    const cap = laneListForTiers(n).reduce((s, l) => s + l.cap, 0);
+    if (count <= cap) return { n, cap };
+    n++;
+  }
+  return { n, cap: laneListForTiers(n).reduce((s, l) => s + l.cap, 0) };
+}
+
+// --- teras + kerucut batu + posisi air terjun ---
+let stadiumGroup = null;
+let rockCone = null;
+function addEdgeLines(group, rIn, rOut, y) {
+  [[rIn - 0.15, rIn + 0.15], [rOut - 0.15, rOut + 0.15]].forEach(([a, b]) => {
+    const line = new THREE.Mesh(new THREE.RingGeometry(Math.max(a, 0.1), b, 64), TRACK_LINE_MAT);
+    line.rotation.x = -Math.PI / 2; line.position.y = y;
+    group.add(line);
   });
 }
+function buildTiers(nTiers) {
+  if (stadiumGroup) scene.remove(stadiumGroup);
+  stadiumGroup = new THREE.Group();
+  const ring0 = new THREE.Mesh(new THREE.RingGeometry(26, 29.8, 64), TRACK_MAT);
+  ring0.rotation.x = -Math.PI / 2; ring0.position.y = 0.04; ring0.receiveShadow = true;
+  stadiumGroup.add(ring0);
+  addEdgeLines(stadiumGroup, 26, 29.8, 0.05);
+  let outerR = 30, outerTopY = 0;
+  for (let k = 1; k < nTiers; k++) {
+    const o = tierOuter(k), topY = tierTopY(k);
+    const cyl = new THREE.Mesh(new THREE.CylinderGeometry(o, o, 1.2, 64),
+      [TIER_SIDE_MAT, TRACK_MAT, TIER_SIDE_MAT]);
+    cyl.position.y = topY - 0.6; cyl.receiveShadow = true; cyl.castShadow = true;
+    stadiumGroup.add(cyl);
+    addEdgeLines(stadiumGroup, o - 4, o, topY + 0.01);
+    outerR = o; outerTopY = topY;
+  }
+  scene.add(stadiumGroup);
+  if (rockCone) scene.remove(rockCone);
+  const lowestY = nTiers > 1 ? tierTopY(nTiers - 1) - 1.2 : -2.1;
+  rockCone = new THREE.Mesh(new THREE.CylinderGeometry(outerR, 2.2, 11, 24), rockMat);
+  rockCone.position.y = lowestY - 5.5; rockCone.castShadow = true;
+  scene.add(rockCone);
+  // air terjun pindah ke tepi terluar
+  waterfall2.position.set(0, outerTopY - 4.3, outerR - 1.4);
+  waterfall.position.set(-10, outerTopY - 3.3, Math.sqrt(outerR * outerR - 100) - 1.4);
+  currentTiers = nTiers;
+}
+
+// --- pelari instanced (1 mesh per bagian badan, muat ribuan pelari) ---
+const runnerMeshes = {};
+function makeRunnerMesh(geo, mat) {
+  const m = new THREE.InstancedMesh(geo, mat, RUNNER_MAX);
+  m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  m.count = 0;
+  m.frustumCulled = false;
+  m.castShadow = true;
+  scene.add(m);
+  return m;
+}
+{
+  const stdWhite = r => new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: r });
+  const upperArmGeo = new THREE.CylinderGeometry(0.07, 0.06, 0.45, 8); upperArmGeo.translate(0, -0.225, 0);
+  const forearmGeo = new THREE.CylinderGeometry(0.06, 0.05, 0.4, 8); forearmGeo.translate(0, -0.2, 0);
+  const thighGeo = new THREE.CylinderGeometry(0.09, 0.075, 0.45, 8); thighGeo.translate(0, -0.225, 0);
+  const shinGeo = new THREE.CylinderGeometry(0.07, 0.06, 0.42, 8); shinGeo.translate(0, -0.21, 0);
+  const footGeo = new THREE.BoxGeometry(0.11, 0.07, 0.26); footGeo.translate(0, 0, 0.06);
+  const hairGeo = new THREE.SphereGeometry(0.22, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.55);
+  const PART_DEFS = [
+    ['torso', new THREE.CapsuleGeometry(0.2, 0.35, 4, 10), stdWhite(0.8), 'shirt'],
+    ['head', new THREE.SphereGeometry(0.21, 12, 10), stdWhite(0.7), 'skin'],
+    ['hair', hairGeo, new THREE.MeshStandardMaterial({ color: 0x2b2b2b, roughness: 0.9 }), null],
+    ['hips', new THREE.BoxGeometry(0.36, 0.2, 0.22), stdWhite(0.9), 'shorts'],
+    ['upperArmL', upperArmGeo, stdWhite(0.8), 'shirt'],
+    ['upperArmR', upperArmGeo, stdWhite(0.8), 'shirt'],
+    ['forearmL', forearmGeo, stdWhite(0.7), 'skin'],
+    ['forearmR', forearmGeo, stdWhite(0.7), 'skin'],
+    ['thighL', thighGeo, stdWhite(0.7), 'skin'],
+    ['thighR', thighGeo, stdWhite(0.7), 'skin'],
+    ['shinL', shinGeo, stdWhite(0.7), 'skin'],
+    ['shinR', shinGeo, stdWhite(0.7), 'skin'],
+    ['footL', footGeo, new THREE.MeshStandardMaterial({ color: 0xf5f7fa, roughness: 0.6 }), null],
+    ['footR', footGeo, new THREE.MeshStandardMaterial({ color: 0xf5f7fa, roughness: 0.6 }), null],
+  ];
+  PART_DEFS.forEach(([key, geo, mat]) => { runnerMeshes[key] = makeRunnerMesh(geo, mat); });
+}
+const runners = [];
+function initRunners() {
+  const col = new THREE.Color();
+  for (let i = 0; i < RUNNER_MAX; i++) {
+    const root = new THREE.Object3D();
+    const body = new THREE.Object3D(); body.rotation.x = 0.12; root.add(body);
+    const mk = (parent, x, y, z) => { const n = new THREE.Object3D(); n.position.set(x, y, z); parent.add(n); return n; };
+    const R = {
+      root, body,
+      shL: mk(body, -0.27, 1.52, 0), shR: mk(body, 0.27, 1.52, 0),
+      hipL: mk(body, -0.13, 0.92, 0), hipR: mk(body, 0.13, 0.92, 0),
+      elL: null, elR: null, kneeL: null, kneeR: null, footL: null, footR: null,
+      lane: null, angle0: 0, speed: 0.1, cadence: 8, gait: 0,
+    };
+    R.elL = mk(R.shL, 0, -0.45, 0); R.elR = mk(R.shR, 0, -0.45, 0);
+    R.kneeL = mk(R.hipL, 0, -0.45, 0); R.kneeR = mk(R.hipR, 0, -0.45, 0);
+    R.footL = mk(R.kneeL, 0, -0.44, 0); R.footR = mk(R.kneeR, 0, -0.44, 0);
+    runners.push(R);
+    col.setHex(SHIRT_COLORS[i % SHIRT_COLORS.length]);
+    runnerMeshes.torso.setColorAt(i, col);
+    runnerMeshes.upperArmL.setColorAt(i, col);
+    runnerMeshes.upperArmR.setColorAt(i, col);
+    col.setHex(SKIN_TONES[i % SKIN_TONES.length]);
+    runnerMeshes.head.setColorAt(i, col);
+    runnerMeshes.forearmL.setColorAt(i, col);
+    runnerMeshes.forearmR.setColorAt(i, col);
+    runnerMeshes.thighL.setColorAt(i, col);
+    runnerMeshes.thighR.setColorAt(i, col);
+    runnerMeshes.shinL.setColorAt(i, col);
+    runnerMeshes.shinR.setColorAt(i, col);
+    col.setHex(SHORTS_COLORS[i % SHORTS_COLORS.length]);
+    runnerMeshes.hips.setColorAt(i, col);
+  }
+  for (const k in runnerMeshes) {
+    const m = runnerMeshes[k];
+    if (m && m.instanceColor) m.instanceColor.needsUpdate = true;
+  }
+}
+function layoutRunners(count) {
+  const lanes = laneListForTiers(currentTiers);
+  let idx = 0;
+  lanes.forEach((lane, li) => {
+    const take = Math.min(lane.cap, count - idx);
+    for (let j = 0; j < take; j++) {
+      const R = runners[idx];
+      R.lane = lane;
+      R.angle0 = (j / Math.max(take, 1)) * Math.PI * 2 + li * 0.7;
+      R.speed = 0.09 + Math.random() * 0.03;
+      R.cadence = 7.5 + Math.random() * 1.1;
+      R.gait = Math.random() * Math.PI * 2;
+      idx++;
+    }
+  });
+  runnerCount = idx;
+  for (const k in runnerMeshes) {
+    const m = runnerMeshes[k];
+    if (m && m.isInstancedMesh) m.count = runnerCount;
+  }
+}
+
+// --- papan penghitung followers ---
+const counterCanvas = document.createElement('canvas');
+counterCanvas.width = 512; counterCanvas.height = 168;
+const counterCtx = counterCanvas.getContext('2d');
+const counterTex = new THREE.CanvasTexture(counterCanvas);
+counterTex.colorSpace = THREE.SRGBColorSpace;
+const counterSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: counterTex, transparent: true, depthWrite: false }));
+counterSprite.scale.set(6, 2, 1);
+counterSprite.position.set(0, 7, 18);
+scene.add(counterSprite);
+function drawCounter(n) {
+  const g = counterCtx;
+  g.clearRect(0, 0, 512, 168);
+  g.fillStyle = 'rgba(10,13,16,0.85)';
+  roundRectPath(g, 6, 6, 500, 156, 28); g.fill();
+  g.strokeStyle = '#0ecb81'; g.lineWidth = 4;
+  roundRectPath(g, 6, 6, 500, 156, 28); g.stroke();
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillStyle = '#ffffff'; g.font = '700 50px system-ui, sans-serif';
+  g.fillText(n + ' FOLLOWERS', 256, 62);
+  g.fillStyle = '#9aa5b3'; g.font = '500 38px system-ui, sans-serif';
+  g.fillText('= ' + n + ' PELARI', 256, 118);
+  counterTex.needsUpdate = true;
+}
+function applyFollowerCount(n) {
+  followerCount = Math.max(0, Math.min(RUNNER_MAX, Math.floor(n) || 0));
+  const { n: tiers } = tiersNeeded(followerCount);
+  buildTiers(tiers);
+  layoutRunners(followerCount);
+  drawCounter(followerCount);
+}
+const _offM = new THREE.Matrix4();
+const _tM = new THREE.Matrix4();
+function updateRunners(t) {
+  const M = runnerMeshes;
+  for (let i = 0; i < runnerCount; i++) {
+    const R = runners[i];
+    const p = t * R.cadence + R.gait;
+    const a = R.angle0 + t * R.speed;
+    R.root.position.set(R.lane.r * Math.cos(a), R.lane.y + Math.abs(Math.sin(p)) * 0.1, R.lane.r * Math.sin(a));
+    R.root.rotation.y = -a;
+    const s = Math.sin(p), sP = Math.sin(p + Math.PI);
+    R.hipL.rotation.x = -0.85 * s;
+    R.hipR.rotation.x = -0.85 * sP;
+    R.kneeL.rotation.x = 0.25 + 0.9 * (0.5 + 0.5 * Math.sin(p - 1.2));
+    R.kneeR.rotation.x = 0.25 + 0.9 * (0.5 + 0.5 * Math.sin(p + Math.PI - 1.2));
+    R.shL.rotation.x = -0.6 * sP;
+    R.shR.rotation.x = -0.6 * s;
+    R.elL.rotation.x = -1.0 - 0.15 * sP;
+    R.elR.rotation.x = -1.0 - 0.15 * s;
+    R.root.updateMatrixWorld(true);
+    M.torso.setMatrixAt(i, _offM.copy(R.body.matrixWorld).multiply(_tM.makeTranslation(0, 1.3, 0)));
+    M.head.setMatrixAt(i, _offM.copy(R.body.matrixWorld).multiply(_tM.makeTranslation(0, 1.82, 0)));
+    M.hair.setMatrixAt(i, _offM.copy(R.body.matrixWorld).multiply(_tM.makeTranslation(0, 1.86, 0)));
+    M.hips.setMatrixAt(i, _offM.copy(R.body.matrixWorld).multiply(_tM.makeTranslation(0, 0.95, 0)));
+    M.upperArmL.setMatrixAt(i, R.shL.matrixWorld);
+    M.upperArmR.setMatrixAt(i, R.shR.matrixWorld);
+    M.forearmL.setMatrixAt(i, R.elL.matrixWorld);
+    M.forearmR.setMatrixAt(i, R.elR.matrixWorld);
+    M.thighL.setMatrixAt(i, R.hipL.matrixWorld);
+    M.thighR.setMatrixAt(i, R.hipR.matrixWorld);
+    M.shinL.setMatrixAt(i, R.kneeL.matrixWorld);
+    M.shinR.setMatrixAt(i, R.kneeR.matrixWorld);
+    M.footL.setMatrixAt(i, R.footL.matrixWorld);
+    M.footR.setMatrixAt(i, R.footR.matrixWorld);
+  }
+  for (const k in M) {
+    const m = M[k];
+    if (m && m.isInstancedMesh) m.instanceMatrix.needsUpdate = true;
+  }
+}
+initRunners();
+applyFollowerCount(SNAPSHOT.followers.count);
 
 /* ---------- ROOM FURNITURE ---------- */
 const screens = {};   // key -> screen mesh (for repainting)
@@ -1684,6 +1858,13 @@ async function fetchLive() {
     if (rf.ok) fundData = await rf.json();
   } catch (e) { /* keep snapshot */ }
   try {
+    const rfl = await fetch('followers.json?t=' + Date.now());
+    if (rfl.ok) {
+      const fd = await rfl.json();
+      if (fd && typeof fd.count === 'number') applyFollowerCount(fd.count);
+    }
+  } catch (e) { /* keep snapshot */ }
+  try {
     const rm = await fetch('lp_data.json?t=' + Date.now());
     if (rm.ok) {
       const md = await rm.json();
@@ -1714,7 +1895,7 @@ async function fetchLive() {
 
 /* ---------- CAMERA / NAVIGATION ---------- */
 const VIEWS = {
-  overview: { pos: [0, 16, 30], tgt: [0, 0.5, -5], name: 'Zupin Office', sub: 'Trade · Affiliate · Monetisasi · Gym · Makan · Padel · Game — 7 ruangan' },
+  overview: { pos: [0, 18, 38], tgt: [0, 0, -5], name: 'Zupin Office', sub: 'Trade · Affiliate · Monetisasi · Gym · Makan · Padel · Game — 7 ruangan' },
   trade: { pos: [-12, 5.2, 5.5], tgt: [-12, 1.4, -6], name: 'Ruangan 1 — Zupin Trade', sub: 'Paper · Futures $125.50 / target $500 · LP $100.00 / 6-13 Des 2026' },
   affiliate: { pos: [0, 5.2, 5.5], tgt: [0, 1.4, -6], name: 'Ruangan 2 — Zupin Media Affiliate', sub: 'Threads × Shopee · 3 akun · target 100rb views' },
   video: { pos: [12, 5.2, 5.5], tgt: [12, 1.4, -6], name: 'Ruangan 3 — Zupin Media Monetisasi', sub: 'YT Fakta Shorts · X @tegudaily · FB Pro drama' },
@@ -1767,7 +1948,7 @@ function animate() {
   updateBalloons(clock.elapsedTime);
   updateTitan(clock.elapsedTime);
   updateShark(clock.elapsedTime);
-  updateJoggers(clock.elapsedTime);
+  updateRunners(clock.elapsedTime);
   if (fly) {
     fly.t += dt / fly.dur;
     const k = ease(Math.min(fly.t, 1));
