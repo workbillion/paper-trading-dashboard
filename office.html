@@ -1442,6 +1442,22 @@ const seatedAgents = [];
     new THREE.MeshStandardMaterial({ color: 0x3b2416, roughness: 0.3 }));
   coffee.position.set(ROOM_X[room] - 2.4 + 1.55, 1.0, -6.45); scene.add(coffee);
 });
+// LP agent — duduk di meja kanan ruangan Trade, ngurusin Journal LP (meme.html)
+const lpAgent = buildAgent({ shirt: 0x7c5cff, skin: 0xd9a066, hair: 0x111111, seated: true,
+  tag: ['LP AGENT', 'Sunny · LP Journal', '#8b5cf6'] });
+lpAgent.position.set(ROOM_X.trade + 2.4, 0, -5.7);
+lpAgent.rotation.y = Math.PI;
+scene.add(lpAgent);
+seatedAgents.push(lpAgent);
+{
+  const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.07, 0.17, 12),
+    new THREE.MeshStandardMaterial({ color: 0xf5f0e6, roughness: 0.5 }));
+  cup.position.set(ROOM_X.trade + 2.4 - 1.55, 0.93, -6.45);
+  cup.castShadow = true; scene.add(cup);
+  const coffee = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.02, 12),
+    new THREE.MeshStandardMaterial({ color: 0x3b2416, roughness: 0.3 }));
+  coffee.position.set(ROOM_X.trade + 2.4 - 1.55, 1.0, -6.45); scene.add(coffee);
+}
 // roaming supervisor in the lobby
 const walker = buildAgent({ shirt: 0xe8e8e8, skin: 0xd9a066, hair: 0x3a2a1a, seated: false,
   tag: ['SUPERVISOR', 'Sunny · cek semua ruangan', '#e6e9ec'] });
