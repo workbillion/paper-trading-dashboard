@@ -96,13 +96,11 @@ const SNAPSHOT = {
     products: ['Ovrbody Spray 21,5%', 'Album Foto 4R 11,5%', 'Album Menabung 10,5%', 'Reed Diffuser 18,5%', 'Buku Kas Harian Rp11.000'],
     schedule: 'Posting 2x/hari: affiliate pagi 07:00-08:30 · value sore 18:00-20:00 WIB' },
   video: {
-    channel: 'Kepo Sebentar', dest: 'YouTube + TikTok @biargakkepoid',
-    schedule: '2 video/hari · tayang 07:00 + 18:00 WIB',
-    latest: [
-      { t: 'MCB jeglek', d: '28 Nov 18:00 · 54,8 dtk · VO clone Bodi' },
-      { t: 'Rice cooker', d: '28 Nov 07:00 · tayang' },
-      { t: 'Presto meledak?', d: '27 Nov · tayang' } ],
-    note: 'Repliz Premium habis 13 Des 2026 · Watermark @keposebentarid' },
+    programs: [
+      { platform: 'YT', account: 'Fakta Shorts · @tghs03', status: 'Pilot · stok + TTS · belum monetisasi', next: 'Pilot-02 menunggu verdict user' },
+      { platform: 'X', account: '@tegudaily', status: '401 followers · gratis, tanpa Premium', next: 'Target 5.000 followers Des 2026' },
+      { platform: 'FB Pro', account: 'Drama · Teguh Produktif', status: 'Ep 1 approved · Ep 2 menunggu verdict', next: 'Ep 3 setelah Ep 2 lolos · kejar invite' } ],
+    note: 'Kepo Sebentar BERHENTI sejak 2 Des 2026' },
   fund: { total: 2600, updated: '5 Des 2026',
     rooms: {
       trade: { label: 'Zupin Trade', amount: 0, note: 'Paper trading — belum uang asli' },
@@ -451,7 +449,7 @@ function plant(x, z) {
 const ROOMS = {
   trade: { title: 'ZUPIN TRADE', sub: 'Paper Trading · BTC Futures' },
   affiliate: { title: 'ZUPIN MEDIA AFFILIATE', sub: 'Threads · Shopee Affiliate' },
-  video: { title: 'ZUPIN MEDIA MONETISASI', sub: 'Kepo Sebentar · YouTube + TikTok' },
+  video: { title: 'ZUPIN MEDIA MONETISASI', sub: 'YT · X · FB Pro' },
 };
 Object.entries(ROOMS).forEach(([room, info]) => {
   const x = ROOM_X[room];
@@ -1104,26 +1102,24 @@ function paintAffProducts(s) {
 function paintVidMain(s) {
   const { ctx, canvas, tex } = s.userData, W = canvas.width, H = canvas.height;
   const V = SNAPSHOT.video;
-  paintScreenBase(ctx, W, H, 'ZUPIN MEDIA MONETISASI — ' + V.channel, ACCENT_CSS.video);
-  ctx.font = '500 25px system-ui, sans-serif'; ctx.fillStyle = '#2e86ff';
-  ctx.fillText(V.dest + '   ·   ' + V.schedule, 28, 96);
-  V.latest.forEach((v, i) => {
+  paintScreenBase(ctx, W, H, 'ZUPIN MEDIA MONETISASI — 3 PROGRAM', ACCENT_CSS.video);
+  V.programs.forEach((p, i) => {
     const y = 150 + i * 104, x = 28;
     ctx.fillStyle = '#161b22'; ctx.fillRect(x, y, W - 56, 88);
     ctx.fillStyle = '#2e86ff'; ctx.fillRect(x, y, 6, 88);
     ctx.fillStyle = '#e6e9ec'; ctx.font = '700 30px system-ui, sans-serif';
-    ctx.fillText(v.t, x + 24, y + 34);
+    ctx.fillText(p.platform + ' · ' + p.account, x + 24, y + 34);
     ctx.fillStyle = '#8a94a3'; ctx.font = '500 24px system-ui, sans-serif';
-    ctx.fillText(v.d, x + 24, y + 66);
+    ctx.fillText(p.status + ' · ' + p.next, x + 24, y + 66);
   });
   ctx.fillStyle = '#8a94a3'; ctx.font = '500 22px system-ui, sans-serif';
-  ctx.fillText(V.note + '   ·   Pendapatan real: ' + fmtIDR(fund().rooms.video.amount), 28, H - 20);
+  ctx.fillText(V.note + ' · Pendapatan real: ' + fmtIDR(fund().rooms.video.amount), 28, H - 20);
   tex.needsUpdate = true;
 }
 function paintVidPipe(s) {
   const { ctx, canvas, tex } = s.userData, W = canvas.width, H = canvas.height;
-  paintScreenBase(ctx, W, H, 'PIPELINE PRODUKSI', ACCENT_CSS.video);
-  const steps = ['1  Riset + naskah anatomi', '2  VO clone Bodi (ZONOS)', '3  Render film 35–45 dtk', '4  Watermark @keposebentarid', '5  Jadwal Repliz 07:00 / 18:00', '6  Tayang YT + TikTok'];
+  paintScreenBase(ctx, W, H, 'CHECKLIST MONETISASI', ACCENT_CSS.video);
+  const steps = ['YT  Stok + TTS · pilot-02 menunggu verdict', 'X  10 post/hari · 30-50 reply/hari', 'X  Kejar 5.000 followers · Premium $8/bln', 'FB  Ep 3 setelah Ep 2 lolos', 'FB  Kejar invite monetisasi · Reels >=10 dtk', 'Semua  Pendapatan real masih Rp 0'];
   steps.forEach((st, i) => {
     const y = 100 + i * 52;
     ctx.fillStyle = '#2e86ff'; ctx.font = '700 26px system-ui, sans-serif';
@@ -1268,7 +1264,7 @@ const VIEWS = {
   overview: { pos: [0, 16, 30], tgt: [0, 0.5, -5], name: 'Zupin Office', sub: 'Trade · Affiliate · Monetisasi · Gym · Makan · Padel · Game — 7 ruangan' },
   trade: { pos: [-12, 5.2, 5.5], tgt: [-12, 1.4, -6], name: 'Ruangan 1 — Zupin Trade', sub: 'Paper · Futures $125.50 / target $500 · Meme $105.61 / target $1.000' },
   affiliate: { pos: [0, 5.2, 5.5], tgt: [0, 1.4, -6], name: 'Ruangan 2 — Zupin Media Affiliate', sub: 'Threads × Shopee · 3 akun · target 100rb views' },
-  video: { pos: [12, 5.2, 5.5], tgt: [12, 1.4, -6], name: 'Ruangan 3 — Zupin Media Monetisasi', sub: 'Kepo Sebentar · 2 video/hari · 07:00 + 18:00 WIB' },
+  video: { pos: [12, 5.2, 5.5], tgt: [12, 1.4, -6], name: 'Ruangan 3 — Zupin Media Monetisasi', sub: 'YT Fakta Shorts · X @tegudaily · FB Pro drama' },
   gym: { pos: [-13.5, 5.2, -6.5], tgt: [-13.5, 1.4, -15], name: 'Ruangan 4 — Gym', sub: 'Treadmill · Bench press · Dumbbell · Yoga' },
   dining: { pos: [-4.5, 5.2, -6.5], tgt: [-4.5, 1.4, -15], name: 'Ruangan 5 — Ruang Makan', sub: 'Meja makan · Dapur · Kopi' },
   padel: { pos: [4.5, 5.2, -6.5], tgt: [4.5, 1.4, -15], name: 'Ruangan 6 — Padel', sub: 'Lapangan biru · Net · Skor 2 - 1' },
@@ -1432,7 +1428,7 @@ function buildAgent({ shirt, skin = 0xe8b98a, hair = 0x232323, seated = true, ta
 const seatedAgents = [];
 [['trade', 0x0aa86a, 'TRADING AGENT', 'Sunny · Zupin Trade'],
  ['affiliate', 0xd9a406, 'AFFILIATE AGENT', 'Sunny · Zupin Media'],
- ['video', 0x2e6fd8, 'MONETISASI AGENT', 'Sunny · Kepo Sebentar']].forEach(([room, shirt, t1, t2]) => {
+ ['video', 0x2e6fd8, 'MONETISASI AGENT', 'Sunny · Monetisasi']].forEach(([room, shirt, t1, t2]) => {
   const a = buildAgent({ shirt, seated: true, tag: [t1, t2, ACCENT_CSS[room]] });
   a.position.set(ROOM_X[room] - 2.4, 0, -5.7);
   a.rotation.y = Math.PI;
