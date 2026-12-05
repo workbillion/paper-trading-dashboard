@@ -238,7 +238,8 @@ snap = json.dumps(data)
 html = r"""<!DOCTYPE html>
 <html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Journal LP — Meteora DLMM | zupin.tech</title>
-<link rel="icon" type="image/svg+xml" href="favicon-lp.svg">
+<link rel="icon" type="image/png" href="favicon-lp.png?v=2">
+<link rel="icon" type="image/svg+xml" href="favicon-lp.svg?v=2">
 <style>
 :root{--bg:#0b0e11;--panel:#12161c;--panel2:#161b22;--line:#1f2630;--txt:#e6e9ec;--mut:#8a94a3;--dim:#5c6675;
 --grn:#0ecb81;--red:#f6465d;--amb:#f0b90b;--blu:#2e86ff}
