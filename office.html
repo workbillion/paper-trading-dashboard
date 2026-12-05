@@ -99,8 +99,7 @@ const SNAPSHOT = {
     programs: [
       { platform: 'YT', account: 'Fakta Shorts · @tghs03', status: 'Pilot · stok + TTS · belum monetisasi', next: 'Pilot-02 menunggu verdict user' },
       { platform: 'X', account: '@tegudaily', status: '401 followers · gratis, tanpa Premium', next: 'Target 5.000 followers Des 2026' },
-      { platform: 'FB Pro', account: 'Drama · Teguh Produktif', status: 'Ep 1 approved · Ep 2 menunggu verdict', next: 'Ep 3 setelah Ep 2 lolos · kejar invite' } ],
-    note: 'Kepo Sebentar BERHENTI sejak 2 Des 2026' },
+      { platform: 'FB Pro', account: 'Drama · Teguh Produktif', status: 'Ep 1 approved · Ep 2 menunggu verdict', next: 'Ep 3 setelah Ep 2 lolos · kejar invite' } ] },
   fund: { total: 2600, updated: '5 Des 2026',
     rooms: {
       trade: { label: 'Zupin Trade', amount: 0, note: 'Paper trading — belum uang asli' },
@@ -1113,7 +1112,7 @@ function paintVidMain(s) {
     ctx.fillText(p.status + ' · ' + p.next, x + 24, y + 66);
   });
   ctx.fillStyle = '#8a94a3'; ctx.font = '500 22px system-ui, sans-serif';
-  ctx.fillText(V.note + ' · Pendapatan real: ' + fmtIDR(fund().rooms.video.amount), 28, H - 20);
+  ctx.fillText('Pendapatan real: ' + fmtIDR(fund().rooms.video.amount), 28, H - 20);
   tex.needsUpdate = true;
 }
 function paintVidPipe(s) {
