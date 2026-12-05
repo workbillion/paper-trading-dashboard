@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paper Trading — Memecoin Solana | zupin.tech</title>
+<style>
+:root{--bg:#0b0e11;--panel:#12161c;--panel2:#161b22;--line:#1f2630;--txt:#e6e9ec;--mut:#8a94a3;--dim:#5c6675;
+--grn:#0ecb81;--red:#f6465d;--amb:#f0b90b;--blu:#2e86ff}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.num,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
+.wrap{max-width:1080px;margin:0 auto;padding:20px 16px 56px}
+header{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 16px;padding:6px 2px 18px;border-bottom:1px solid var(--line);margin-bottom:18px}
+h1{font-size:19px;font-weight:650;letter-spacing:.01em}
+h1 span{color:var(--mut);font-weight:500}
+.live{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--grn);
+border:1px solid #123f31;background:#0d1f18;padding:3px 9px;border-radius:999px;text-transform:uppercase}
+.live i{width:7px;height:7px;border-radius:50%;background:var(--grn);animation:pl 1.6s infinite}
+@keyframes pl{0%,100%{opacity:1}50%{opacity:.25}}
+.navlink{font-size:12px;font-weight:700;color:var(--grn);text-decoration:none;border:1px solid #123f31;background:#0d1f18;padding:4px 10px;border-radius:999px}
+.clock{margin-left:auto;color:var(--mut);font-size:12.5px}
+.clock b{color:var(--txt);font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:13px 14px}
+.card .l{font-size:10.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--mut)}
+.card .v{font-size:24px;font-weight:650;margin-top:5px;letter-spacing:-.01em}
+.card .s{font-size:11.5px;color:var(--mut);margin-top:2px}
+.grn{color:var(--grn)} .red{color:var(--red)} .mut{color:var(--mut)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:12px}
+.panel h2{font-size:13px;font-weight:650;letter-spacing:.02em;margin-bottom:12px;display:flex;align-items:center;gap:10px}
+.panel h2 .tag{margin-left:auto;font-size:10.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--mut)}
+.bar{height:8px;background:#1a2029;border-radius:5px;overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--grn)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);text-align:left;
+padding:6px 8px;border-bottom:1px solid var(--line)}
+td{padding:7px 8px;border-bottom:1px solid #171c23;text-align:left}
+td.num,th.num{text-align:right}
+.tscroll{max-height:600px;overflow-y:auto;overflow-x:auto;scrollbar-width:thin;scrollbar-color:#2a3340 transparent}
+.tscroll thead th{position:sticky;top:0;background:var(--panel);z-index:1}
+.pill{display:inline-block;min-width:34px;text-align:center;font-size:11px;font-weight:700;padding:2px 7px;border-radius:5px}
+.pill.win{color:var(--grn);background:rgba(14,203,129,.12)}
+.pill.loss{color:var(--red);background:rgba(246,70,93,.12)}
+.pill.neutral{color:var(--mut);background:rgba(128,128,128,.14)}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:4px 24px;font-size:13px}
+.kv div{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #171c23}
+.kv span{color:var(--mut)}
+.note{font-size:12px;color:var(--mut);line-height:1.65}
+.foot{margin-top:18px;padding-top:14px;border-top:1px solid var(--line);font-size:11.5px;color:var(--dim);line-height:1.6}
+.calnav{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.calnav button{background:var(--panel2);border:1px solid var(--line);color:var(--txt);border-radius:6px;padding:5px 11px;cursor:pointer;font-size:12.5px;font-weight:600}
+.calnav button:disabled{opacity:.35;cursor:default}
+.calnav b{flex:1;text-align:center;font-size:14px}
+.calgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.calgrid .dow{font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);text-align:center;padding:3px 0}
+.day{background:var(--panel2);border:1px solid var(--line);border-radius:8px;min-height:68px;padding:7px 8px;text-align:left}
+.day.has{cursor:pointer}
+.day.has:hover{border-color:var(--blu)}
+.day.sel{border-color:var(--grn);box-shadow:0 0 0 1px var(--grn)}
+.day.today{outline:1px solid var(--amb);outline-offset:-1px}
+.day .dn{font-size:11px;color:var(--mut);font-weight:600}
+.day .dp{font-size:13px;font-weight:700;margin-top:3px}
+.day .dc{font-size:10.5px;color:var(--dim);margin-top:1px}
+.day.future{opacity:.35}
+.day.empty{background:transparent;border-color:transparent}
+.daydetail{margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
+.xscroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:760px){
+.wrap{padding:14px 10px 40px}
+.panel{padding:13px 12px}
+h1{font-size:17px}
+.grid{grid-template-columns:repeat(2,1fr)}
+.card{padding:11px 12px}.card .v{font-size:20px}
+.clock{margin-left:0}
+table{font-size:12px} th,td{padding:6px 6px}
+.calnav button{padding:8px 12px}
+.calgrid{gap:4px}
+.day{min-height:56px;padding:5px 3px}
+.day .dp{font-size:11px}
+.day .dc{font-size:9px}
+.calgrid .dow{font-size:9px}
+}
+@media(max-width:480px){
+.day .dc{display:none}
+.day{min-height:48px}
+.day .dp{font-size:10.5px;letter-spacing:-.02em}
+.panel h2{flex-wrap:wrap}
+.panel h2 .tag{margin-left:0}
+}
+</style></head><body><div class="wrap">
+<header>
+<h1>Paper Trading <span>/ Memecoin Solana</span></h1>
+<span class="live"><i></i>Data Nyata</span>
+<a class="navlink" href="./">3D Office &rarr;</a>
+<a class="navlink" href="trade.html">2D Trade &rarr;</a>
+<span class="clock">WIB <b class="mono" id="clock">--:--:--</b> &nbsp;·&nbsp; Data: <b id="updLabel">05 Dec 2026, 09:41 WIB</b></span>
+</header>
+
+<section class="grid">
+<div class="card"><div class="l">Equity</div><div class="v num" id="kEq">$81.97</div><div class="s">dari $100.00 &middot; <span class="grn">$-18.03 (-18.0%)</span></div></div>
+<div class="card"><div class="l">Peak Equity</div><div class="v num">$128.89</div><div class="s">target $1.000 &middot; stop $50</div></div>
+<div class="card"><div class="l">Win Rate</div><div class="v num">25.0%</div><div class="s">1W / 3L &middot; 4 trade</div></div>
+<div class="card"><div class="l">Avg Win / Loss</div><div class="v num" style="font-size:19px">+$19.47 / &minus;$12.50</div><div class="s">EV +$-4.51/trade &middot; strategi v3</div></div>
+<div class="card"><div class="l">Target $1.000</div><div class="v num">8.2%</div><div class="s">sisa $918.03 &middot; deadline 29 Des 2026</div></div>
+<div class="card"><div class="l">Posisi</div><div class="v" style="font-size:19px">FLAT</div><div class="s">tidak ada posisi open</div></div>
+</section>
+
+<section class="panel"><h2>Posisi Open <span class="tag">FLAT</span></h2>
+<p class="note">Tidak ada posisi open. Panel ini muncul otomatis begitu ada trade baru dibuka, dan hilang saat trade ditutup (TP / SL / time-stop 12 jam).</p></section>
+
+<section class="panel"><h2>Equity Curve <span class="tag">Data nyata &middot; 4 trade</span></h2>
+<svg viewBox="0 0 960 320" style="width:100%;height:auto;display:block" role="img" aria-label="Kurva equity memecoin">
+<defs><linearGradient id="ag" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0%" stop-color="#0ecb81" stop-opacity="0.25"/><stop offset="100%" stop-color="#0ecb81" stop-opacity="0"/>
+</linearGradient></defs>
+<line x1="52" y1="287.9" x2="942" y2="287.9" stroke="#1e242e" stroke-width="1"/><text x="44" y="291.9" text-anchor="end" font-size="11" fill="#5c6675">$72</text><line x1="52" y1="158.3" x2="942" y2="158.3" stroke="#1e242e" stroke-width="1"/><text x="44" y="162.3" text-anchor="end" font-size="11" fill="#5c6675">$100</text><line x1="52" y1="153.7" x2="942" y2="153.7" stroke="#1e242e" stroke-width="1"/><text x="44" y="157.7" text-anchor="end" font-size="11" fill="#5c6675">$101</text><line x1="52" y1="24.2" x2="942" y2="24.2" stroke="#1e242e" stroke-width="1"/><text x="44" y="28.2" text-anchor="end" font-size="11" fill="#5c6675">$129</text>
+<line x1="52" y1="158.3" x2="942" y2="158.3" stroke="#3a4350" stroke-width="1" stroke-dasharray="4 4"/>
+<polygon points="52.0,158.3 52.0,158.3 115.6,158.3 179.1,158.3 242.7,68.3 306.3,68.3 369.9,149.7 433.4,149.7 497.0,149.7 560.6,220.6 624.1,220.6 687.7,220.6 751.3,241.7 814.9,241.7 878.4,241.7 942.0,241.7 942.0,288.0 52.0,288.0" fill="url(#ag)"/>
+<polyline points="52.0,158.3 115.6,158.3 179.1,158.3 242.7,68.3 306.3,68.3 369.9,149.7 433.4,149.7 497.0,149.7 560.6,220.6 624.1,220.6 687.7,220.6 751.3,241.7 814.9,241.7 878.4,241.7 942.0,241.7" fill="none" stroke="#0ecb81" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="242.7" cy="68.3" r="4.5" fill="#0ecb81" stroke="#0b0e11" stroke-width="2"/>
+<text x="242.7" y="56.3" text-anchor="middle" font-size="12" font-weight="600" fill="#0ecb81">$119.47</text>
+<text x="52" y="312" font-size="11" fill="#5c6675">29 Nov 2026 &middot; titik nol</text>
+<text x="942" y="312" font-size="11" fill="#5c6675" text-anchor="end">4 trade</text>
+</svg>
+<div style="margin-top:12px"><div class="bar"><i style="width:8.2%"></i></div>
+<p class="note" style="margin-top:8px">Progress ke target $1.000: <b style="color:var(--txt)">8.2%</b> &middot; $81.97 dari $1.000. Kurva ini hanya dari trade nyata + harga live Dexscreener — titik baru hanya muncul saat trade buka/tutup atau checkpoint terjadwal. Garis putus-putus = modal awal $100.</p></div>
+</section>
+
+<section class="panel"><h2>Coin yang Diperdagangkan <span class="tag">4 trade</span></h2>
+<div class="xscroll"><table><thead><tr><th>Coin</th><th>Mint</th><th class="num">Trade</th><th class="num">W / L</th><th class="num">Net PNL</th><th>Dexscreener</th></tr></thead><tbody>
+<tr><td><b>BADEND</b></td><td class="mono">6oJ9Vs&hellip;pump</td><td class="num">1</td><td class="num">1W / 0L</td><td class="num win">+$19.47</td><td><a href="https://dexscreener.com/solana/6oJ9Vsbm2b54rPNKc8zGGKkGHZNVAQVSLymVLtDbpump" target="_blank" rel="noopener" style="color:var(--blu)">Dexscreener &nearr;</a></td></tr>
+<tr><td><b>BUFFET</b></td><td class="mono">8Gk4uE&hellip;pump</td><td class="num">1</td><td class="num">0W / 1L</td><td class="num loss">-$4.58</td><td><a href="https://dexscreener.com/solana/8Gk4uEN4gNWmfvgRXaryy2irZ8cRG6ainR7MHd26pump" target="_blank" rel="noopener" style="color:var(--blu)">Dexscreener &nearr;</a></td></tr>
+<tr><td><b>ELBOCA</b></td><td class="mono">4NgxkT&hellip;pump</td><td class="num">1</td><td class="num">0W / 1L</td><td class="num loss">-$15.31</td><td><a href="https://dexscreener.com/solana/4NgxkTkpWMa6rztKpdRLGNsRBbNyxx12kn97MvPwpump" target="_blank" rel="noopener" style="color:var(--blu)">Dexscreener &nearr;</a></td></tr>
+<tr><td><b>BPASS2</b></td><td class="mono">13upyq&hellip;pump</td><td class="num">1</td><td class="num">0W / 1L</td><td class="num loss">-$17.61</td><td><a href="https://dexscreener.com/solana/13upyq2JdzHwEbsMLcwDcnHPuU8rNBaSHxhmpD1Ppump" target="_blank" rel="noopener" style="color:var(--blu)">Dexscreener &nearr;</a></td></tr>
+
+</tbody></table></div>
+<p class="note" style="margin-top:10px">Setiap coin bisa dicek ulang lewat link Dexscreener-nya (mint, harga, mcap, likuiditas).</p>
+</section>
+
+<section class="panel"><h2>Strategi Aktif — v3 <span class="tag">Tanpa Moonbag &middot; Compounding</span></h2>
+<div class="kv">
+<div><span>Entry</span><b>Mcap $20k–$150k, graduated only</b></div>
+<div><span>Size</span><b>15% equity per trade</b></div>
+<div><span>Take Profit</span><b>+100% &rarr; jual semua</b></div>
+<div><span>Stop Loss</span><b>&minus;35% &rarr; jual semua</b></div>
+<div><span>Time-stop</span><b>12 jam tidak TP/SL &rarr; keluar</b></div>
+<div><span>Guard harian</span><b>Maks 3 SL/hari, maks 5 trade/hari</b></div>
+<div><span>Survival 3 hari</span><b>Worst-case 9 SL &rarr; equity $59,80, masih hidup</b></div>
+<div><span>Screening</span><b>GMGN honeypot / bundle / rat / dev</b></div>
+<div><span>Belajar</span><b>Pola gagal P-01 s.d. P-05 dilarang masuk</b></div>
+<div><span>Target</span><b>$100 &rarr; $1.000, 30 hari</b></div>
+<div><span>Deadline</span><b>29 Des 2026</b></div>
+</div></section>
+
+<section class="panel"><h2>Kalender PNL <span class="tag" id="calSummary"></span></h2>
+<div class="calnav">
+<button id="calPrev" onclick="calNav(-1)">&lsaquo; Sebelumnya</button>
+<b id="calTitle">November 2026</b>
+<button id="calNext" onclick="calNav(1)">Berikutnya &rsaquo;</button>
+</div>
+<div class="calgrid" id="calGrid"></div>
+<div class="daydetail" id="calDetail"></div>
+</section>
+
+<section class="panel"><h2>Riwayat Trade <span class="tag">4 trade &middot; terbaru di atas</span></h2>
+<div class="tscroll"><table><thead><tr><th class="num">#</th><th>Tanggal</th><th>Coin</th><th class="num">Entry</th><th class="num">Exit</th><th class="num">Size</th><th>Hasil</th><th class="num">PNL</th><th class="num">Equity</th><th>Dexscreener</th></tr></thead>
+<tbody>
+<tr><td class="num">4</td><td class="mono">2 Des</td><td>BUFFET</td><td class="num mono">$0.0001273</td><td class="num mono">$0.00008247</td><td class="num">$13.00</td><td><span class="pill loss">SL</span></td><td class="num loss">-$4.58</td><td class="num">$81.97</td><td><a href="https://dexscreener.com/solana/8Gk4uEN4gNWmfvgRXaryy2irZ8cRG6ainR7MHd26pump" target="_blank" rel="noopener" style="color:var(--blu)">Dexscreener &nearr;</a></td></tr>
+<tr><td class="num">3</td><td class="mono">1 Des</td><td>ELBOCA</td><td class="num mono">$0.0001351</td><td class="num mono">$0.000001626</td><td class="num">$15.50</td><td><span class="pill loss">SL</span></td><td class="num loss">-$15.31</td><td class="num">$86.55</td><td><a href="https://dexscreener.com/solana/4NgxkTkpWMa6rztKpdRLGNsRBbNyxx12kn97MvPwpump" target="_blank" rel="noopener" style="color:var(--blu)">Dexscreener &nearr;</a></td></tr>
+<tr><td class="num">2</td><td class="mono">30 Nov</td><td>BPASS2</td><td class="num mono">$0.00006319</td><td class="num mono">$0.000001386</td><td class="num">$18.00</td><td><span class="pill loss">SL</span></td><td class="num loss">-$17.61</td><td class="num">$101.86</td><td><a href="https://dexscreener.com/solana/13upyq2JdzHwEbsMLcwDcnHPuU8rNBaSHxhmpD1Ppump" target="_blank" rel="noopener" style="color:var(--blu)">Dexscreener &nearr;</a></td></tr>
+<tr><td class="num">1</td><td class="mono">29 Nov</td><td>BADEND</td><td class="num mono">$0.00003999</td><td class="num mono">$0.0000919</td><td class="num">$15.00</td><td><span class="pill win">TP</span></td><td class="num win">+$19.47</td><td class="num">$119.47</td><td><a href="https://dexscreener.com/solana/6oJ9Vsbm2b54rPNKc8zGGKkGHZNVAQVSLymVLtDbpump" target="_blank" rel="noopener" style="color:var(--blu)">Dexscreener &nearr;</a></td></tr>
+
+</tbody></table></div></section>
+
+<p class="foot">Sumber: tracker memecoin paper trading (data Dexscreener live) &middot; Harga live posisi open via Dexscreener API langsung dari browser &middot;
+Equity curve &amp; riwayat hanya dari trade nyata — file meme_data.json di repo yang sama &middot;
+Paper trading only. Bukan uang asli, bukan saran beli/jual. &middot; zupin.tech/meme.html</p>
+</div>
+<script>
+var SNAPSHOT = {"updatedAt": "2026-12-05T09:41:28+07:00", "updatedLabel": "05 Dec 2026, 09:41 WIB", "equity": 81.97, "peak": 128.89, "target": 1000.0, "start": 100.0, "trades": [{"n": 1, "coin": "BADEND", "mint": "6oJ9Vsbm2b54rPNKc8zGGKkGHZNVAQVSLymVLtDbpump", "entry": 3.999e-05, "exit": 9.19e-05, "size": 15.0, "result": "TP", "pnl": 19.47, "eq": 119.47, "date": "2026-11-29", "url": "https://dexscreener.com/solana/6sNP8xzLob1newFSnUNnKAnLXa1jF6wD3STajVCYVbP5"}, {"n": 2, "coin": "BPASS2", "mint": "13upyq2JdzHwEbsMLcwDcnHPuU8rNBaSHxhmpD1Ppump", "entry": 6.319e-05, "exit": 1.386e-06, "size": 18.0, "result": "SL", "pnl": -17.61, "eq": 101.86, "date": "2026-11-30", "url": "https://dexscreener.com/solana/GaFP5oFtFJUzi5gLHSBiAJkJgB8CZPDjgcYwG1ScyxLx"}, {"n": 3, "coin": "ELBOCA", "mint": "4NgxkTkpWMa6rztKpdRLGNsRBbNyxx12kn97MvPwpump", "entry": 0.0001351, "exit": 1.626e-06, "size": 15.5, "result": "SL", "pnl": -15.31, "eq": 86.55, "date": "2026-12-01", "url": "https://dexscreener.com/solana/EsE6R8gxsyy2wzqh25uusdW2BKjwCrEk7AGmiergtEHm"}, {"n": 4, "coin": "BUFFET", "mint": "8Gk4uEN4gNWmfvgRXaryy2irZ8cRG6ainR7MHd26pump", "entry": 0.0001273, "exit": 8.247e-05, "size": 13.0, "result": "SL", "pnl": -4.58, "eq": 81.97, "date": "2026-12-02", "url": "https://dexscreener.com/solana/CJrwV2TYzEwNsBB6TUY67pJPHnBUqAmia3tLTeSWzHNW"}], "wins": 1, "losses": 3, "avgWin": 19.47, "avgLoss": -12.5, "ev": -4.51, "status": "FLAT", "openPositions": [], "equityCurve": [{"t": "2026-11-29T07:37:00Z", "equity": 100.0}, {"t": "2026-11-29T12:00:00Z", "equity": 100.0}, {"t": "2026-11-29T15:29:07Z", "equity": 100.0}, {"t": "2026-11-29T16:41:51Z", "equity": 119.47}, {"t": "2026-11-30T00:46:05Z", "equity": 119.47}, {"t": "2026-11-30T01:56:58Z", "equity": 101.86}, {"t": "2026-11-30T12:00:00Z", "equity": 101.86}, {"t": "2026-12-01T04:06:20Z", "equity": 101.86}, {"t": "2026-12-01T05:35:07Z", "equity": 86.55}, {"t": "2026-12-01T12:00:00Z", "equity": 86.55}, {"t": "2026-12-02T08:28:25Z", "equity": 86.55}, {"t": "2026-12-02T09:29:33Z", "equity": 81.97}, {"t": "2026-12-02T12:00:00Z", "equity": 81.97}, {"t": "2026-12-03T12:00:00Z", "equity": 81.97}, {"t": "2026-12-04T12:00:00Z", "equity": 81.97}], "coinsTraded": [{"coin": "BADEND", "mint": "6oJ9Vsbm2b54rPNKc8zGGKkGHZNVAQVSLymVLtDbpump", "n": 1, "w": 1, "l": 0, "pnl": 19.47}, {"coin": "BUFFET", "mint": "8Gk4uEN4gNWmfvgRXaryy2irZ8cRG6ainR7MHd26pump", "n": 1, "w": 0, "l": 1, "pnl": -4.58}, {"coin": "ELBOCA", "mint": "4NgxkTkpWMa6rztKpdRLGNsRBbNyxx12kn97MvPwpump", "n": 1, "w": 0, "l": 1, "pnl": -15.31}, {"coin": "BPASS2", "mint": "13upyq2JdzHwEbsMLcwDcnHPuU8rNBaSHxhmpD1Ppump", "n": 1, "w": 0, "l": 1, "pnl": -17.61}], "deadline": "29 Des 2026", "strategy": "v3"};
+var MONTHS_ID=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+var calCur=null, calSel=null;
+function isoDate(y,m,d){ return y+"-"+String(m+1).padStart(2,"0")+"-"+String(d).padStart(2,"0"); }
+function fmtSigned(n){ return (n>0?"+":n<0?"-":"")+"$"+Math.abs(n).toFixed(2); }
+function wibToday(){
+  try{ return new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Jakarta",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date()); }
+  catch(e){ var n=new Date(); return isoDate(n.getFullYear(),n.getMonth(),n.getDate()); }
+}
+function dailyMap(){
+  var m={};
+  (SNAPSHOT.trades||[]).forEach(function(t){
+    if(!t.date) return;
+    var d=m[t.date]||(m[t.date]={n:0,w:0,pnl:0,list:[]});
+    d.n++; if(t.result==="TP") d.w++; d.pnl+=t.pnl; d.list.push(t);
+  });
+  return m;
+}
+function calBounds(){
+  var keys=Object.keys(dailyMap()).sort();
+  var first=keys.length?keys[0]:"2026-11-29";
+  var t=wibToday();
+  return {min:{y:+first.slice(0,4),m:+first.slice(5,7)-1}, max:{y:+t.slice(0,4),m:+t.slice(5,7)-1}, last:keys.length?keys[keys.length-1]:null};
+}
+function calInit(){
+  var b=calBounds();
+  calCur={y:b.max.y,m:b.max.m};
+  if(b.last){ calCur={y:+b.last.slice(0,4),m:+b.last.slice(5,7)-1}; }
+  calSel=b.last;
+  renderCalendar();
+}
+function calNav(dir){
+  var b=calBounds();
+  var nm=calCur.m+dir, ny=calCur.y;
+  if(nm<0){nm=11;ny--;} if(nm>11){nm=0;ny++;}
+  if(ny<b.min.y||(ny===b.min.y&&nm<b.min.m)) return;
+  if(ny>b.max.y||(ny===b.max.y&&nm>b.max.m)) return;
+  calCur={y:ny,m:nm};
+  var dm=dailyMap(), sel=null, prefix=isoDate(ny,nm,1).slice(0,7);
+  Object.keys(dm).sort().forEach(function(k){ if(k.slice(0,7)===prefix) sel=k; });
+  calSel=sel;
+  renderCalendar();
+}
+function renderCalendar(){
+  if(!calCur) return;
+  var dm=dailyMap(), b=calBounds();
+  var y=calCur.y, mo=calCur.m;
+  document.getElementById("calTitle").textContent=MONTHS_ID[mo]+" "+y;
+  document.getElementById("calPrev").disabled=(y===b.min.y&&mo===b.min.m);
+  document.getElementById("calNext").disabled=(y===b.max.y&&mo===b.max.m);
+  var prefix=isoDate(y,mo,1).slice(0,7);
+  var mn=0,mw=0,mp=0;
+  Object.keys(dm).forEach(function(k){ if(k.slice(0,7)===prefix){ mn+=dm[k].n; mw+=dm[k].w; mp+=dm[k].pnl; } });
+  document.getElementById("calSummary").textContent=mn? (mn+" trade \u00b7 "+mw+"W/"+(mn-mw)+"L \u00b7 net "+fmtSigned(mp)) : "belum ada trade";
+  var startDow=(new Date(y,mo,1).getDay()+6)%7;
+  var daysInMonth=new Date(y,mo+1,0).getDate();
+  var today=wibToday();
+  var html=["Sen","Sel","Rab","Kam","Jum","Sab","Min"].map(function(d){return '<div class="dow">'+d+'</div>';}).join("");
+  for(var i=0;i<startDow;i++) html+='<div class="day empty"></div>';
+  for(var d=1;d<=daysInMonth;d++){
+    var iso=isoDate(y,mo,d), info=dm[iso];
+    var cls="day"+(info?" has":"")+(iso===today?" today":"")+(iso>today?" future":"")+(iso===calSel?" sel":"");
+    var inner='<div class="dn">'+d+'</div>';
+    if(info){
+      inner+='<div class="dp '+(info.pnl>=0?"grn":"red")+'">'+fmtSigned(info.pnl)+'</div>'
+        +'<div class="dc">'+info.n+' trade \u00b7 '+info.w+'W/'+(info.n-info.w)+'L</div>';
+    }
+    html+= info ? '<div class="'+cls+'" data-date="'+iso+'" onclick="calSelect(this.dataset.date)">'+inner+'</div>'
+                : '<div class="'+cls+'">'+inner+'</div>';
+  }
+  document.getElementById("calGrid").innerHTML=html;
+  renderDayDetail();
+}
+function calSelect(iso){ calSel=iso; renderCalendar(); }
+function renderDayDetail(){
+  var el=document.getElementById("calDetail");
+  if(!calSel){ el.innerHTML='<p class="note">Klik tanggal yang ada tradenya untuk melihat rincian.</p>'; return; }
+  var dm=dailyMap(), info=dm[calSel];
+  if(!info){ el.innerHTML='<p class="note">Tidak ada trade pada tanggal ini.</p>'; return; }
+  var parts=calSel.split("-");
+  var label=parts[2].replace(/^0/,"")+" "+MONTHS_ID[+parts[1]-1]+" "+parts[0];
+  var rows=info.list.map(function(t){
+    var cls=t.result==="TP"?"win":(t.result==="BE"?"neutral":"loss");
+    return '<tr><td class="num">#'+t.n+'</td><td>'+t.coin+'</td>'
+      +'<td><span class="pill '+cls+'">'+t.result+'</span></td>'
+      +'<td class="num '+cls+'">'+fmtSigned(t.pnl)+'</td>'
+      +'<td class="num">$'+t.eq.toFixed(2)+'</td></tr>';
+  }).join("");
+  el.innerHTML='<p style="font-size:13px;margin-bottom:8px"><b>'+label+'</b> &middot; <span class="mut">'+info.n+' trade, '+info.w+'W/'+(info.n-info.w)+'L, net <b class="'+(info.pnl>=0?"grn":"red")+'">'+fmtSigned(info.pnl)+'</b></span></p>'
+    +'<div class="xscroll"><table><thead><tr><th class="num">#</th><th>Coin</th><th>Hasil</th><th class="num">PNL</th><th class="num">Equity</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+}
+function fmtFull(p){ if(p==null||isNaN(p)) return "&ndash;"; var s=p.toFixed(8); s=s.replace(/0+$/,"").replace(/\.$/,""); return "$"+s; }
+async function fetchLivePositions(){
+  var ops=SNAPSHOT.openPositions||[];
+  for(var i=0;i<ops.length;i++){
+    var op=ops[i];
+    try{
+      var r=await fetch("https://api.dexscreener.com/tokens/v1/solana/"+op.mint);
+      var pairs=await r.json();
+      if(!pairs||!pairs.length) continue;
+      var p=pairs.reduce(function(a,b){ return ((b.liquidity||{}).usd||0)>((a.liquidity||{}).usd||0)?b:a; });
+      var price=parseFloat(p.priceUsd);
+      if(isNaN(price)) continue;
+      var pnl=(price-op.entry)/op.entry*op.size;
+      document.querySelectorAll('.opPrice[data-mint="'+op.mint+'"]').forEach(function(el){ el.textContent=fmtFull(price); });
+      document.querySelectorAll('.opPnl[data-mint="'+op.mint+'"]').forEach(function(el){
+        el.textContent=(pnl>=0?"+":"\u2212")+"$"+Math.abs(pnl).toFixed(2);
+        el.className="mono opPnl "+(pnl>=0?"grn":"red");
+      });
+    }catch(e){}
+  }
+}
+function tick(){
+  try{ document.getElementById("clock").textContent=new Intl.DateTimeFormat("id-ID",{timeZone:"Asia/Jakarta",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}).format(new Date()); }catch(e){}
+}
+async function loadData(){
+  try{
+    var r=await fetch("meme_data.json?t="+Date.now());
+    if(!r.ok) return;
+    var d=await r.json();
+    if(d && d.updatedAt && d.updatedAt>SNAPSHOT.updatedAt){
+      var oldEq=SNAPSHOT.equity, oldOp=JSON.stringify(SNAPSHOT.openPositions);
+      SNAPSHOT=d;
+      document.getElementById("kEq").textContent="$"+d.equity.toFixed(2);
+      document.getElementById("updLabel").textContent=d.updatedLabel||d.updatedAt;
+      if(JSON.stringify(d.openPositions)!==oldOp || d.equity!==oldEq){ location.reload(); return; }
+    }
+  }catch(e){}
+}
+calInit();
+fetchLivePositions(); setInterval(fetchLivePositions,30000);
+tick(); setInterval(tick,1000);
+loadData();
+</script>
+</body></html>

@@ -1,0 +1,27 @@
+{
+ "closedPositions": [],
+ "coinsLP": [],
+ "daily": [],
+ "equity": 100,
+ "equityCurve": [
+  {
+   "equity": 100,
+   "t": "2026-12-05T15:15:00Z"
+  }
+ ],
+ "openPositions": [],
+ "peak": 100,
+ "period": {
+  "end": "2026-12-13",
+  "start": "2026-12-06"
+ },
+ "start": 100,
+ "status": "BELUM MULAI",
+ "strategy": "Meteora DLMM Fast Flip BidAsk -8%",
+ "totals": {
+  "totalFees": 0,
+  "totalFlips": 0,
+  "totalGas": 0
+ },
+ "updatedAt": "2026-12-05T22:15:00+07:00"
+}
