@@ -83,9 +83,10 @@ const SNAPSHOT = {
     coins: { BTC: { price: 59678.29, rsi: 44.3 }, ENA: { price: 0.1024, rsi: 50.4 },
       DOGE: { price: 0.05682, rsi: 42.3 }, SUI: { price: 0.6689, rsi: 50.9 },
       XRP: { price: 0.9422, rsi: 38.0 }, LINK: { price: 9.175, rsi: 52.4 } } },
-  meme: { equity: 105.61, peak: 128.89, target: 1000, wins: 1, losses: 1,
-    trades: 2, updated: '01 Dec 2026, 12:26 WIB', status: 'OPEN 1 posisi',
-    openCoin: 'ELBOCA', strategy: 'v3' },
+  lp: { equity: 100, peak: 100, fees: 0, flips: 0, closed: 0, gas: 0,
+    updated: '05 Dec 2026, 22:15 WIB', status: 'BELUM MULAI',
+    openCoin: null, openList: [], closedList: [],
+    strategy: 'Meteora DLMM Fast Flip BidAsk -8%' },
   affiliate: {
     target: '100rb views/konten · Rp100rb/hari · 1.000 klik/hari (@teguhproduktif)',
     baseline: '4 Des: 3 klik · 1 pesanan · Rp2.600 komisi',
@@ -1034,25 +1035,83 @@ function paintPaperFutures(s, d) {
   ctx.fillText('PAPER \u2014 bukan uang asli \u00b7 ' + (d.updated || ''), 28, H - 16);
   tex.needsUpdate = true;
 }
-function paintPaperMeme(s, m) {
+function paintLPPositions(s, m) {
   const { ctx, canvas, tex } = s.userData, W = canvas.width, H = canvas.height;
-  paintScreenBase(ctx, W, H, 'MEME \u2014 PAPER (Solana)', ACCENT_CSS.trade);
+  paintScreenBase(ctx, W, H, 'LP \u2014 COIN OPEN / CLOSE', '#8b5cf6');
+  const open = m.openList || m.openPositions || [];
+  const closed = m.closedList || m.closedPositions || [];
+  let y = 92;
+  ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#0ecb81'; ctx.font = '700 26px system-ui, sans-serif';
+  ctx.fillText('OPEN (' + open.length + ')', 28, y);
+  y += 38;
+  if (!open.length) {
+    ctx.fillStyle = '#8a94a3'; ctx.font = '500 24px system-ui, sans-serif';
+    ctx.fillText('Belum ada posisi open \u2014 mulai 6 Des pagi', 28, y);
+    y += 44;
+  } else {
+    open.slice(0, 3).forEach((op) => {
+      const coin = (op.coin || '?') + ' / SOL';
+      const size = '$' + (op.sizeUsd != null ? Number(op.sizeUsd).toFixed(0) : '--');
+      const fee = '+$' + (op.feesEarned != null ? Number(op.feesEarned).toFixed(2) : '0.00');
+      ctx.fillStyle = '#e6e9ec'; ctx.font = '700 26px system-ui, sans-serif';
+      ctx.fillText(coin, 28, y);
+      ctx.fillStyle = '#8a94a3'; ctx.font = '500 24px system-ui, sans-serif';
+      ctx.fillText(size + ' \u00b7 ' + (op.flips || 0) + 'x flip', 300, y);
+      ctx.fillStyle = '#0ecb81'; ctx.font = '500 24px ui-monospace, monospace'; ctx.textAlign = 'right';
+      ctx.fillText(fee + ' fee', W - 28, y); ctx.textAlign = 'left';
+      y += 44;
+    });
+    if (open.length > 3) {
+      ctx.fillStyle = '#8a94a3'; ctx.font = '500 22px system-ui, sans-serif';
+      ctx.fillText('+' + (open.length - 3) + ' posisi open lagi di Journal LP', 28, y);
+      y += 36;
+    }
+  }
+  y += 6;
+  ctx.fillStyle = '#f6465d'; ctx.font = '700 26px system-ui, sans-serif';
+  ctx.fillText('CLOSE (' + closed.length + ')', 28, y);
+  y += 38;
+  if (!closed.length) {
+    ctx.fillStyle = '#8a94a3'; ctx.font = '500 24px system-ui, sans-serif';
+    ctx.fillText('Belum ada LP di-close', 28, y);
+  } else {
+    closed.slice(0, 3).forEach((t) => {
+      const pnl = Number(t.pnl || 0);
+      const coin = (t.coin || '?') + ' / SOL';
+      ctx.fillStyle = '#e6e9ec'; ctx.font = '700 26px system-ui, sans-serif';
+      ctx.fillText(coin, 28, y);
+      ctx.fillStyle = '#8a94a3'; ctx.font = '500 24px system-ui, sans-serif';
+      ctx.fillText('fee +$' + Number(t.fee || 0).toFixed(2), 300, y);
+      ctx.fillStyle = pnl >= 0 ? '#0ecb81' : '#f6465d'; ctx.font = '500 24px ui-monospace, monospace'; ctx.textAlign = 'right';
+      ctx.fillText((pnl >= 0 ? '+' : '-') + '$' + Math.abs(pnl).toFixed(2), W - 28, y); ctx.textAlign = 'left';
+      y += 44;
+    });
+    if (closed.length > 3) {
+      ctx.fillStyle = '#8a94a3'; ctx.font = '500 22px system-ui, sans-serif';
+      ctx.fillText('+' + (closed.length - 3) + ' LP di-close lagi di Journal LP', 28, y);
+    }
+  }
+  ctx.fillStyle = '#5c6675'; ctx.font = '500 20px system-ui, sans-serif';
+  ctx.fillText('Lengkap di Journal LP \u00b7 zupin.tech/meme.html', 28, H - 18);
+  tex.needsUpdate = true;
+}
+function paintPaperLP(s, m) {
+  const { ctx, canvas, tex } = s.userData, W = canvas.width, H = canvas.height;
+  paintScreenBase(ctx, W, H, 'LP \u2014 JOURNAL (Solana)', ACCENT_CSS.trade);
   const pnl = m.equity - 100;
-  const wr = m.trades ? (m.wins / m.trades * 100).toFixed(1) : '0.0';
   ctx.font = '700 56px system-ui, sans-serif'; ctx.fillStyle = '#e6e9ec';
   ctx.fillText(fmtMoney(m.equity), 28, 102);
   ctx.font = '500 24px system-ui, sans-serif'; ctx.fillStyle = pnl >= 0 ? '#0ecb81' : '#f6465d';
-  ctx.fillText((pnl >= 0 ? '+' : '') + fmtMoney(pnl) + '  \u00b7  WR ' + wr + '%  \u00b7  ' + m.wins + 'W/' + m.losses + 'L', 28, 146);
+  ctx.fillText((pnl >= 0 ? '+' : '') + fmtMoney(pnl) + '  \u00b7  Fee ' + fmtMoney(m.fees || 0) + '  \u00b7  ' + (m.closed || 0) + ' LP di-close', 28, 146);
   ctx.fillStyle = '#8a94a3'; ctx.font = '500 22px system-ui, sans-serif';
-  ctx.fillText('Peak ' + fmtMoney(m.peak) + '   \u00b7   Target $1.000 (' + (m.equity / 10).toFixed(1) + '%)   \u00b7   ' + (m.status || 'FLAT'), 28, 182);
-  ctx.fillStyle = '#1a2029'; ctx.fillRect(28, 200, W - 56, 12);
-  ctx.fillStyle = '#0ecb81'; ctx.fillRect(28, 200, (W - 56) * Math.min(m.equity / 1000, 1), 12);
+  ctx.fillText('Peak ' + fmtMoney(m.peak) + '   \u00b7   Periode 6-13 Des 2026   \u00b7   ' + (m.status || 'BELUM MULAI'), 28, 182);
   const lines = [
-    ['Strategi', (m.strategy || 'v3') + ' \u00b7 MR \u00b7 TP +100% / SL -35%'],
-    ['Posisi open', m.openCoin ? m.openCoin + ' \u00b7 1 posisi' : 'FLAT'],
-    ['Size', '15% equity/trade \u00b7 max 3 posisi'],
-    ['Time-stop', '12 jam \u00b7 max 3 SL/hari'],
-    ['Deadline', '29 Des 2026 \u00b7 target $1.000']];
+    ['Strategi', 'Meteora DLMM \u00b7 Fast Flip BidAsk -8%'],
+    ['Posisi open', m.openCoin ? m.openCoin + ' \u00b7 1 posisi' : 'BELUM MULAI \u00b7 0 posisi'],
+    ['Fee / Flip', fmtMoney(m.fees || 0) + ' fee \u00b7 ' + (m.flips || 0) + ' flip \u00b7 gas ' + fmtMoney(m.gas || 0)],
+    ['Coin', 'Belum ada \u00b7 kunci ulang 6 Des pagi'],
+    ['Periode', '6 Des - 13 Des 2026 \u00b7 7 hari']];
   ctx.font = '500 22px system-ui, sans-serif';
   lines.forEach(([k, v], i) => {
     const y = 238 + i * 36;
@@ -1156,18 +1215,18 @@ function paintFundBoard(s, f) {
   });
   tex.needsUpdate = true;
 }
-function paintAll(tradeData, live, fundD, memeD) {
+function paintAll(tradeData, live, fundD, lpD) {
   const f = Object.assign({}, SNAPSHOT.fund, fundD || {});
   const d = Object.assign({}, SNAPSHOT.trade, tradeData || {});
-  const m = Object.assign({}, SNAPSHOT.meme, memeD || {});
+  const m = Object.assign({}, SNAPSHOT.lp, lpD || {});
   paintFundBoard(screens.fund_board, f);
   const chip = document.getElementById('fundTotal');
   if (chip) chip.textContent = fmtIDR(f.total);
   paintTradeMain(screens.trade_main, d);
   paintMarket(screens.trade_desk_a_1, live);
-  paintMarket(screens.trade_desk_b_1, live);
+  paintLPPositions(screens.trade_desk_b_1, m);
   paintPaperFutures(screens.trade_desk_a_2, d);
-  paintPaperMeme(screens.trade_desk_b_2, m);
+  paintPaperLP(screens.trade_desk_b_2, m);
   paintAffMain(screens.affiliate_main);
   paintAffProducts(screens.affiliate_desk_a_1);
   paintAffProducts(screens.affiliate_desk_b_1);
@@ -1204,7 +1263,7 @@ function paintAffSchedule(s) {
 }
 
 /* ---------- LIVE DATA ---------- */
-let tradeData = null, liveMarket = null, fundData = null, memeData = null;
+let tradeData = null, liveMarket = null, fundData = null, lpData = null;
 function fund() { return Object.assign({}, SNAPSHOT.fund, fundData || {}); }
 function rsi(closes, period = 14) {
   if (closes.length < period + 1) return null;
@@ -1233,11 +1292,14 @@ async function fetchLive() {
     if (rf.ok) fundData = await rf.json();
   } catch (e) { /* keep snapshot */ }
   try {
-    const rm = await fetch('meme_data.json?t=' + Date.now());
+    const rm = await fetch('lp_data.json?t=' + Date.now());
     if (rm.ok) {
       const md = await rm.json();
-      memeData = { equity: md.equity, peak: md.peak, wins: md.wins, losses: md.losses,
-        trades: md.trades.length, updated: md.updatedLabel, status: md.status,
+      lpData = { equity: md.equity, peak: md.peak,
+        fees: (md.totals || {}).totalFees || 0, flips: (md.totals || {}).totalFlips || 0,
+        gas: (md.totals || {}).totalGas || 0, closed: (md.closedPositions || []).length,
+        updated: md.updatedLabel || md.updatedAt, status: md.status,
+        openList: md.openPositions || [], closedList: md.closedPositions || [],
         openCoin: (md.openPositions && md.openPositions[0]) ? md.openPositions[0].coin : null,
         strategy: md.strategy };
     }
@@ -1255,13 +1317,13 @@ async function fetchLive() {
     }));
     liveMarket = live;
   } catch (e) { /* keep snapshot */ }
-  paintAll(tradeData, liveMarket, fundData, memeData);
+  paintAll(tradeData, liveMarket, fundData, lpData);
 }
 
 /* ---------- CAMERA / NAVIGATION ---------- */
 const VIEWS = {
   overview: { pos: [0, 16, 30], tgt: [0, 0.5, -5], name: 'Zupin Office', sub: 'Trade · Affiliate · Monetisasi · Gym · Makan · Padel · Game — 7 ruangan' },
-  trade: { pos: [-12, 5.2, 5.5], tgt: [-12, 1.4, -6], name: 'Ruangan 1 — Zupin Trade', sub: 'Paper · Futures $125.50 / target $500 · Meme $105.61 / target $1.000' },
+  trade: { pos: [-12, 5.2, 5.5], tgt: [-12, 1.4, -6], name: 'Ruangan 1 — Zupin Trade', sub: 'Paper · Futures $125.50 / target $500 · LP $100.00 / 6-13 Des 2026' },
   affiliate: { pos: [0, 5.2, 5.5], tgt: [0, 1.4, -6], name: 'Ruangan 2 — Zupin Media Affiliate', sub: 'Threads × Shopee · 3 akun · target 100rb views' },
   video: { pos: [12, 5.2, 5.5], tgt: [12, 1.4, -6], name: 'Ruangan 3 — Zupin Media Monetisasi', sub: 'YT Fakta Shorts · X @tegudaily · FB Pro drama' },
   gym: { pos: [-13.5, 5.2, -6.5], tgt: [-13.5, 1.4, -15], name: 'Ruangan 4 — Gym', sub: 'Treadmill · Bench press · Dumbbell · Yoga' },
