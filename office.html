@@ -101,7 +101,8 @@ const SNAPSHOT = {
     programs: [
       { platform: 'YT', account: 'Fakta Shorts · @tghs03', status: 'Pilot · stok + TTS · belum monetisasi', next: 'Pilot-02 menunggu verdict user' },
       { platform: 'X', account: '@tegudaily', status: '401 followers · gratis, tanpa Premium', next: 'Target 5.000 followers Des 2026' },
-      { platform: 'FB Pro', account: 'Drama · Teguh Produktif', status: 'Ep 1 approved · Ep 2 menunggu verdict', next: 'Ep 3 setelah Ep 2 lolos · kejar invite' } ] },
+      { platform: 'FB Pro', account: 'Drama · Teguh Produktif', status: 'Ep 1 approved · Ep 2 menunggu verdict', next: 'Ep 3 setelah Ep 2 lolos · kejar invite' },
+      { platform: 'Picsart', account: 'Cinematic AI Videos', status: '$0 · $2/1rb views · maks $500/video', next: 'Video 1: Real → Cinematic · belum dibuat' } ] },
   fund: { total: 2600, updated: '6 Des 2026',
     rooms: {
       trade: { label: 'Zupin Trade', amount: 0, note: 'Paper trading — belum uang asli' },
@@ -1006,7 +1007,7 @@ function plant(x, z) {
 const ROOMS = {
   trade: { title: 'ZUPIN TRADE', sub: 'Paper Trading · BTC Futures' },
   affiliate: { title: 'ZUPIN MEDIA AFFILIATE', sub: 'Threads · Shopee Affiliate' },
-  video: { title: 'ZUPIN MEDIA MONETISASI', sub: 'YT · X · FB Pro' },
+  video: { title: 'ZUPIN MEDIA MONETISASI', sub: 'YT · X · FB Pro · Picsart' },
 };
 Object.entries(ROOMS).forEach(([room, info]) => {
   const x = ROOM_X[room];
@@ -1717,15 +1718,15 @@ function paintAffProducts(s) {
 function paintVidMain(s) {
   const { ctx, canvas, tex } = s.userData, W = canvas.width, H = canvas.height;
   const V = SNAPSHOT.video;
-  paintScreenBase(ctx, W, H, 'ZUPIN MEDIA MONETISASI — 3 PROGRAM', ACCENT_CSS.video);
+  paintScreenBase(ctx, W, H, 'ZUPIN MEDIA MONETISASI — 4 PROGRAM', ACCENT_CSS.video);
   V.programs.forEach((p, i) => {
-    const y = 150 + i * 104, x = 28;
-    ctx.fillStyle = '#161b22'; ctx.fillRect(x, y, W - 56, 88);
-    ctx.fillStyle = '#2e86ff'; ctx.fillRect(x, y, 6, 88);
+    const y = 138 + i * 88, x = 28;
+    ctx.fillStyle = '#161b22'; ctx.fillRect(x, y, W - 56, 76);
+    ctx.fillStyle = '#2e86ff'; ctx.fillRect(x, y, 6, 76);
     ctx.fillStyle = '#e6e9ec'; ctx.font = '700 30px system-ui, sans-serif';
-    ctx.fillText(p.platform + ' · ' + p.account, x + 24, y + 34);
+    ctx.fillText(p.platform + ' · ' + p.account, x + 24, y + 32);
     ctx.fillStyle = '#8a94a3'; ctx.font = '500 24px system-ui, sans-serif';
-    ctx.fillText(p.status + ' · ' + p.next, x + 24, y + 66);
+    ctx.fillText(p.status + ' · ' + p.next, x + 24, y + 60);
   });
   ctx.fillStyle = '#8a94a3'; ctx.font = '500 22px system-ui, sans-serif';
   ctx.fillText('Pendapatan real: ' + fmtIDR(fund().rooms.video.amount), 28, H - 20);
@@ -1734,9 +1735,9 @@ function paintVidMain(s) {
 function paintVidPipe(s) {
   const { ctx, canvas, tex } = s.userData, W = canvas.width, H = canvas.height;
   paintScreenBase(ctx, W, H, 'CHECKLIST MONETISASI', ACCENT_CSS.video);
-  const steps = ['YT  Stok + TTS · pilot-02 menunggu verdict', 'X  10 post/hari · 30-50 reply/hari', 'X  Kejar 5.000 followers · Premium $8/bln', 'FB  Ep 3 setelah Ep 2 lolos', 'FB  Kejar invite monetisasi · Reels >=10 dtk', 'Semua  Pendapatan real masih Rp 0'];
+  const steps = ['YT  Stok + TTS · pilot-02 menunggu verdict', 'X  10 post/hari · 30-50 reply/hari', 'X  Kejar 5.000 followers · Premium $8/bln', 'FB  Ep 3 setelah Ep 2 lolos', 'FB  Kejar invite monetisasi · Reels >=10 dtk', 'Picsart  TikTok @tegu32_ 3,0K · IG @teguhproduktif 1,2K', 'Picsart  $2/1rb views · maks $500/video · maks 20/bln', 'Picsart  Video 1 Real → Cinematic · submit stlh 1.000 views', 'Semua  Pendapatan real masih Rp 0'];
   steps.forEach((st, i) => {
-    const y = 100 + i * 52;
+    const y = 100 + i * 46;
     ctx.fillStyle = '#2e86ff'; ctx.font = '700 26px system-ui, sans-serif';
     ctx.fillText(st, 28, y);
   });
@@ -1908,7 +1909,7 @@ const VIEWS = {
   overview: { pos: [0, 18, 38], tgt: [0, 0, -5], name: 'Zupin Office', sub: 'Trade · Affiliate · Monetisasi · Gym · Makan · Padel · Game — 7 ruangan' },
   trade: { pos: [-12, 5.2, 5.5], tgt: [-12, 1.4, -6], name: 'Ruangan 1 — Zupin Trade', sub: 'Paper · Futures $125.50 / target $500 · LP $100.00 / 6-13 Des 2026' },
   affiliate: { pos: [0, 5.2, 5.5], tgt: [0, 1.4, -6], name: 'Ruangan 2 — Zupin Media Affiliate', sub: 'Threads × Shopee · 3 akun · target 100rb views' },
-  video: { pos: [12, 5.2, 5.5], tgt: [12, 1.4, -6], name: 'Ruangan 3 — Zupin Media Monetisasi', sub: 'YT Fakta Shorts · X @tegudaily · FB Pro drama' },
+  video: { pos: [12, 5.2, 5.5], tgt: [12, 1.4, -6], name: 'Ruangan 3 — Zupin Media Monetisasi', sub: 'YT Fakta Shorts · X @tegudaily · FB Pro drama · Picsart Cinematic' },
   gym: { pos: [-13.5, 5.2, -6.5], tgt: [-13.5, 1.4, -15], name: 'Ruangan 4 — Gym', sub: 'Treadmill · Bench press · Dumbbell · Yoga' },
   dining: { pos: [-4.5, 5.2, -6.5], tgt: [-4.5, 1.4, -15], name: 'Ruangan 5 — Ruang Makan', sub: 'Meja makan · Dapur · Kopi' },
   padel: { pos: [4.5, 5.2, -6.5], tgt: [4.5, 1.4, -15], name: 'Ruangan 6 — Padel', sub: 'Lapangan biru · Net · Skor 2 - 1' },
