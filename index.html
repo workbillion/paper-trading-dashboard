@@ -361,6 +361,15 @@ function makeCloud(x, y, z, s, speed) {
 // baseY DITURUNKAN dari rumus ini, bukan angka ajaib, supaya aman saat r berubah.
 const MINI_CLEAR_Y = 2.5;
 const miniIslandY = r => MINI_CLEAR_Y + 0.8 + 1.7 * r;
+// Goyang miring kiri-kanan (mirip goyangan Titan): rotasi kecil mengikuti sinus,
+// tiap pulau beda fase (phase yang sama dengan goyang naik-turun) supaya tidak serempak.
+// Amplitudo roll 6° (0.105 rad) + pitch 3° (0.052 rad), pelan (periode ~14 dtk / ~17 dtk).
+// Aman: ujung kerucut = cakram r=0.3 di kedalaman d=0.4+1.7r di bawah pusat pulau;
+// titik terendahnya saat miring θ adalah -d·cos θ - 0.3·sin θ, yang nilai terendahnya
+// -√(d²+0.3²), cuma 0.008 di bawah posisi tegak — jadi ujung kerucut terendah tetap
+// ≥ 2.49 (di atas kepala pelari ~1,9 dan ring y=0) di semua sudut dan fase goyang.
+const ROCK_Z = 0.105; // 6° miring kiri-kanan
+const ROCK_X = 0.052; // 3° miring depan-belakang
 const miniIslands = [];
 function makeMiniIsland(x, y, z, r, phase) {
   const g = new THREE.Group();
@@ -470,7 +479,10 @@ function updateSky(t, dt) {
     if (c.position.x > 55) c.position.x = -55;
   });
   miniIslands.forEach(m => {
-    m.position.y = m.userData.baseY + Math.sin(t * 0.5 + m.userData.phase) * 0.4;
+    const p = m.userData.phase;
+    m.position.y = m.userData.baseY + Math.sin(t * 0.5 + p) * 0.4;
+    m.rotation.z = ROCK_Z * Math.sin(t * 0.45 + p); // miring kiri-kanan
+    m.rotation.x = ROCK_X * Math.sin(t * 0.37 + p * 1.3); // miring depan-belakang
   });
   fallTex.offset.y -= dt * 0.35;
 }
