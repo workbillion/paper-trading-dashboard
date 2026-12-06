@@ -1,7 +1,7 @@
 {
- "updatedAt": "2026-12-04T04:56:26+07:00",
- "updatedLabel": "04 Dec 2026, 04:56 WIB",
- "equity": 125.5,
+ "updatedAt": "2026-12-07T06:00:00+07:00",
+ "updatedLabel": "07 Dec 2026, 06:00 WIB",
+ "equity": 122.5,
  "peak": 146.5,
  "target": 500,
  "start": 100.0,
@@ -635,10 +635,20 @@
    "pnl": -3.0,
    "eq": 125.5,
    "date": "2026-12-04"
+  },
+  {
+   "n": 64,
+   "v": "v5",
+   "coin": "SUI",
+   "dir": "LONG",
+   "result": "SL",
+   "pnl": -3.0,
+   "eq": 122.5,
+   "date": "2026-12-07"
   }
  ],
  "wins": 24,
- "losses": 39,
+ "losses": 40,
  "avgWin": 5.94,
  "avgLoss": -3.0,
  "v6": {
@@ -648,12 +658,12 @@
  },
  "v5": {
   "w": 16,
-  "l": 25,
-  "ev": 0.51
+  "l": 26,
+  "ev": 0.43
  },
  "status": "FLAT",
  "openPosition": null,
- "cooldownUntil": "07:25 WIB",
+ "cooldownUntil": "08:35 WIB",
  "deadline": "30 Des 2026 08:26 WIB",
  "marketSnapshot": {
   "BTC": {
