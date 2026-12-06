@@ -261,16 +261,31 @@ const grassMat = new THREE.MeshStandardMaterial({ color: ISLAND.grass, roughness
 const soilMat = new THREE.MeshStandardMaterial({ color: ISLAND.soil, roughness: 1 });
 const rockMat = new THREE.MeshStandardMaterial({ color: ISLAND.rock, roughness: 1, flatShading: true });
 const rootMat = new THREE.MeshStandardMaterial({ color: ISLAND.root, roughness: 1 });
+/* ---------- GEOMETRI KANTOR vs JALUR LARI (anti-tabrakan) ----------
+   Footprint office (dinding luar): x ±18, z -21..9 (dinding belakang z=-21,
+   samping x=±18, depan z=9). Sudut terjauh dari pusat adalah sudut belakang
+   (±18,-21) — di situlah ring jalur lari dulu memotong bangunan.
+   Semua radius di bawah DITURUNKAN dari ukuran office, bukan angka ajaib,
+   supaya track selalu bersih saat tier baru ditambah. */
+const OFFICE_HALF_X = 18, OFFICE_Z_BACK = -21, OFFICE_Z_FRONT = 9;
+const OFFICE_MAX_R = Math.max(
+  Math.hypot(OFFICE_HALF_X, OFFICE_Z_BACK),
+  Math.hypot(OFFICE_HALF_X, OFFICE_Z_FRONT)); // ≈ 27.66 (sudut belakang)
+const TRACK_CLEARANCE = 1.2;      // margin aman sudut office → tepi dalam track
+const TRACK_RING_WIDTH = 3.8;     // lebar ring tier 0 (2 jalur, seperti semula)
+const TRACK_INNER_R = OFFICE_MAX_R + TRACK_CLEARANCE; // ≈ 28.86
+const ISLAND_EDGE = 0.4;          // sisa tepi pulau di luar ring terdalam
+const ISLAND_R = TRACK_INNER_R + TRACK_RING_WIDTH + ISLAND_EDGE; // ≈ 33.06
 // puncak pulau: slab tanah, top di y=0 (semua koordinat y lama tetap pas)
-const islandTop = new THREE.Mesh(new THREE.CylinderGeometry(30, 29.4, 1.4, 48), soilMat);
+const islandTop = new THREE.Mesh(new THREE.CylinderGeometry(ISLAND_R, ISLAND_R - 0.6, 1.4, 48), soilMat);
 islandTop.position.y = -0.7; islandTop.receiveShadow = true;
 scene.add(islandTop);
 // ring tanah cokelat di tepi bawah rumput
-const islandSoil = new THREE.Mesh(new THREE.CylinderGeometry(29.6, 28.8, 0.7, 48), soilMat);
+const islandSoil = new THREE.Mesh(new THREE.CylinderGeometry(ISLAND_R - 0.4, ISLAND_R - 1.2, 0.7, 48), soilMat);
 islandSoil.position.y = -1.75; islandSoil.receiveShadow = true;
 scene.add(islandSoil);
 // kerucut batu terbalik (bagian bawah pulau)
-const islandRock = new THREE.Mesh(new THREE.CylinderGeometry(28, 2.2, 11, 24), rockMat);
+const islandRock = new THREE.Mesh(new THREE.CylinderGeometry(ISLAND_R - 2, 2.2, 11, 24), rockMat);
 islandRock.position.y = -7.6; islandRock.castShadow = true;
 scene.add(islandRock);
 // gumpalan batu menempel di sisi bawah pulau (duduk di permukaan kerucut)
@@ -690,10 +705,13 @@ function updateTitan(t) {
   for (let i = 0; i < 10; i++) { const x = -26 + rnd() * 52, z = -28 + rnd() * 6; if (onLawn(x, z)) makeTuft(x, z, 0.8 + rnd() * 0.6); }
   for (let i = 0; i < 12; i++) { const x = (rnd() < 0.5 ? -1 : 1) * (19 + rnd() * 8), z = -20 + rnd() * 40; if (onLawn(x, z)) makeTuft(x, z, 0.8 + rnd() * 0.6); }
   // pepohonan: pinus + pohon rindang
+  // (2 pohon rindang di (-16,-19) dan (15,-19) DIHAPUS 6 Des 2026: jatuh di DALAM
+  // office — gym dan game room. Semua pohon di bawah ini di luar footprint office.)
   [[-13, 13], [14, 15], [-15, 19], [14, 20], [-20, -13], [23, -8], [-7, -23], [8, -23]].forEach(([x, z]) => makeTree(x, z, 0.9 + rnd() * 0.5, true));
-  [[-15, 18], [16, 12], [-24, 4], [24, 10], [-16, -19], [15, -19]].forEach(([x, z]) => makeTree(x, z, 0.9 + rnd() * 0.4, false));
-  // semak
-  [[-10, 11], [11, 11], [-17, -17], [17, -17]].forEach(([x, z]) => makeBush(x, z, 0.9 + rnd() * 0.4));
+  [[-15, 18], [16, 12], [-24, 4], [24, 10]].forEach(([x, z]) => makeTree(x, z, 0.9 + rnd() * 0.4, false));
+  // semak (2 semak belakang di (-17,-17)/(17,-17) DIPINDAH ke (±20.5,-17) 6 Des 2026:
+  // tadinya di dalam office — gym dan game room — sekarang di luar dinding samping)
+  [[-10, 11], [11, 11], [-20.5, -17], [20.5, -17]].forEach(([x, z]) => makeBush(x, z, 0.9 + rnd() * 0.4));
 }
 
 // ---------- STADION JALUR LARI BERTINGKAT (1 follower @tegudaily = 1 pelari) ----------
@@ -708,10 +726,12 @@ const SHIRT_COLORS = [0xe74c3c, 0x3498db, 0xf1c40f, 0x2ecc71, 0x8e44ad];
 const SKIN_TONES = [0xc68863, 0x8d5524, 0xe0ac69, 0xe8b98a];
 const SHORTS_COLORS = [0x2c3e50, 0x1a1a1a, 0x34495e, 0x5d4037];
 
-function tierOuter(k) { return 30 + 4 * k; }
+function tierOuter(k) { return ISLAND_R + 4 * k; }
 function tierTopY(k) { return -1.2 * k; }
 function laneListForTiers(nTiers) {
-  const lanes = [{ r: 27, y: 0.04 }, { r: 29, y: 0.04 }];
+  // jalur tier 0 diturunkan dari TRACK_INNER_R (bersih dari sudut office + margin);
+  // tier k>0 otomatis ikut aman karena tierOuter diturunkan dari ISLAND_R.
+  const lanes = [{ r: TRACK_INNER_R + 1, y: 0.04 }, { r: TRACK_INNER_R + 3, y: 0.04 }];
   for (let k = 1; k < nTiers; k++) {
     const o = tierOuter(k), y = tierTopY(k) + 0.04;
     lanes.push({ r: o - 3, y }, { r: o - 1, y });
@@ -742,11 +762,11 @@ function addEdgeLines(group, rIn, rOut, y) {
 function buildTiers(nTiers) {
   if (stadiumGroup) scene.remove(stadiumGroup);
   stadiumGroup = new THREE.Group();
-  const ring0 = new THREE.Mesh(new THREE.RingGeometry(26, 29.8, 64), TRACK_MAT);
+  const ring0 = new THREE.Mesh(new THREE.RingGeometry(TRACK_INNER_R, TRACK_INNER_R + TRACK_RING_WIDTH, 64), TRACK_MAT);
   ring0.rotation.x = -Math.PI / 2; ring0.position.y = 0.04; ring0.receiveShadow = true;
   stadiumGroup.add(ring0);
-  addEdgeLines(stadiumGroup, 26, 29.8, 0.05);
-  let outerR = 30, outerTopY = 0;
+  addEdgeLines(stadiumGroup, TRACK_INNER_R, TRACK_INNER_R + TRACK_RING_WIDTH, 0.05);
+  let outerR = ISLAND_R, outerTopY = 0;
   for (let k = 1; k < nTiers; k++) {
     const o = tierOuter(k), topY = tierTopY(k);
     const cyl = new THREE.Mesh(new THREE.CylinderGeometry(o, o, 1.2, 64),
