@@ -337,7 +337,7 @@ doorWall('x', -9, -18, 18, [
   strip.rotation.x = Math.PI / 2; strip.position.set(x, 3.95, -4);
   scene.add(strip);
 });
-/* ---------- SKY: awan, pulau mini melayang, air terjun ---------- */
+/* ---------- SKY: awan, pulau mini melayang ---------- */
 const clouds = [];
 const cloudMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, transparent: true, opacity: 0.92 });
 function makeCloud(x, y, z, s, speed) {
@@ -394,30 +394,6 @@ makeMiniIsland(-24, miniIslandY(1.8), 16, 1.8, 4.4);
   const crown = new THREE.Mesh(new THREE.ConeGeometry(0.9, 1.8, 10), MAT.leaf);
   crown.position.set(0.6, 2.1, 0.3); crown.castShadow = true; g.add(crown);
 })();
-// air terjun di tepi depan pulau (strip transparan, tekstur menggulir)
-const fallCanvas = document.createElement('canvas');
-fallCanvas.width = 64; fallCanvas.height = 256;
-const fallCtx = fallCanvas.getContext('2d');
-fallCtx.fillStyle = 'rgba(170,215,245,0.55)'; fallCtx.fillRect(0, 0, 64, 256);
-for (let i = 0; i < 26; i++) {
-  const x = Math.random() * 64;
-  fallCtx.strokeStyle = 'rgba(255,255,255,' + (0.35 + Math.random() * 0.5) + ')';
-  fallCtx.lineWidth = 1 + Math.random() * 2.5;
-  fallCtx.beginPath(); fallCtx.moveTo(x, 0); fallCtx.lineTo(x + (Math.random() * 6 - 3), 256); fallCtx.stroke();
-}
-const fallTex = new THREE.CanvasTexture(fallCanvas);
-fallTex.wrapS = fallTex.wrapT = THREE.RepeatWrapping;
-const waterfall = new THREE.Mesh(
-  new THREE.PlaneGeometry(1.7, 7.5),
-  new THREE.MeshBasicMaterial({ map: fallTex, transparent: true, opacity: 0.85, side: THREE.DoubleSide, depthWrite: false }));
-waterfall.position.set(-10, -4.1, 27.9);
-scene.add(waterfall);
-// air terjun lebar di tengah depan pulau + hiu yang kepalanya nongol
-const waterfall2 = new THREE.Mesh(
-  new THREE.PlaneGeometry(7, 9.5),
-  new THREE.MeshBasicMaterial({ map: fallTex, transparent: true, opacity: 0.85, side: THREE.DoubleSide, depthWrite: false }));
-waterfall2.position.set(0, -4.3, 28.6);
-scene.add(waterfall2);
 const shark = new THREE.Group();
 let sharkTail;
 {
@@ -484,7 +460,6 @@ function updateSky(t, dt) {
     m.rotation.z = ROCK_Z * Math.sin(t * 0.45 + p); // miring kiri-kanan
     m.rotation.x = ROCK_X * Math.sin(t * 0.37 + p * 1.3); // miring depan-belakang
   });
-  fallTex.offset.y -= dt * 0.35;
 }
 
 // pesawat low-poly muterin kantor di atas (1 putaran ~75 detik)
@@ -767,7 +742,7 @@ function tiersNeeded(count) {
   return { n, cap: laneListForTiers(n).reduce((s, l) => s + l.cap, 0) };
 }
 
-// --- teras + kerucut batu + posisi air terjun ---
+// --- teras + kerucut batu ---
 let stadiumGroup = null;
 let rockCone = null;
 function addEdgeLines(group, rIn, rOut, y) {
@@ -784,7 +759,7 @@ function buildTiers(nTiers) {
   ring0.rotation.x = -Math.PI / 2; ring0.position.y = 0.04; ring0.receiveShadow = true;
   stadiumGroup.add(ring0);
   addEdgeLines(stadiumGroup, TRACK_INNER_R, TRACK_INNER_R + TRACK_RING_WIDTH, 0.05);
-  let outerR = ISLAND_R, outerTopY = 0;
+  let outerR = ISLAND_R;
   for (let k = 1; k < nTiers; k++) {
     const o = tierOuter(k), topY = tierTopY(k);
     const cyl = new THREE.Mesh(new THREE.CylinderGeometry(o, o, 1.2, 64),
@@ -792,7 +767,7 @@ function buildTiers(nTiers) {
     cyl.position.y = topY - 0.6; cyl.receiveShadow = true; cyl.castShadow = true;
     stadiumGroup.add(cyl);
     addEdgeLines(stadiumGroup, o - 4, o, topY + 0.01);
-    outerR = o; outerTopY = topY;
+    outerR = o;
   }
   scene.add(stadiumGroup);
   if (rockCone) scene.remove(rockCone);
@@ -800,9 +775,6 @@ function buildTiers(nTiers) {
   rockCone = new THREE.Mesh(new THREE.CylinderGeometry(outerR, 2.2, 11, 24), rockMat);
   rockCone.position.y = lowestY - 5.5; rockCone.castShadow = true;
   scene.add(rockCone);
-  // air terjun pindah ke tepi terluar
-  waterfall2.position.set(0, outerTopY - 4.3, outerR - 1.4);
-  waterfall.position.set(-10, outerTopY - 3.3, Math.sqrt(outerR * outerR - 100) - 1.4);
   currentTiers = nTiers;
 }
 
