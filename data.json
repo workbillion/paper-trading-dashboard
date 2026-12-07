@@ -1,6 +1,6 @@
 {
- "updatedAt": "2026-12-07T17:13:10+07:00",
- "updatedLabel": "07 Dec 2026, 17:13 WIB",
+ "updatedAt": "2026-12-07T20:11:26+07:00",
+ "updatedLabel": "07 Dec 2026, 20:11 WIB",
  "equity": 128.5,
  "peak": 146.5,
  "target": 500,
@@ -701,7 +701,7 @@
   "l": 28,
   "ev": 0.52
  },
- "status": "FLAT",
+ "status": "OPEN #69 ENA LONG",
  "openPosition": null,
  "cooldownUntil": "19:45 WIB",
  "deadline": "30 Des 2026 08:26 WIB",
