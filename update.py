@@ -79,6 +79,21 @@ for m in re.finditer(r'TRADE #(\d+)\s+(\w+)\s+(LONG|SHORT)\s+OPENED\s*\+\s*CLOSE
     n = int(m.group(1))
     if n > max_n and n not in found:
         found[n] = (n, cur_ver, m.group(2), m.group(3), m.group(4), float(m.group(5).replace("$", "").replace("+", "")), close_date(text, m, n))
+# Newest verdict format "TRADE #N CLOSED SL on the HH:MM candle (H ... >= SL ...) -$X"
+# (#68, 7 Dec 2026 — amount follows the parenthetical, not the TP/SL token, and
+# no coin/direction in the close phrase; coin+direction recovered from the
+# LIVE TRADE #N OPENED line or the SL POST-MORTEM #N line). Without this, #68's
+# SL close was never parsed and the sync kept ABORTing on the equity guard.
+for m in re.finditer(r'TRADE #(\d+)\s+CLOSED\s+(TP|SL)\s+on the (\d{2}):(\d{2}) candle[^$\n]{0,80}?([+-]\$[\d.]+)', text):
+    n = int(m.group(1))
+    if n > max_n and n not in found:
+        cd = (re.search(rf'LIVE TRADE #{n}\s+OPENED\s+[—\-–]\s+(\w+)\s+(LONG|SHORT)', text)
+              or re.search(rf'POST-MORTEM #{n}\s+\((\w+)\s+(LONG|SHORT)', text))
+        if cd:
+            _hh, _mm = int(m.group(3)), int(m.group(4))
+            _now = datetime.now(WIB)
+            _d = _now.strftime("%Y-%m-%d") if (_hh, _mm) <= (_now.hour, _now.minute) else (_now - timedelta(days=1)).strftime("%Y-%m-%d")
+            found[n] = (n, cur_ver, cd.group(1), cd.group(2), m.group(2), float(m.group(5).replace("$", "").replace("+", "")), _d)
 new = [found[k] for k in sorted(found)]
 if new:
     trades.extend(new)
@@ -146,7 +161,9 @@ if open_m and (closed_n is None or int(open_m.group(1)) > closed_n):
 else:
     meta["status"] = "FLAT"
 meta["openPosition"] = op
-cd = re.search(r'M4 [Cc][Oo][Oo][Ll][Dd][Oo][Ww][Nn][^\n]{0,80}?(\d{2}:\d{2})\s*WIB', text)
+cd = re.search(r'M4 COOLDOWN STARTS[^\n]{0,80}?until (\d{2}:\d{2})\s*WIB', text)
+if not cd:
+    cd = re.search(r'M4 [Cc][Oo][Oo][Ll][Dd][Oo][Ww][Nn][^\n]{0,80}?(\d{2}:\d{2})\s*WIB', text)
 if cd:
     meta["cooldownUntil"] = cd.group(1) + " WIB"
 # no-op if no new trades and status/cooldown unchanged (avoids timestamp-only commits)
