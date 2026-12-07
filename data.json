@@ -1,7 +1,7 @@
 {
- "updatedAt": "2026-12-07T20:11:26+07:00",
- "updatedLabel": "07 Dec 2026, 20:11 WIB",
- "equity": 128.5,
+ "updatedAt": "2026-12-07T20:26:26+07:00",
+ "updatedLabel": "07 Dec 2026, 20:26 WIB",
+ "equity": 125.5,
  "peak": 146.5,
  "target": 500,
  "start": 100.0,
@@ -685,10 +685,20 @@
    "pnl": -3.0,
    "eq": 128.5,
    "date": "2026-12-07"
+  },
+  {
+   "n": 69,
+   "v": "v5",
+   "coin": "ENA",
+   "dir": "LONG",
+   "result": "SL",
+   "pnl": -3.0,
+   "eq": 125.5,
+   "date": "2026-12-07"
   }
  ],
  "wins": 26,
- "losses": 42,
+ "losses": 43,
  "avgWin": 5.94,
  "avgLoss": -3.0,
  "v6": {
@@ -698,12 +708,12 @@
  },
  "v5": {
   "w": 18,
-  "l": 28,
-  "ev": 0.52
+  "l": 29,
+  "ev": 0.45
  },
- "status": "OPEN #69 ENA LONG",
+ "status": "FLAT",
  "openPosition": null,
- "cooldownUntil": "19:45 WIB",
+ "cooldownUntil": "22:55 WIB",
  "deadline": "30 Des 2026 08:26 WIB",
  "marketSnapshot": {
   "BTC": {
