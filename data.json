@@ -1,7 +1,7 @@
 {
- "updatedAt": "2026-12-08T19:56:27+07:00",
- "updatedLabel": "08 Dec 2026, 19:56 WIB",
- "equity": 134.5,
+ "updatedAt": "2026-12-08T20:26:25+07:00",
+ "updatedLabel": "08 Dec 2026, 20:26 WIB",
+ "equity": 131.5,
  "peak": 146.5,
  "target": 500,
  "start": 100.0,
@@ -725,10 +725,20 @@
    "pnl": 6.0,
    "eq": 134.5,
    "date": "2026-12-08"
+  },
+  {
+   "n": 73,
+   "v": "v5",
+   "coin": "ENA",
+   "dir": "SHORT",
+   "result": "SL",
+   "pnl": -3.0,
+   "eq": 131.5,
+   "date": "2026-12-08"
   }
  ],
  "wins": 28,
- "losses": 44,
+ "losses": 45,
  "avgWin": 5.95,
  "avgLoss": -3.0,
  "v6": {
@@ -738,8 +748,8 @@
  },
  "v5": {
   "w": 20,
-  "l": 30,
-  "ev": 0.6
+  "l": 31,
+  "ev": 0.53
  },
  "status": "FLAT",
  "openPosition": null,
