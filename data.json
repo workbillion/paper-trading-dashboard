@@ -1,6 +1,6 @@
 {
- "updatedAt": "2026-12-07T20:26:26+07:00",
- "updatedLabel": "07 Dec 2026, 20:26 WIB",
+ "updatedAt": "2026-12-08T08:42:52+07:00",
+ "updatedLabel": "08 Dec 2026, 08:42 WIB",
  "equity": 125.5,
  "peak": 146.5,
  "target": 500,
@@ -711,8 +711,16 @@
   "l": 29,
   "ev": 0.45
  },
- "status": "FLAT",
- "openPosition": null,
+ "status": "OPEN #70 DOGE LONG",
+ "openPosition": {
+  "n": 70,
+  "coin": "DOGE",
+  "dir": "LONG",
+  "entry": 0.04827,
+  "sl": 0.0481252,
+  "tp": 0.0485596,
+  "openedAt": "07:50 WIB"
+ },
  "cooldownUntil": "22:55 WIB",
  "deadline": "30 Des 2026 08:26 WIB",
  "marketSnapshot": {

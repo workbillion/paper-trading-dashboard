@@ -131,6 +131,13 @@ now = datetime.now(WIB)
 meta = {"updatedAt": now.strftime("%Y-%m-%dT%H:%M:%S+07:00"),
         "updatedLabel": now.strftime("%d %b %Y, %H:%M WIB")}
 _open_all = list(re.finditer(r'TRADE #(\d+)\s+OPEN\b[^\n]{0,120}?(\w+)\s+(LONG|SHORT)', text))
+# Monitor phrasings for an open trade (Dec 2026): "TRADE #70 STILL OPEN — DOGE LONG",
+# "TRADE #70 DOGE LONG OPEN (...)" and "TRADE #70 OPENED — DOGE LONG". The old
+# pattern only matched "TRADE #N OPEN <COIN> <DIR>" and missed #70 entirely,
+# leaving the dashboard FLAT while #70 was open. (Fix 8 Dec 2026.)
+_open_all += list(re.finditer(r'TRADE #(\d+)\s+STILL OPEN\b[^\n]{0,60}?(\w+)\s+(LONG|SHORT)', text))
+_open_all += list(re.finditer(r'TRADE #(\d+)\s+(\w+)\s+(LONG|SHORT)\s+(?:STILL\s+)?OPEN\b', text))
+_open_all += list(re.finditer(r'TRADE #(\d+)\s+OPENED\b[^\n]{0,60}?(\w+)\s+(LONG|SHORT)', text))
 _close_all = [int(m.group(1)) for m in re.finditer(r'TRADE #(\d+)\s+CLOSED\s+(TP|SL)', text, re.IGNORECASE)]
 # Same "OPENED + CLOSED" verdict form as above (#64) — otherwise the newest
 # closed trade is invisible to the FLAT/OPEN decision.
@@ -147,6 +154,9 @@ if open_m and (closed_n is None or int(open_m.group(1)) > closed_n):
     # Detail entry/SL/TP — angka mentah float64, TANPA pembulatan (bar harus presisi,
     # coin kecil seperti DOGE punya 5-7 desimal; pembulatan merusak posisi bar).
     det = re.search(r'TRADE #%d\s+OPEN\b[^A-Z]{0,10}?%s\s+%s\s+entry\s+([\d.]+),\s*SL\s+([\d.]+),\s*TP\s+([\d.]+)' % (_n, _coin, _dir), text)
+    if not det:
+        # "TRADE #70 DOGE LONG OPEN (entry 0.04827, SL 0.0481252, TP 0.0485596)"
+        det = re.search(r'TRADE #%d\s+%s\s+%s\s+(?:STILL\s+)?OPEN\s*\(entry\s+([\d.]+),\s*SL\s+([\d.]+),\s*TP\s+([\d.]+)' % (_n, _coin, _dir), text)
     if det:
         op = {"n": _n, "coin": _coin, "dir": _dir,
               "entry": float(det.group(1)), "sl": float(det.group(2)), "tp": float(det.group(3)),
@@ -158,6 +168,11 @@ if open_m and (closed_n is None or int(open_m.group(1)) > closed_n):
             _tm2 = re.search(r'TRADE #%d\s+OPEN\s*\([^)]*?trigger\s+(\d{2}:\d{2})' % _n, text)
             if _tm2:
                 op["openedAt"] = _tm2.group(1) + " WIB"
+            else:
+                # "TRADE #70 DOGE LONG OPEN (entry ..., entry candle 07:50)"
+                _tm3 = re.search(r'TRADE #%d\s+%s\s+%s\s+(?:STILL\s+)?OPEN\s*\([^)]*?entry candle\s+(\d{2}:\d{2})' % (_n, _coin, _dir), text)
+                if _tm3:
+                    op["openedAt"] = _tm3.group(1) + " WIB"
 else:
     meta["status"] = "FLAT"
 meta["openPosition"] = op

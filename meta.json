@@ -1,7 +1,15 @@
 {
- "updatedAt": "2026-12-07T20:26:26+07:00",
- "updatedLabel": "07 Dec 2026, 20:26 WIB",
- "status": "FLAT",
- "openPosition": null,
+ "updatedAt": "2026-12-08T08:42:52+07:00",
+ "updatedLabel": "08 Dec 2026, 08:42 WIB",
+ "status": "OPEN #70 DOGE LONG",
+ "openPosition": {
+  "n": 70,
+  "coin": "DOGE",
+  "dir": "LONG",
+  "entry": 0.04827,
+  "sl": 0.0481252,
+  "tp": 0.0485596,
+  "openedAt": "07:50 WIB"
+ },
  "cooldownUntil": "22:55 WIB"
 }
