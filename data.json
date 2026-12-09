@@ -1,7 +1,7 @@
 {
- "updatedAt": "2026-12-09T09:56:30+07:00",
- "updatedLabel": "09 Dec 2026, 09:56 WIB",
- "equity": 128.5,
+ "updatedAt": "2026-12-09T10:26:27+07:00",
+ "updatedLabel": "09 Dec 2026, 10:26 WIB",
+ "equity": 125.5,
  "peak": 146.5,
  "target": 500,
  "start": 100.0,
@@ -745,10 +745,20 @@
    "pnl": -3.0,
    "eq": 128.5,
    "date": "2026-12-09"
+  },
+  {
+   "n": 75,
+   "v": "v5",
+   "coin": "DOGE",
+   "dir": "LONG",
+   "result": "SL",
+   "pnl": -3.0,
+   "eq": 125.5,
+   "date": "2026-12-09"
   }
  ],
  "wins": 28,
- "losses": 46,
+ "losses": 47,
  "avgWin": 5.95,
  "avgLoss": -3.0,
  "v6": {
@@ -758,10 +768,10 @@
  },
  "v5": {
   "w": 20,
-  "l": 32,
-  "ev": 0.46
+  "l": 33,
+  "ev": 0.4
  },
- "status": "OPEN #75 DOGE LONG",
+ "status": "FLAT",
  "openPosition": null,
  "cooldownUntil": "22:55 WIB",
  "deadline": "30 Des 2026 08:26 WIB",
