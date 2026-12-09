@@ -94,6 +94,21 @@ for m in re.finditer(r'TRADE #(\d+)\s+CLOSED\s+(TP|SL)\s+on the (\d{2}):(\d{2}) 
             _now = datetime.now(WIB)
             _d = _now.strftime("%Y-%m-%d") if (_hh, _mm) <= (_now.hour, _now.minute) else (_now - timedelta(days=1)).strftime("%Y-%m-%d")
             found[n] = (n, cur_ver, cd.group(1), cd.group(2), m.group(2), float(m.group(5).replace("$", "").replace("+", "")), _d)
+# Newest verdict format "TRADE #N CLOSED TP +$6 on the HH:MM candle (...)"
+# (#76, 9 Dec 2026 — amount BEFORE "on the", no coin/direction in the close
+# phrase; coin+direction recovered from the LIVE TRADE #N OPENED line, same
+# as the #68 fix). Without this, #76's TP close was never parsed and the
+# sync kept ABORTing on the equity guard.
+for m in re.finditer(r'TRADE #(\d+)\s+CLOSED\s+(TP|SL)\s+([+-]\$[\d.]+)\s+on the (\d{2}):(\d{2}) candle', text):
+    n = int(m.group(1))
+    if n > max_n and n not in found:
+        cd = (re.search(rf'LIVE TRADE #{n}\s+OPENED\s+[—\-–]\s+(\w+)\s+(LONG|SHORT)', text)
+              or re.search(rf'POST-MORTEM #{n}\s+\((\w+)\s+(LONG|SHORT)', text))
+        if cd:
+            _hh, _mm = int(m.group(4)), int(m.group(5))
+            _now = datetime.now(WIB)
+            _d = _now.strftime("%Y-%m-%d") if (_hh, _mm) <= (_now.hour, _now.minute) else (_now - timedelta(days=1)).strftime("%Y-%m-%d")
+            found[n] = (n, cur_ver, cd.group(1), cd.group(2), m.group(2), float(m.group(3).replace("$", "").replace("+", "")), _d)
 new = [found[k] for k in sorted(found)]
 if new:
     trades.extend(new)
@@ -157,11 +172,17 @@ if open_m and (closed_n is None or int(open_m.group(1)) > closed_n):
     if not det:
         # "TRADE #70 DOGE LONG OPEN (entry 0.04827, SL 0.0481252, TP 0.0485596)"
         det = re.search(r'TRADE #%d\s+%s\s+%s\s+(?:STILL\s+)?OPEN\s*\(entry\s+([\d.]+),\s*SL\s+([\d.]+),\s*TP\s+([\d.]+)' % (_n, _coin, _dir), text)
+    if not det:
+        # "LIVE TRADE #77 OPENED — XRP SHORT, trigger 14:20, entry 0.7986
+        # (open of 14:25), SL 0.800996, TP 0.793808, STILL OPEN ..."
+        # (9 Dec 2026 — the monitor's newest open-trade phrasing; without
+        # this the dashboard showed OPEN #77 with no entry/SL/TP panel.)
+        det = re.search(r'TRADE #%d\s+OPENED\b[^\n]{0,200}?%s\s+%s[^\n]{0,200}?entry\s+([\d.]+)\s*\(open of \d{2}:\d{2}\),\s*SL\s+([\d.]+),\s*TP\s+([\d.]+)' % (_n, _coin, _dir), text)
     if det:
         op = {"n": _n, "coin": _coin, "dir": _dir,
               "entry": float(det.group(1)), "sl": float(det.group(2)), "tp": float(det.group(3)),
               "openedAt": ""}
-        _tm = re.search(r"OPEN_POSITION\s*\(\s*'%sUSDT',\s*%d,\s*'%s',\s*[\d.]+,\s*[\d.]+,\s*[\d.]+,\s*'(\d{2}:\d{2})'" % (_coin, _n, _dir), text)
+        _tm = re.search(r"OPEN_POSITION\s*\(\s*[\"']%sUSDT[\"'],\s*%d,\s*[\"']%s[\"'],\s*[\d.]+,\s*[\d.]+,\s*[\d.]+,\s*[\"'](\d{2}:\d{2})[\"']" % (_coin, _n, _dir), text)
         if _tm:
             op["openedAt"] = _tm.group(1) + " WIB"
         else:
