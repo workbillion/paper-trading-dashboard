@@ -1,6 +1,6 @@
 {
- "updatedAt": "2026-12-09T14:43:45+07:00",
- "updatedLabel": "09 Dec 2026, 14:43 WIB",
+ "updatedAt": "2026-12-09T14:45:05+07:00",
+ "updatedLabel": "09 Dec 2026, 14:45 WIB",
  "status": "OPEN #77 XRP SHORT",
  "openPosition": {
   "n": 77,
@@ -10,6 +10,5 @@
   "sl": 0.800996,
   "tp": 0.793808,
   "openedAt": "14:25 WIB"
- },
- "cooldownUntil": "22:55 WIB"
+ }
 }

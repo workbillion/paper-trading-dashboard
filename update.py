@@ -197,11 +197,22 @@ if open_m and (closed_n is None or int(open_m.group(1)) > closed_n):
 else:
     meta["status"] = "FLAT"
 meta["openPosition"] = op
-cd = re.search(r'M4 COOLDOWN STARTS[^\n]{0,80}?until (\d{2}:\d{2})\s*WIB', text)
-if not cd:
-    cd = re.search(r'M4 [Cc][Oo][Oo][Ll][Dd][Oo][Ww][Nn][^\n]{0,80}?(\d{2}:\d{2})\s*WIB', text)
-if cd:
-    meta["cooldownUntil"] = cd.group(1) + " WIB"
+# Cooldown: take the NEWEST cooldown statement (tracker is newest-first).
+# Phrasings changed over time: "M4 COOLDOWN STARTS ... until HH:MM WIB"
+# (7 Dec era), "M4 COOLDOWN ACTIVE HH:MM–HH:MM WIB" / "ACTIVE until HH:MM
+# WIB", and "M4 COOLDOWN ENDED/EXPIRED HH:MM WIB" once it lapses. The old
+# code took the first STARTS match anywhere in the file, which was a stale
+# 7 Dec line (until 22:55 WIB) long after that cooldown had ended — the
+# dashboard kept carrying a phantom cooldown. (Fix 9 Dec 2026.)
+_cd_stmts = []
+for _m in re.finditer(r'M4 COOLDOWN (?:STARTS[^\n]{0,80}?until|ACTIVE until|ACTIVE \d{2}:\d{2}[–\-])\s*(\d{2}:\d{2})\s*WIB', text):
+    _cd_stmts.append((_m.start(), _m.group(1)))
+for _m in re.finditer(r'M4 COOLDOWN (?:ENDED|EXPIRED)[^\n]{0,40}?(\d{2}:\d{2})\s*WIB', text):
+    _cd_stmts.append((_m.start(), None))
+if _cd_stmts:
+    _cd_stmts.sort()
+    if _cd_stmts[0][1]:
+        meta["cooldownUntil"] = _cd_stmts[0][1] + " WIB"
 # no-op if no new trades and status/cooldown unchanged (avoids timestamp-only commits)
 try:
     prev = json.load(open(os.path.join(BASE, "meta.json")))
