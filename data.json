@@ -1,7 +1,7 @@
 {
- "updatedAt": "2026-12-10T19:26:30+07:00",
- "updatedLabel": "10 Dec 2026, 19:26 WIB",
- "equity": 116.5,
+ "updatedAt": "2026-12-10T22:29:39+07:00",
+ "updatedLabel": "10 Dec 2026, 22:29 WIB",
+ "equity": 113.5,
  "peak": 146.5,
  "target": 500,
  "start": 100.0,
@@ -815,10 +815,20 @@
    "pnl": -3.0,
    "eq": 116.5,
    "date": "2026-12-10"
+  },
+  {
+   "n": 82,
+   "v": "v5",
+   "coin": "LINK",
+   "dir": "LONG",
+   "result": "SL",
+   "pnl": -3.0,
+   "eq": 113.5,
+   "date": "2026-12-10"
   }
  ],
  "wins": 29,
- "losses": 52,
+ "losses": 53,
  "avgWin": 5.95,
  "avgLoss": -3.0,
  "v6": {
@@ -828,12 +838,12 @@
  },
  "v5": {
   "w": 21,
-  "l": 38,
-  "ev": 0.2
+  "l": 39,
+  "ev": 0.15
  },
  "status": "FLAT",
  "openPosition": null,
- "cooldownUntil": "",
+ "cooldownUntil": "01:05 WIB",
  "deadline": "30 Des 2026 08:26 WIB",
  "marketSnapshot": {
   "BTC": {

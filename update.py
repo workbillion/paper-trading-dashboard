@@ -124,6 +124,15 @@ for m in re.finditer(r'TRADE #(\d+)\s+CLOSED\s+(TP|SL)\s+[—\-–]\s+(\w+)\s+(L
         _amt = re.search(rf'{m.group(2)} HIT[^$\n]{{0,80}}?([+-]\$[\d.]+)', _line)
         if _amt:
             found[n] = (n, cur_ver, m.group(3), m.group(4), m.group(2), float(_amt.group(1).replace("$", "").replace("+", "")), close_date(text, m, n))
+# Newest verdict format "TRADE #N OPENED + CLOSED TP|SL -$X — COIN LONG|SHORT, trigger ..."
+# (#82, 10 Dec 2026 — coin/direction now AFTER the amount, separated by "—",
+# not before OPENED as in #64's form. The #64 pattern needs COIN DIR before
+# OPENED, so this form matched nothing and the sync kept ABORTing on the
+# equity guard). Amount is on the same line, right after TP|SL.
+for m in re.finditer(r'TRADE #(\d+)\s+OPENED\s*\+\s*CLOSED\s+(TP|SL)\s+([+-]\$[\d.]+)\s*[—\-–]\s+(\w+)\s+(LONG|SHORT)', text):
+    n = int(m.group(1))
+    if n > max_n and n not in found:
+        found[n] = (n, cur_ver, m.group(4), m.group(5), m.group(2), float(m.group(3).replace("$", "").replace("+", "")), close_date(text, m, n))
 new = [found[k] for k in sorted(found)]
 if new:
     trades.extend(new)
@@ -172,6 +181,11 @@ _close_all = [int(m.group(1)) for m in re.finditer(r'TRADE #(\d+)\s+CLOSED\s+(TP
 # Same "OPENED + CLOSED" verdict form as above (#64) — otherwise the newest
 # closed trade is invisible to the FLAT/OPEN decision.
 _close_all += [int(m.group(1)) for m in re.finditer(r'TRADE #(\d+)\s+\w+\s+(?:LONG|SHORT)\s+OPENED\s*\+\s*CLOSED\s+(?:TP|SL)', text, re.IGNORECASE)]
+# Newest verdict form "TRADE #N OPENED + CLOSED TP|SL" (#82, 10 Dec 2026 —
+# coin/direction after the amount). Without this, the OPENED pattern above
+# would mark #82 as still OPEN and the dashboard would show a phantom
+# open position.
+_close_all += [int(m.group(1)) for m in re.finditer(r'TRADE #(\d+)\s+OPENED\s*\+\s*CLOSED\s+(?:TP|SL)', text, re.IGNORECASE)]
 # Posisi open = trade OPEN bernomor tertinggi yang belum ada CLOSED bernomor >= itu.
 # JANGAN pakai re.search pertama: baris log forward-test menulis trade kronologis
 # #37..#45, jadi CLOSED pertama yang ketemu selalu #37 dan posisi tak pernah jadi FLAT.
@@ -220,7 +234,7 @@ meta["openPosition"] = op
 # 7 Dec line (until 22:55 WIB) long after that cooldown had ended — the
 # dashboard kept carrying a phantom cooldown. (Fix 9 Dec 2026.)
 _cd_stmts = []
-for _m in re.finditer(r'M4 COOLDOWN (?:STARTS[^\n]{0,80}?until|ACTIVE until|ACTIVE \d{2}:\d{2}[–\-])\s*(\d{2}:\d{2})\s*WIB', text):
+for _m in re.finditer(r'M4 COOLDOWN (?:STARTS[^\n]{0,80}?until|RE-ARMED[^\n]{0,40}?until|ACTIVE until|ACTIVE \d{2}:\d{2}[–\-])\s*(\d{2}:\d{2})\s*WIB', text):
     _cd_stmts.append((_m.start(), _m.group(1)))
 for _m in re.finditer(r'M4 COOLDOWN (?:ENDED|EXPIRED)[^\n]{0,40}?(\d{2}:\d{2})\s*WIB', text):
     _cd_stmts.append((_m.start(), None))
