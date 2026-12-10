@@ -1,6 +1,7 @@
 {
- "updatedAt": "2026-12-10T12:41:27+07:00",
- "updatedLabel": "10 Dec 2026, 12:41 WIB",
- "status": "OPEN #80 ENA SHORT",
- "openPosition": null
+ "updatedAt": "2026-12-10T12:56:27+07:00",
+ "updatedLabel": "10 Dec 2026, 12:56 WIB",
+ "status": "FLAT",
+ "openPosition": null,
+ "cooldownUntil": "15:25 WIB"
 }
