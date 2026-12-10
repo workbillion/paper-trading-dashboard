@@ -1,6 +1,6 @@
 {
- "updatedAt": "2026-12-10T16:28:13+07:00",
- "updatedLabel": "10 Dec 2026, 16:28 WIB",
+ "updatedAt": "2026-12-10T19:26:30+07:00",
+ "updatedLabel": "10 Dec 2026, 19:26 WIB",
  "equity": 116.5,
  "peak": 146.5,
  "target": 500,
@@ -833,7 +833,7 @@
  },
  "status": "FLAT",
  "openPosition": null,
- "cooldownUntil": "19:05 WIB",
+ "cooldownUntil": "",
  "deadline": "30 Des 2026 08:26 WIB",
  "marketSnapshot": {
   "BTC": {
