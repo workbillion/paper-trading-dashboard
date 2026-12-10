@@ -109,6 +109,21 @@ for m in re.finditer(r'TRADE #(\d+)\s+CLOSED\s+(TP|SL)\s+([+-]\$[\d.]+)\s+on the
             _now = datetime.now(WIB)
             _d = _now.strftime("%Y-%m-%d") if (_hh, _mm) <= (_now.hour, _now.minute) else (_now - timedelta(days=1)).strftime("%Y-%m-%d")
             found[n] = (n, cur_ver, cd.group(1), cd.group(2), m.group(2), float(m.group(3).replace("$", "").replace("+", "")), _d)
+# Newest verdict format "TRADE #N CLOSED SL — COIN LONG: trigger ..."
+# (#81, 10 Dec 2026 — amount no longer follows the TP/SL token; it sits
+# ~600 chars later as "SL HIT (...), -$3" at the end of the close-candle
+# line, after "(risk $3 / reward +$6)" which must NOT be mistaken for it.
+# Coin/direction come from the verdict itself; amount from the SL/TP HIT
+# marker on the same line). Without this, #81's SL close was never parsed
+# and the sync kept ABORTing on the equity guard.
+for m in re.finditer(r'TRADE #(\d+)\s+CLOSED\s+(TP|SL)\s+[—\-–]\s+(\w+)\s+(LONG|SHORT)\s*:', text):
+    n = int(m.group(1))
+    if n > max_n and n not in found:
+        _line_end = text.find('\n', m.start())
+        _line = text[m.start():_line_end if _line_end != -1 else m.start() + 3000]
+        _amt = re.search(rf'{m.group(2)} HIT[^$\n]{{0,80}}?([+-]\$[\d.]+)', _line)
+        if _amt:
+            found[n] = (n, cur_ver, m.group(3), m.group(4), m.group(2), float(_amt.group(1).replace("$", "").replace("+", "")), close_date(text, m, n))
 new = [found[k] for k in sorted(found)]
 if new:
     trades.extend(new)

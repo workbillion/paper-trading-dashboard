@@ -1,7 +1,7 @@
 {
- "updatedAt": "2026-12-10T16:11:28+07:00",
- "updatedLabel": "10 Dec 2026, 16:11 WIB",
- "equity": 119.5,
+ "updatedAt": "2026-12-10T16:28:13+07:00",
+ "updatedLabel": "10 Dec 2026, 16:28 WIB",
+ "equity": 116.5,
  "peak": 146.5,
  "target": 500,
  "start": 100.0,
@@ -805,10 +805,20 @@
    "pnl": -3.0,
    "eq": 119.5,
    "date": "2026-12-10"
+  },
+  {
+   "n": 81,
+   "v": "v5",
+   "coin": "DOGE",
+   "dir": "LONG",
+   "result": "SL",
+   "pnl": -3.0,
+   "eq": 116.5,
+   "date": "2026-12-10"
   }
  ],
  "wins": 29,
- "losses": 51,
+ "losses": 52,
  "avgWin": 5.95,
  "avgLoss": -3.0,
  "v6": {
@@ -818,12 +828,12 @@
  },
  "v5": {
   "w": 21,
-  "l": 37,
-  "ev": 0.26
+  "l": 38,
+  "ev": 0.2
  },
- "status": "OPEN #81 DOGE LONG",
+ "status": "FLAT",
  "openPosition": null,
- "cooldownUntil": "",
+ "cooldownUntil": "19:05 WIB",
  "deadline": "30 Des 2026 08:26 WIB",
  "marketSnapshot": {
   "BTC": {
