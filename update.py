@@ -27,8 +27,9 @@ def close_date(text, m, n):
     tm = re.search(r'(\d{2}):(\d{2}) candle', seg)
     if not tm:
         seg2 = text[m.end():m.end() + 3000]
-        tm = (re.search(rf'TRADE #{n}\s+CLOSED[^\n]{{0,200}}?(?:TP|SL) hit (?:on the )?(\d{{2}}):(\d{{2}})', seg2)
-              or re.search(rf'TRADE #{n}\s+CLOSED[^\n]{{0,200}}?(\d{{2}}):(\d{{2}}) candle', seg2))
+        tm = (re.search(rf'TRADE #{n}\s+CLOSED[^\n]{{0,200}}?(?:TP|SL) hit (?:on the )?(\d{{2}}):(\d{{2}})', seg2, re.IGNORECASE)
+              or re.search(rf'TRADE #{n}\s+CLOSED[^\n]{{0,200}}?(\d{{2}}):(\d{{2}}) candle', seg2)
+              or re.search(rf'TRADE #{n}\s+CLOSED[^\n]{{0,200}}?candle (\d{{2}}):(\d{{2}})', seg2))
     if tm:
         hh, mm = int(tm.group(1)), int(tm.group(2))
         if (hh, mm) > (now.hour, now.minute):
@@ -43,7 +44,7 @@ text = open(TRACKER).read()
 # Current strategy version from the NEWEST scan header (tracker is newest-first),
 # so a newly closed trade is tagged with the strategy that actually traded it
 # (v5 segment 2 after the 1 Dec 2026 revert — NOT hardcoded v6).
-_cur = re.search(r'STRATEGY (v\d+)', text)
+_cur = re.search(r'STRATEGY (Hybrid-3R|v\d+)', text)
 cur_ver = _cur.group(1) if _cur else "v6"
 found = {}
 for m in re.finditer(r'TRADE #(\d+)\s+CLOSED\s+(TP|SL)\s+([+-]\$[\d.]+)\s*\((\w+)\s+(LONG|SHORT)', text):
@@ -133,6 +134,20 @@ for m in re.finditer(r'TRADE #(\d+)\s+OPENED\s*\+\s*CLOSED\s+(TP|SL)\s+([+-]\$[\
     n = int(m.group(1))
     if n > max_n and n not in found:
         found[n] = (n, cur_ver, m.group(4), m.group(5), m.group(2), float(m.group(3).replace("$", "").replace("+", "")), close_date(text, m, n))
+# Newest verdict format "TRADE #N CLOSED TP|SL ±$X: TP|SL HIT on entry candle
+# HH:MM (...)" (#86, 11 Dec 2026, first Hybrid-3R trade — amount right after
+# TP|SL then a colon, no coin/direction anywhere on the close line; coin+
+# direction recovered from the "TRADE #N OPEN (...): COIN LONG|SHORT" line).
+# Without this, #86's SL close was never parsed and the sync kept ABORTing
+# on the equity guard.
+for m in re.finditer(r'TRADE #(\d+)\s+CLOSED\s+(TP|SL)\s+([+-]\$[\d.]+)\s*:', text):
+    n = int(m.group(1))
+    if n > max_n and n not in found:
+        cd = (re.search(rf'TRADE #{n}\s+OPEN\b[^\n]{{0,80}}?(\w+)\s+(LONG|SHORT)', text)
+              or re.search(rf'TRADE #{n}\s+OPENED\b[^\n]{{0,80}}?(\w+)\s+(LONG|SHORT)', text)
+              or re.search(rf'POST-MORTEM #{n}\s+\((\w+)\s+(LONG|SHORT)', text))
+        if cd:
+            found[n] = (n, cur_ver, cd.group(1), cd.group(2), m.group(2), float(m.group(3).replace("$", "").replace("+", "")), close_date(text, m, n))
 new = [found[k] for k in sorted(found)]
 if new:
     trades.extend(new)
