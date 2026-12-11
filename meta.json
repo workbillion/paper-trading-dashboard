@@ -1,6 +1,7 @@
 {
- "updatedAt": "2026-12-12T01:11:31+07:00",
- "updatedLabel": "12 Dec 2026, 01:11 WIB",
- "status": "OPEN #88 LINK SHORT",
- "openPosition": null
+ "updatedAt": "2026-12-12T01:56:30+07:00",
+ "updatedLabel": "12 Dec 2026, 01:56 WIB",
+ "status": "FLAT",
+ "openPosition": null,
+ "cooldownUntil": "04:30 WIB"
 }
