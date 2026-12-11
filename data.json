@@ -1,7 +1,7 @@
 {
- "updatedAt": "2026-12-11T07:41:28+07:00",
- "updatedLabel": "11 Dec 2026, 07:41 WIB",
- "equity": 110.5,
+ "updatedAt": "2026-12-11T07:56:32+07:00",
+ "updatedLabel": "11 Dec 2026, 07:56 WIB",
+ "equity": 107.5,
  "peak": 146.5,
  "target": 500,
  "start": 100.0,
@@ -835,10 +835,20 @@
    "pnl": -3.0,
    "eq": 110.5,
    "date": "2026-12-11"
+  },
+  {
+   "n": 84,
+   "v": "v5",
+   "coin": "XRP",
+   "dir": "LONG",
+   "result": "SL",
+   "pnl": -3.0,
+   "eq": 107.5,
+   "date": "2026-12-11"
   }
  ],
  "wins": 29,
- "losses": 54,
+ "losses": 55,
  "avgWin": 5.95,
  "avgLoss": -3.0,
  "v6": {
@@ -848,20 +858,12 @@
  },
  "v5": {
   "w": 21,
-  "l": 40,
-  "ev": 0.1
+  "l": 41,
+  "ev": 0.05
  },
- "status": "OPEN #84 XRP LONG",
- "openPosition": {
-  "n": 84,
-  "coin": "XRP",
-  "dir": "LONG",
-  "entry": 0.7791,
-  "sl": 0.776763,
-  "tp": 0.783775,
-  "openedAt": ""
- },
- "cooldownUntil": "",
+ "status": "FLAT",
+ "openPosition": null,
+ "cooldownUntil": "10:30 WIB",
  "deadline": "30 Des 2026 08:26 WIB",
  "marketSnapshot": {
   "BTC": {
