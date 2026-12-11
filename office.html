@@ -1121,6 +1121,10 @@ const fundBoard = screen(11, 2.4, 1400, 300);
 fundBoard.position.set(0, 3.4, 8.5);
 scene.add(fundBoard);
 screens.fund_board = fundBoard;
+const etaBoard = screen(11, 1.0, 1400, 128);
+etaBoard.position.set(0, 5.22, 8.5);
+scene.add(etaBoard);
+screens.eta_board = etaBoard;
 [-5, 5].forEach(px => {
   const pole = new THREE.Mesh(new THREE.BoxGeometry(0.12, 2.2, 0.12), MAT.bezel);
   pole.position.set(px, 1.1, 8.5); pole.castShadow = true;
@@ -1790,11 +1794,51 @@ function paintFundBoard(s, f) {
   ctx.textAlign = 'left';
   tex.needsUpdate = true;
 }
+function paintEtaBoard(s, f) {
+  const { ctx, canvas, tex } = s.userData, W = canvas.width, H = canvas.height;
+  ctx.fillStyle = '#0e1319'; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = '#0ecb81'; ctx.fillRect(0, 0, W, 8);
+  ctx.textBaseline = 'middle'; ctx.textAlign = 'center';
+  const STEP = 100000000;
+  const total = f.total || 0;
+  const target = (Math.floor(total / STEP) + 1) * STEP;
+  const start = new Date(2026, 10, 28);
+  const deadline = new Date(2027, 1, 28);
+  const now = new Date();
+  const elapsed = Math.max(1, Math.floor((now - start) / 86400000));
+  const pace = total / elapsed;
+  const remaining = target - total;
+  const dec = n => n.toFixed(1).replace('.', ',');
+  let line1, line2;
+  if (pace > 0) {
+    const days = remaining / pace;
+    line1 = 'MENUJU ' + fmtIDR(target) + ': \u00b1' + Math.round(days).toLocaleString('id-ID') + ' HARI \u00b7 ' +
+      Math.round(days / 7).toLocaleString('id-ID') + ' MINGGU \u00b7 ' + dec(days / 30.44) + ' BULAN \u00b7 ' + dec(days / 365.25) + ' TAHUN';
+    const dlDays = Math.max(1, Math.ceil((deadline - now) / 86400000));
+    line2 = 'Kecepatan sekarang ' + fmtIDR(Math.round(pace)) + '/hari sejak 28 Nov 2026 \u00b7 perlu ' +
+      fmtIDR(Math.round(remaining / dlDays)) + '/hari untuk tembus 28 Feb 2027';
+  } else {
+    line1 = 'MENUJU ' + fmtIDR(target) + ': BELUM MULAI';
+    line2 = 'Countdown jalan begitu pendapatan pertama masuk';
+  }
+  let size = 54;
+  ctx.font = '700 ' + size + 'px system-ui, sans-serif';
+  while (ctx.measureText(line1).width > W - 64 && size > 28) {
+    size -= 2;
+    ctx.font = '700 ' + size + 'px system-ui, sans-serif';
+  }
+  ctx.fillStyle = '#e6e9ec';
+  ctx.fillText(line1, W / 2, 48);
+  ctx.fillStyle = '#8a94a3'; ctx.font = '500 30px system-ui, sans-serif';
+  ctx.fillText(line2, W / 2, 102);
+  tex.needsUpdate = true;
+}
 function paintAll(tradeData, live, fundD, lpD) {
   const f = Object.assign({}, SNAPSHOT.fund, fundD || {});
   const d = Object.assign({}, SNAPSHOT.trade, tradeData || {});
   const m = Object.assign({}, SNAPSHOT.lp, lpD || {});
   paintFundBoard(screens.fund_board, f);
+  paintEtaBoard(screens.eta_board, f);
   const chip = document.getElementById('fundTotal');
   if (chip) chip.textContent = fmtIDR(f.total);
   const chipT = document.getElementById('fundTarget');
