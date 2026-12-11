@@ -1807,20 +1807,14 @@ function paintEtaBoard(s, f) {
   const now = new Date();
   const elapsed = Math.max(1, Math.floor((now - start) / 86400000));
   const pace = total / elapsed;
-  const remaining = target - total;
   const dec = n => n.toFixed(1).replace('.', ',');
-  let line1, line2;
-  if (pace > 0) {
-    const days = remaining / pace;
-    line1 = 'MENUJU ' + fmtIDR(target) + ': \u00b1' + Math.round(days).toLocaleString('id-ID') + ' HARI \u00b7 ' +
-      Math.round(days / 7).toLocaleString('id-ID') + ' MINGGU \u00b7 ' + dec(days / 30.44) + ' BULAN \u00b7 ' + dec(days / 365.25) + ' TAHUN';
-    const dlDays = Math.max(1, Math.ceil((deadline - now) / 86400000));
-    line2 = 'Kecepatan sekarang ' + fmtIDR(Math.round(pace)) + '/hari sejak 28 Nov 2026 \u00b7 perlu ' +
-      fmtIDR(Math.round(remaining / dlDays)) + '/hari untuk tembus 28 Feb 2027';
-  } else {
-    line1 = 'MENUJU ' + fmtIDR(target) + ': BELUM MULAI';
-    line2 = 'Countdown jalan begitu pendapatan pertama masuk';
-  }
+  const years = elapsed / 365.25;
+  const yearTxt = (years < 1 ? years.toFixed(2) : years.toFixed(1)).replace('.', ',');
+  const line1 = fmtIDR(total) + ' TERKUMPUL DALAM ' + elapsed + ' HARI \u00b7 ' +
+    dec(elapsed / 7) + ' MINGGU \u00b7 ' + dec(elapsed / 30.44) + ' BULAN \u00b7 ' + yearTxt + ' TAHUN';
+  const dlDays = Math.max(0, Math.ceil((deadline - now) / 86400000));
+  const line2 = 'Mulai 28 Nov 2026 \u00b7 rata-rata ' + fmtIDR(Math.round(pace)) + '/hari \u00b7 target ' +
+    fmtIDR(target) + ' pada 28 Feb 2027, ' + dlDays + ' hari lagi';
   let size = 54;
   ctx.font = '700 ' + size + 'px system-ui, sans-serif';
   while (ctx.measureText(line1).width > W - 64 && size > 28) {
