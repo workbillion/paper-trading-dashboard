@@ -1,6 +1,14 @@
 {
- "updatedAt": "2026-12-11T07:26:29+07:00",
- "updatedLabel": "11 Dec 2026, 07:26 WIB",
- "status": "FLAT",
- "openPosition": null
+ "updatedAt": "2026-12-11T07:41:28+07:00",
+ "updatedLabel": "11 Dec 2026, 07:41 WIB",
+ "status": "OPEN #84 XRP LONG",
+ "openPosition": {
+  "n": 84,
+  "coin": "XRP",
+  "dir": "LONG",
+  "entry": 0.7791,
+  "sl": 0.776763,
+  "tp": 0.783775,
+  "openedAt": ""
+ }
 }

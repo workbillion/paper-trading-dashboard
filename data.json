@@ -1,6 +1,6 @@
 {
- "updatedAt": "2026-12-11T07:26:29+07:00",
- "updatedLabel": "11 Dec 2026, 07:26 WIB",
+ "updatedAt": "2026-12-11T07:41:28+07:00",
+ "updatedLabel": "11 Dec 2026, 07:41 WIB",
  "equity": 110.5,
  "peak": 146.5,
  "target": 500,
@@ -851,8 +851,16 @@
   "l": 40,
   "ev": 0.1
  },
- "status": "FLAT",
- "openPosition": null,
+ "status": "OPEN #84 XRP LONG",
+ "openPosition": {
+  "n": 84,
+  "coin": "XRP",
+  "dir": "LONG",
+  "entry": 0.7791,
+  "sl": 0.776763,
+  "tp": 0.783775,
+  "openedAt": ""
+ },
  "cooldownUntil": "",
  "deadline": "30 Des 2026 08:26 WIB",
  "marketSnapshot": {
