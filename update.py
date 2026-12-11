@@ -148,6 +148,20 @@ for m in re.finditer(r'TRADE #(\d+)\s+CLOSED\s+(TP|SL)\s+([+-]\$[\d.]+)\s*:', te
               or re.search(rf'POST-MORTEM #{n}\s+\((\w+)\s+(LONG|SHORT)', text))
         if cd:
             found[n] = (n, cur_ver, cd.group(1), cd.group(2), m.group(2), float(m.group(3).replace("$", "").replace("+", "")), close_date(text, m, n))
+# Newest verdict format "TRADE #N CLOSED TP|SL SIDE|BEAR|BULL COIN LONG|SHORT:
+# trigger ... PNL ±$X, equity $Y" (#87, 11 Dec 2026 — Hybrid-3R regime word
+# between TP|SL and coin, amount later on the line as "PNL -$3"). Without
+# this, #87's SL close was never parsed; worse, the equity guard read the
+# stale $101.50 from the 21:23 PNL report line prepended above the 21:41
+# scan, so the sync pushed a dashboard missing #87 instead of aborting.
+for m in re.finditer(r'TRADE #(\d+)\s+CLOSED\s+(TP|SL)\s+(?:SIDE|BEAR|BULL)\s+(\w+)\s+(LONG|SHORT)\s*:', text):
+    n = int(m.group(1))
+    if n > max_n and n not in found:
+        _line_end = text.find('\n', m.start())
+        _line = text[m.start():_line_end if _line_end != -1 else m.start() + 3000]
+        _amt = re.search(r'PNL\s+([+-]\$[\d.]+)', _line)
+        if _amt:
+            found[n] = (n, cur_ver, m.group(3), m.group(4), m.group(2), float(_amt.group(1).replace("$", "").replace("+", "")), close_date(text, m, n))
 new = [found[k] for k in sorted(found)]
 if new:
     trades.extend(new)
@@ -175,6 +189,14 @@ if m:
     tracker_eq = float(m.group(2) if m.group(2) else m.group(1))
 else:
     tracker_eq = None
+# The 4-hour PNL report line is prepended ABOVE newer scan entries, so the
+# first "equity $" in the file can be stale (21:23 report $101.50 above the
+# 21:41 scan closing #87 at $98.50 — guard passed and pushed wrong data).
+# The scan's "Overall challenge: N trades closed, ..., equity $X" line is
+# written by the monitor itself at each scan; prefer its first occurrence.
+_oc = re.search(r'Overall challenge:\s*\d+ trades closed,[^\n]{0,80}?equity \$(\d+(?:\.\d+)?)', text, re.IGNORECASE)
+if _oc:
+    tracker_eq = float(_oc.group(1))
 print(f"trades={len(trades)} new={len(new)} computed_equity=${eq:.2f} tracker_equity=${tracker_eq}")
 if tracker_eq is not None and abs(eq - tracker_eq) > 0.005:
     print(f"ABORT: computed equity ${eq:.2f} != tracker ${tracker_eq:.2f} — not pushing")
