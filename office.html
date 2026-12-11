@@ -61,7 +61,7 @@ background:#0b0e11;text-align:center;padding:20px}
   <button class="btn vid" data-room="video">3 · Zupin Media Monetisasi</button>
   <button class="btn" id="btn2d">2D Trade ↗</button>
   <button class="btn" id="btnMeme">Journal LP ↗</button>
-  <div id="fundChip">FUND RAISING · <b id="fundTotal">Rp 0</b><span id="fundTarget"></span></div>
+  <div id="fundChip">FUNDRAISING · <b id="fundTotal">Rp 0</b><span id="fundTarget"></span></div>
   <div id="clock"><span class="live-dot"></span>WIB <b id="clockTime">--:--:--</b></div>
 </div>
 <div id="hint">Drag untuk memutar &nbsp;·&nbsp; Scroll untuk zoom &nbsp;·&nbsp; Klik lantai ruangan untuk masuk</div>
@@ -1116,7 +1116,7 @@ Object.entries(ROOMS).forEach(([room, info]) => {
   plant(x - 5.1, -8.2); plant(x + 5.1, 2.2);
 });
 
-/* ---------- FUND RAISING BOARD (lobby) ---------- */
+/* ---------- FUNDRAISING BOARD (lobby) ---------- */
 const fundBoard = screen(11, 2.4, 1400, 300);
 fundBoard.position.set(0, 3.4, 8.5);
 scene.add(fundBoard);
@@ -1753,7 +1753,7 @@ function paintFundBoard(s, f) {
   ctx.fillStyle = '#f0b90b'; ctx.fillRect(0, 0, W, 10);
   ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
   ctx.fillStyle = '#e6e9ec'; ctx.font = '700 62px system-ui, sans-serif';
-  ctx.fillText('FUND RAISING', 36, 62);
+  ctx.fillText('FUNDRAISING', 36, 62);
   ctx.textAlign = 'right';
   ctx.fillStyle = f.total > 0 ? '#0ecb81' : '#8a94a3';
   ctx.font = '700 72px system-ui, sans-serif';
