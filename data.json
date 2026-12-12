@@ -1,7 +1,7 @@
 {
- "updatedAt": "2026-12-12T08:56:26+07:00",
- "updatedLabel": "12 Dec 2026, 08:56 WIB",
- "equity": 95.5,
+ "updatedAt": "2026-12-12T09:56:57+07:00",
+ "updatedLabel": "12 Dec 2026, 09:56 WIB",
+ "equity": 92.5,
  "peak": 146.5,
  "target": 500,
  "start": 100.0,
@@ -885,10 +885,20 @@
    "pnl": -3.0,
    "eq": 95.5,
    "date": "2026-12-12"
+  },
+  {
+   "n": 89,
+   "v": "Hybrid-3R",
+   "coin": "ENA",
+   "dir": "SHORT",
+   "result": "SL",
+   "pnl": -3.0,
+   "eq": 92.5,
+   "date": "2026-12-12"
   }
  ],
  "wins": 29,
- "losses": 59,
+ "losses": 60,
  "avgWin": 5.95,
  "avgLoss": -3.0,
  "v6": {
@@ -901,9 +911,9 @@
   "l": 42,
   "ev": 0.0
  },
- "status": "OPEN #89 ENA SHORT",
+ "status": "FLAT",
  "openPosition": null,
- "cooldownUntil": "",
+ "cooldownUntil": "12:30 WIB",
  "deadline": "30 Des 2026 08:26 WIB",
  "marketSnapshot": {
   "BTC": {
