@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Leaderboard Turnamen Picsart Creator — zupin.tech</title>
+<meta name="description" content="Leaderboard turnamen Picsart Creator: race menuju $1.000 pertama dan seterusnya.">
+<style>
+  :root{
+    --bg:#262626; --panel:#1c1c1c; --panel2:#222; --line:#3a3a3a;
+    --green:#a6e34d; --green-dim:#7fb83a; --text:#f2f2f2; --muted:#a9a9a9;
+    --blue:#5ea8e6; --gold:#ffd94d; --silver:#cfd6dd; --bronze:#e0a06a;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;min-height:100vh;padding:28px 18px 40px}
+  .wrap{max-width:1080px;margin:0 auto}
+  header{text-align:center;margin-bottom:26px}
+  header h1{font-size:clamp(26px,4.5vw,40px);font-weight:800;letter-spacing:.5px}
+  header h1 .accent{color:var(--green)}
+  header p{color:var(--muted);margin-top:6px;font-size:15px}
+  .updated{color:#777;font-size:12px;margin-top:8px}
+  .layout{display:grid;grid-template-columns:320px 1fr;gap:18px;align-items:start}
+  @media(max-width:820px){.layout{grid-template-columns:1fr}}
+  /* Champion card */
+  .champion{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:26px 22px 22px;text-align:center;position:relative;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+  .rank-badge{position:absolute;top:14px;left:14px;width:34px;height:34px;border-radius:50%;background:var(--green);color:#16210a;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:17px}
+  .crown{width:74px;margin:2px auto 4px;display:block}
+  .avatar{width:112px;height:112px;border-radius:50%;background:#111;border:3px solid var(--green);margin:6px auto 12px;display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:800;color:var(--green)}
+  .champion .name{font-size:26px;font-weight:800;color:var(--green)}
+  .champion .ig{color:var(--muted);font-size:14px;margin-top:2px}
+  .champion .ig a{color:var(--muted);text-decoration:none}
+  .champion .ig a:hover{color:var(--green)}
+  .champion .rows{margin:18px 0 4px;text-align:left}
+  .champion .row{display:flex;justify-content:space-between;padding:9px 2px;border-bottom:1px solid var(--line);font-size:15px}
+  .champion .row span:first-child{color:var(--muted)}
+  .champion .row span:last-child{font-weight:700}
+  .total-pill{display:inline-block;background:var(--green);color:#16210a;font-weight:800;font-size:24px;border-radius:999px;padding:8px 26px;margin-top:16px}
+  .total-label{font-size:11px;letter-spacing:2px;color:var(--muted);margin-top:14px}
+  /* Table */
+  .board{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+  .board-head{display:grid;grid-template-columns:64px 1fr 130px;gap:10px;background:var(--green);color:#16210a;font-weight:800;font-size:13px;letter-spacing:1px;padding:12px 18px;text-transform:uppercase}
+  .entry{display:grid;grid-template-columns:64px 1fr 130px;gap:10px;align-items:center;padding:16px 18px;border-bottom:1px solid var(--line)}
+  .entry:last-child{border-bottom:none}
+  .place{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;background:#333;color:#ddd}
+  .place.p2{background:var(--silver);color:#222}
+  .place.p3{background:var(--bronze);color:#2a1a0c}
+  .who .name{font-size:18px;font-weight:700;color:var(--green)}
+  .who .ig{font-size:13px;color:var(--muted)}
+  .who .ig a{color:var(--muted);text-decoration:none}
+  .who .ig a:hover{color:var(--green)}
+  .amount{text-align:right;font-size:20px;font-weight:800;color:var(--blue)}
+  .amount small{display:block;font-size:11px;color:var(--muted);font-weight:600;letter-spacing:1px}
+  .progress{grid-column:2/4;margin-top:4px}
+  .bar{height:12px;background:#111;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+  .bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--green-dim),var(--green));border-radius:999px;transition:width .8s ease}
+  .bar-label{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:5px}
+  .bar-label b{color:var(--text)}
+  .level{display:inline-block;background:#2e3d1e;color:var(--green);border:1px solid var(--green-dim);font-size:11px;font-weight:700;border-radius:999px;padding:2px 10px;margin-left:8px;vertical-align:2px}
+  .champion .progress{margin-top:16px;text-align:left}
+  .empty{padding:34px 18px;text-align:center;color:var(--muted);font-size:15px}
+  footer{text-align:center;color:#777;font-size:12px;margin-top:26px}
+  footer a{color:#999}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1 id="title">Leaderboard <span class="accent">Turnamen</span></h1>
+    <p id="subtitle"></p>
+    <div class="updated" id="updated"></div>
+  </header>
+  <div class="layout">
+    <section class="champion" id="champion"></section>
+    <section class="board">
+      <div class="board-head"><div>Rank</div><div>Nama</div><div style="text-align:right">Pencapaian</div></div>
+      <div id="rows"></div>
+    </section>
+  </div>
+  <footer>Turnamen Picsart Creator &middot; <a href="https://zupin.tech">zupin.tech</a></footer>
+</div>
+<script>
+const FALLBACK = {"title":"Turnamen Picsart Creator","subtitle":"Race menuju $1.000 pertama, lalu $1.000 berikutnya. Siapa paling cepat?","updated_at":"2026-12-12","participants":[{"name":"Teguh","instagram":"teguhproduktif","amount":52}]};
+
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function fmt(n){return "$"+Number(n||0).toLocaleString("en-US",{maximumFractionDigits:2})}
+function milestone(amount){
+  const a=Math.max(0,Number(amount)||0);
+  const level=Math.floor(a/1000)+1;
+  const target=level*1000;
+  const within=a-(level-1)*1000;
+  return {level,target,within,pct:Math.min(100,within/10)};
+}
+function barHtml(p){
+  const m=milestone(p.amount);
+  return '<div class="progress"><div class="bar"><i style="width:'+m.pct.toFixed(1)+'%"></i></div>'
+    +'<div class="bar-label"><span><b>'+fmt(p.amount)+'</b> dari '+fmt(m.target)+'</span>'
+    +'<span>'+m.pct.toFixed(1).replace(".",",")+'% &middot; kurang '+fmt(m.target-Number(p.amount||0))+'</span></div></div>';
+}
+function igHtml(p){
+  if(!p.instagram) return "";
+  const handle=String(p.instagram).replace(/^@/,"");
+  return '<div class="ig"><a href="https://instagram.com/'+esc(handle)+'" target="_blank" rel="noopener">@'+esc(handle)+'</a></div>';
+}
+function render(data){
+  document.getElementById("title").innerHTML="Leaderboard <span class=\"accent\">"+esc(data.title||"Turnamen")+"</span>";
+  document.getElementById("subtitle").textContent=data.subtitle||"";
+  if(data.updated_at){
+    const d=new Date(data.updated_at+"T00:00:00");
+    document.getElementById("updated").textContent="Terakhir diperbarui "+d.toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"});
+  }
+  const list=(data.participants||[]).slice().sort((a,b)=>(Number(b.amount)||0)-(Number(a.amount)||0));
+  const champ=document.getElementById("champion");
+  const rows=document.getElementById("rows");
+  if(!list.length){
+    champ.innerHTML='<div class="empty">Belum ada peserta.</div>';
+    rows.innerHTML='<div class="empty">Leaderboard akan terisi begitu peserta pertama masuk.</div>';
+    return;
+  }
+  const top=list[0], m=milestone(top.amount);
+  const initial=esc((top.name||"?").trim().charAt(0).toUpperCase()||"?");
+  champ.innerHTML=
+    '<div class="rank-badge">1</div>'
+    +'<svg class="crown" viewBox="0 0 100 56" aria-hidden="true"><path d="M6 48 L14 14 L34 34 L50 8 L66 34 L86 14 L94 48 Z" fill="#a6e34d"/><circle cx="14" cy="10" r="5" fill="#a6e34d"/><circle cx="50" cy="5" r="5" fill="#a6e34d"/><circle cx="86" cy="10" r="5" fill="#a6e34d"/><rect x="6" y="48" width="88" height="6" rx="3" fill="#a6e34d"/></svg>'
+    +'<div class="avatar">'+initial+'</div>'
+    +'<div class="name">'+esc(top.name)+'<span class="level">Level '+m.level+'</span></div>'
+    +igHtml(top)
+    +'<div class="rows">'
+    +'<div class="row"><span>Pencapaian</span><span>'+fmt(top.amount)+'</span></div>'
+    +'<div class="row"><span>Target berikutnya</span><span>'+fmt(m.target)+'</span></div>'
+    +'<div class="row"><span>Kurang</span><span>'+fmt(m.target-Number(top.amount||0))+'</span></div>'
+    +'</div>'
+    +barHtml(top)
+    +'<div class="total-label">TOTAL</div><div class="total-pill">'+fmt(top.amount)+'</div>';
+  if(list.length===1){
+    rows.innerHTML='<div class="empty">Baru satu peserta di papan. Peserta berikutnya akan muncul di sini.</div>';
+    return;
+  }
+  rows.innerHTML=list.slice(1).map(function(p,i){
+    const rank=i+2, mm=milestone(p.amount);
+    return '<div class="entry">'
+      +'<div class="place'+(rank===2?" p2":rank===3?" p3":"")+'">'+rank+'</div>'
+      +'<div class="who"><div class="name">'+esc(p.name)+'<span class="level">Level '+mm.level+'</span></div>'+igHtml(p)+'</div>'
+      +'<div class="amount">'+fmt(p.amount)+'<small>PENCAPAIAN</small></div>'
+      +barHtml(p)
+      +'</div>';
+  }).join("");
+}
+fetch("data.json?v="+Date.now()).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(render).catch(()=>render(FALLBACK));
+</script>
+</body>
+</html>
