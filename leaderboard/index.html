@@ -182,9 +182,22 @@ function startFireworks(){
     if(champ){const r=champ.getBoundingClientRect();
       setTimeout(function(){burst(r.left+r.width/2,r.top+r.height/2,big?110:55,big?6:4)},120);}
   }
-  let last=0;
+  const SPARK=["#ffffff","#fff3b0","#ffd94d","#a6e34d","#ffb84d"];
+  function emitFuse(){
+    barTips().forEach(function(t){
+      for(let i=0;i<3;i++){
+        const a=Math.random()*Math.PI*2, v=0.6+Math.random()*2.4;
+        parts.push({x:t.x,y:t.y,vx:Math.cos(a)*v+0.7,vy:Math.sin(a)*v-0.9,life:1,
+          decay:0.02+Math.random()*0.03,r:0.8+Math.random()*1.5,
+          c:SPARK[(Math.random()*SPARK.length)|0]});
+      }
+      // glowing fuse core
+      parts.push({x:t.x,y:t.y,vx:0,vy:0,life:1,decay:0.09,r:2.6,c:"#ffffff"});
+    });
+  }
   function tick(ts){
     ctx.clearRect(0,0,W,H);
+    emitFuse();
     parts=parts.filter(function(p){return p.life>0});
     parts.forEach(function(p){
       p.x+=p.vx;p.y+=p.vy;p.vy+=0.045;p.vx*=0.985;p.vy*=0.99;p.life-=p.decay;
@@ -197,8 +210,7 @@ function startFireworks(){
     requestAnimationFrame(tick);
   }
   requestAnimationFrame(tick);
-  setTimeout(function(){celebrate(true)},450);
-  setInterval(function(){celebrate(false)},5200);
+  setTimeout(function(){celebrate(false)},450);
   document.addEventListener("click",function(e){burst(e.clientX,e.clientY,60,4.6)});
 }
 function render(data){
