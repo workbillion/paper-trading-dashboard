@@ -1,7 +1,7 @@
 {
- "updatedAt": "2026-12-13T06:41:27+07:00",
- "updatedLabel": "13 Dec 2026, 06:41 WIB",
- "equity": 104.5,
+ "updatedAt": "2026-12-13T10:41:26+07:00",
+ "updatedLabel": "13 Dec 2026, 10:41 WIB",
+ "equity": 110.5,
  "peak": 146.5,
  "target": 500,
  "start": 100.0,
@@ -915,9 +915,19 @@
    "pnl": 6.0,
    "eq": 104.5,
    "date": "2026-12-13"
+  },
+  {
+   "n": 92,
+   "v": "Hybrid-3R",
+   "coin": "XRP",
+   "dir": "LONG",
+   "result": "TP",
+   "pnl": 6.0,
+   "eq": 110.5,
+   "date": "2026-12-13"
   }
  ],
- "wins": 31,
+ "wins": 32,
  "losses": 60,
  "avgWin": 5.95,
  "avgLoss": -3.0,
@@ -931,7 +941,7 @@
   "l": 42,
   "ev": 0.0
  },
- "status": "OPEN #92 XRP LONG",
+ "status": "OPEN #93 DOGE SHORT",
  "openPosition": null,
  "cooldownUntil": "",
  "deadline": "30 Des 2026 08:26 WIB",
