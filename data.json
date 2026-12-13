@@ -1,7 +1,7 @@
 {
- "updatedAt": "2026-12-13T10:41:26+07:00",
- "updatedLabel": "13 Dec 2026, 10:41 WIB",
- "equity": 110.5,
+ "updatedAt": "2026-12-13T12:26:28+07:00",
+ "updatedLabel": "13 Dec 2026, 12:26 WIB",
+ "equity": 107.5,
  "peak": 146.5,
  "target": 500,
  "start": 100.0,
@@ -925,10 +925,20 @@
    "pnl": 6.0,
    "eq": 110.5,
    "date": "2026-12-13"
+  },
+  {
+   "n": 93,
+   "v": "Hybrid-3R",
+   "coin": "DOGE",
+   "dir": "SHORT",
+   "result": "SL",
+   "pnl": -3.0,
+   "eq": 107.5,
+   "date": "2026-12-13"
   }
  ],
  "wins": 32,
- "losses": 60,
+ "losses": 61,
  "avgWin": 5.95,
  "avgLoss": -3.0,
  "v6": {
@@ -941,7 +951,7 @@
   "l": 42,
   "ev": 0.0
  },
- "status": "OPEN #93 DOGE SHORT",
+ "status": "FLAT",
  "openPosition": null,
  "cooldownUntil": "",
  "deadline": "30 Des 2026 08:26 WIB",
