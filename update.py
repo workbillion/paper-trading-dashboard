@@ -178,6 +178,14 @@ for m in re.finditer(r'TRADE #(\d+)\s+(\w+)\s+(LONG|SHORT)\s+(TP|SL)\s+HIT\s+([+
     n = int(m.group(1))
     if n > max_n and n not in found:
         found[n] = (n, cur_ver, m.group(2), m.group(3), m.group(4), float(m.group(5).replace("$", "").replace("+", "")), close_date(text, m, n))
+# Newest verdict format "TRADE #N SIDE|BEAR|BULL COIN LONG|SHORT TP|SL HIT ±$X"
+# (#95, 14 Dec 2026 — regime word between trade number and coin, as in #89,
+# but TP HIT instead of CLOSED TP, as in #94. Without this, #95's TP close
+# was never parsed and the sync kept ABORTing on the equity guard.)
+for m in re.finditer(r'TRADE #(\d+)\s+(?:SIDE|BEAR|BULL)\s+(\w+)\s+(LONG|SHORT)\s+(TP|SL)\s+HIT\s+([+-]\$[\d.]+)', text):
+    n = int(m.group(1))
+    if n > max_n and n not in found:
+        found[n] = (n, cur_ver, m.group(2), m.group(3), m.group(4), float(m.group(5).replace("$", "").replace("+", "")), close_date(text, m, n))
 new = [found[k] for k in sorted(found)]
 if new:
     trades.extend(new)
@@ -247,6 +255,8 @@ _close_all += [int(m.group(1)) for m in re.finditer(r'TRADE #(\d+)\s+(?:SIDE|BEA
 # this the STILL OPEN line for #94 wins and the dashboard shows a phantom
 # open position after the close.
 _close_all += [int(m.group(1)) for m in re.finditer(r'TRADE #(\d+)\s+\w+\s+(?:LONG|SHORT)\s+(?:TP|SL)\s+HIT\b', text, re.IGNORECASE)]
+# "TRADE #N SIDE|BEAR|BULL COIN LONG|SHORT TP|SL HIT" form (#95, 14 Dec 2026).
+_close_all += [int(m.group(1)) for m in re.finditer(r'TRADE #(\d+)\s+(?:SIDE|BEAR|BULL)\s+\w+\s+(?:LONG|SHORT)\s+(?:TP|SL)\s+HIT\b', text, re.IGNORECASE)]
 # Posisi open = trade OPEN bernomor tertinggi yang belum ada CLOSED bernomor >= itu.
 # JANGAN pakai re.search pertama: baris log forward-test menulis trade kronologis
 # #37..#45, jadi CLOSED pertama yang ketemu selalu #37 dan posisi tak pernah jadi FLAT.
