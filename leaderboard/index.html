@@ -102,6 +102,16 @@
   .modal .cancel{background:transparent;border:1px solid var(--line);color:var(--muted);font-weight:700;border-radius:10px;padding:13px 18px;cursor:pointer}
   footer{text-align:center;color:#777;font-size:12px;margin-top:26px}
   footer a{color:#999}
+  .race{background:linear-gradient(180deg,#212121,var(--panel));border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 44px rgba(0,0,0,.45);margin-top:18px;padding:20px 18px 12px}
+  .race h2{font-size:20px;font-weight:800}
+  .race p{color:var(--muted);font-size:13px;margin-top:3px}
+  .race svg{width:100%;height:auto;display:block}
+  .racer-name{font-size:15px;font-weight:800;fill:#f2f2f2;paint-order:stroke;stroke:#1c1c1c;stroke-width:4px}
+  .racer-amt{font-size:12px;font-weight:700;fill:#a6e34d;paint-order:stroke;stroke:#1c1c1c;stroke-width:4px}
+  .mile-label{font-size:13px;font-weight:700;fill:#a9a9a9}
+  @keyframes drive{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+  .drive{animation:drive 1.6s ease-in-out infinite}
+  @media(prefers-reduced-motion:reduce){.drive{animation:none}}
 </style>
 </head>
 <body>
@@ -134,6 +144,7 @@
       <div id="rows"></div>
     </section>
   </div>
+  <section class="race" id="race"></section>
   <footer>Turnamen Picsart Creator &middot; <a href="https://zupin.tech">zupin.tech</a></footer>
 </div>
 <script>
@@ -275,6 +286,63 @@ document.getElementById("modalSave").addEventListener("click",function(){
     })
     .catch(function(){err.textContent="Tidak bisa terhubung ke server. Coba lagi."});
 });
+function racePos(amount){
+  const a=Math.max(0,Number(amount)||0);
+  const within=a%1000===0&&a>0?1000:a%1000;
+  return Math.min(1,Math.log10(within+1)/Math.log10(1001));
+}
+function carSvg(p,idx){
+  let h=0;const str=String(p.name||"?");for(let i=0;i<str.length;i++)h=(h*31+str.charCodeAt(i))>>>0;
+  const pal=PALETTES[h%PALETTES.length];
+  return '<g class="racer" data-pos="'+racePos(p.amount).toFixed(4)+'" data-lane="'+(idx%3)+'">'
+    +'<g class="drive" style="animation-delay:'+(idx*0.23)+'s">'
+    +'<text class="racer-name" x="0" y="-52" text-anchor="middle">'+esc(p.name)+'</text>'
+    +'<text class="racer-amt" x="0" y="-36" text-anchor="middle">'+fmt(p.amount)+'</text>'
+    +'<circle cx="0" cy="-14" r="17" fill="#111" stroke="'+pal[0]+'" stroke-width="2.5"/>'
+    +'<g transform="translate(-15,-29) scale(0.3)">'+avatarSvg(p.name).replace('<svg class="avatar-svg" viewBox="0 0 100 100" role="img" aria-label="Avatar '+esc(str)+'">','').replace(/<\/svg>$/,'')+'</g>'
+    +'<path d="M-30 14 Q-32 2 -18 0 L-10 -8 Q0 -13 12 -8 L20 0 Q32 2 30 14 L26 16 L-26 16 Z" fill="'+pal[0]+'" stroke="'+pal[1]+'" stroke-width="2"/>'
+    +'<circle cx="-17" cy="17" r="7" fill="#141414" stroke="#555" stroke-width="2"/><circle cx="17" cy="17" r="7" fill="#141414" stroke="#555" stroke-width="2"/>'
+    +'<circle cx="-17" cy="17" r="2.6" fill="#cfd6dd"/><circle cx="17" cy="17" r="2.6" fill="#cfd6dd"/>'
+    +'</g></g>';
+}
+function raceHtml(list){
+  const started=list.filter(p=>Number(p.amount)>0).length;
+  const top=list[0];
+  const miles=[0,10,50,100,250,500,1000];
+  let mileSvg="";
+  miles.forEach(function(mv){
+    mileSvg+='<g class="mile" data-pos="'+racePos(mv).toFixed(4)+'"><line x1="0" y1="-16" x2="0" y2="16" stroke="'+(mv===1000?"#ffd94d":"#555")+'" stroke-width="'+(mv===1000?4:2)+'"/>'
+      +'<text class="mile-label" x="0" y="34" text-anchor="middle"'+(mv===1000?' fill="#ffd94d" font-weight="800"':'')+'>'+(mv===0?"START":fmt(mv))+'</text></g>';
+  });
+  const racers=list.map(function(p,i){return carSvg(p,i)}).join("");
+  return '<h2>Lintasan balapan</h2>'
+    +'<p>'+started+' dari '+list.length+' peserta sudah jalan. '+esc(top.name)+' paling depan, target berikutnya '+fmt(milestone(top.amount).target)+'.</p>'
+    +'<svg viewBox="0 0 1000 380" role="img" aria-label="Lintasan balapan menuju target">'
+    +'<path id="trackShadow" d="M60 300 C220 300 240 190 400 190 C560 190 580 300 720 285 C830 273 820 110 940 95" fill="none" stroke="#111" stroke-width="46" stroke-linecap="round"/>'
+    +'<path id="track" d="M60 300 C220 300 240 190 400 190 C560 190 580 300 720 285 C830 273 820 110 940 95" fill="none" stroke="#333" stroke-width="40" stroke-linecap="round"/>'
+    +'<path d="M60 300 C220 300 240 190 400 190 C560 190 580 300 720 285 C830 273 820 110 940 95" fill="none" stroke="#f2f2f2" stroke-width="3" stroke-dasharray="16 14" opacity="0.75"/>'
+    +'<g id="miles">'+mileSvg+'</g><g id="racers">'+racers+'</g>'
+    +'</svg>'
+    +'<p style="text-align:right">Skala dipadatkan supaya posisi awal tetap kelihatan. Pet kamu jadi pembalapnya.</p>';
+}
+function placeRacers(){
+  const track=document.getElementById("track");
+  if(!track)return;
+  const L=track.getTotalLength();
+  document.querySelectorAll("#miles .mile").forEach(function(g){
+    const pt=track.getPointAtLength(parseFloat(g.dataset.pos)*L);
+    g.setAttribute("transform","translate("+pt.x+","+pt.y+")");
+  });
+  const seen={};
+  document.querySelectorAll("#racers .racer").forEach(function(g){
+    const pos=parseFloat(g.dataset.pos);
+    const key=pos.toFixed(3);
+    const stack=seen[key]||0; seen[key]=stack+1;
+    const pt=track.getPointAtLength(pos*L);
+    const lane=(parseInt(g.dataset.lane)-1)*10;
+    g.setAttribute("transform","translate("+(pt.x+stack*14)+","+(pt.y+lane-stack*26)+")");
+  });
+}
 function render(data){
   document.getElementById("title").innerHTML="Leaderboard <span class=\"accent\">"+esc(data.title||"Turnamen")+"</span>";
   document.getElementById("subtitle").textContent=data.subtitle||"";
@@ -290,12 +358,16 @@ function render(data){
     +'<div class="stat"><b>'+fmt(list.length?Math.max.apply(null,list.map(p=>Number(p.amount)||0)):0)+'</b><span>Tertinggi</span></div>';
   const champ=document.getElementById("champion");
   const rows=document.getElementById("rows");
+  const race=document.getElementById("race");
   if(!list.length){
+    race.innerHTML="";
     champ.innerHTML='<div class="empty">Belum ada peserta.</div>';
     rows.innerHTML='<div class="empty">Leaderboard akan terisi begitu peserta pertama masuk.</div>';
     return;
   }
   const top=list[0], m=milestone(top.amount);
+  race.innerHTML=raceHtml(list);
+  placeRacers();
 
   champ.innerHTML=
     '<div class="rank-badge">1</div>'
