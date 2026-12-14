@@ -186,6 +186,22 @@ for m in re.finditer(r'TRADE #(\d+)\s+(?:SIDE|BEAR|BULL)\s+(\w+)\s+(LONG|SHORT)\
     n = int(m.group(1))
     if n > max_n and n not in found:
         found[n] = (n, cur_ver, m.group(2), m.group(3), m.group(4), float(m.group(5).replace("$", "").replace("+", "")), close_date(text, m, n))
+# Newest verdict format "#N SIDE|BEAR|BULL COIN LONG|SHORT (entry ...) TP|SL
+# HIT on HH:MM candle (...), ±$X" and header "1 closed (#N SIDE COIN LONG|SHORT
+# TP|SL ±$X)" (#102, 15 Dec 2026 — no "TRADE" prefix and no "CLOSED" word next
+# to the trade number. Without this, #102's SL close was never parsed and the
+# sync kept ABORTing on the equity guard.)
+for m in re.finditer(r'#(\d+)\s+(?:SIDE|BEAR|BULL)\s+(\w+)\s+(LONG|SHORT)\s+\([^)]*\)\s+(TP|SL)\s+HIT\s+on\s+(\d{2}):(\d{2})\s+candle[^$\n]{0,120}?([+-]\$[\d.]+)', text):
+    n = int(m.group(1))
+    if n > max_n and n not in found:
+        _hh, _mm = int(m.group(5)), int(m.group(6))
+        _now = datetime.now(WIB)
+        _d = _now.strftime("%Y-%m-%d") if (_hh, _mm) <= (_now.hour, _now.minute) else (_now - timedelta(days=1)).strftime("%Y-%m-%d")
+        found[n] = (n, cur_ver, m.group(2), m.group(3), m.group(4), float(m.group(7).replace("$", "").replace("+", "")), _d)
+for m in re.finditer(r'\d+\s+closed\s+\(#(\d+)\s+(?:SIDE|BEAR|BULL)\s+(\w+)\s+(LONG|SHORT)\s+(TP|SL)\s+([+-]\$[\d.]+)\)', text):
+    n = int(m.group(1))
+    if n > max_n and n not in found:
+        found[n] = (n, cur_ver, m.group(2), m.group(3), m.group(4), float(m.group(5).replace("$", "").replace("+", "")), close_date(text, m, n))
 new = [found[k] for k in sorted(found)]
 if new:
     trades.extend(new)
@@ -257,6 +273,12 @@ _close_all += [int(m.group(1)) for m in re.finditer(r'TRADE #(\d+)\s+(?:SIDE|BEA
 _close_all += [int(m.group(1)) for m in re.finditer(r'TRADE #(\d+)\s+\w+\s+(?:LONG|SHORT)\s+(?:TP|SL)\s+HIT\b', text, re.IGNORECASE)]
 # "TRADE #N SIDE|BEAR|BULL COIN LONG|SHORT TP|SL HIT" form (#95, 14 Dec 2026).
 _close_all += [int(m.group(1)) for m in re.finditer(r'TRADE #(\d+)\s+(?:SIDE|BEAR|BULL)\s+\w+\s+(?:LONG|SHORT)\s+(?:TP|SL)\s+HIT\b', text, re.IGNORECASE)]
+# "#N SIDE|BEAR|BULL COIN LONG|SHORT (...) TP|SL HIT on HH:MM candle" and
+# header "1 closed (#N SIDE COIN LONG|SHORT TP|SL ±$X)" forms (#102, 15 Dec
+# 2026) — without these the OPEN line for #102 wins and the dashboard shows a
+# phantom open position after the close.
+_close_all += [int(m.group(1)) for m in re.finditer(r'#(\d+)\s+(?:SIDE|BEAR|BULL)\s+\w+\s+(?:LONG|SHORT)\s+\([^)]*\)\s+(?:TP|SL)\s+HIT\s+on\s+\d{2}:\d{2}\s+candle', text)]
+_close_all += [int(m.group(1)) for m in re.finditer(r'\d+\s+closed\s+\(#(\d+)\s+(?:SIDE|BEAR|BULL)\s+\w+\s+(?:LONG|SHORT)\s+(?:TP|SL)\s+[+-]\$[\d.]+\)', text)]
 # Posisi open = trade OPEN bernomor tertinggi yang belum ada CLOSED bernomor >= itu.
 # JANGAN pakai re.search pertama: baris log forward-test menulis trade kronologis
 # #37..#45, jadi CLOSED pertama yang ketemu selalu #37 dan posisi tak pernah jadi FLAT.

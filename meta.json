@@ -1,6 +1,7 @@
 {
- "updatedAt": "2026-12-15T00:11:27+07:00",
- "updatedLabel": "15 Dec 2026, 00:11 WIB",
- "status": "OPEN #102 XRP LONG",
- "openPosition": null
+ "updatedAt": "2026-12-15T04:27:15+07:00",
+ "updatedLabel": "15 Dec 2026, 04:27 WIB",
+ "status": "FLAT",
+ "openPosition": null,
+ "cooldownUntil": "07:05 WIB"
 }
