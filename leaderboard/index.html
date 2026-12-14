@@ -338,9 +338,9 @@ function placeRacers(){
     const pos=parseFloat(g.dataset.pos);
     const key=pos.toFixed(3);
     const stack=seen[key]||0; seen[key]=stack+1;
-    const pt=track.getPointAtLength(Math.max(0,pos*L+(pos<0.05?stack*52:-stack*52)));
+    const pt=track.getPointAtLength(Math.max(0,pos*L+(pos<0.05?stack*95:-stack*95)));
     const lane=(parseInt(g.dataset.lane)-1)*10;
-    g.setAttribute("transform","translate("+pt.x+","+(pt.y+lane-stack*8)+")");
+    g.setAttribute("transform","translate("+pt.x+","+(pt.y+lane-(stack%2)*34)+")");
   });
 }
 function render(data){
