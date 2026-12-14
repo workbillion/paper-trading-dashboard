@@ -39,25 +39,6 @@
   .racer{cursor:pointer}
   #raceLabels{pointer-events:none}
   .racer:hover{filter:brightness(1.25)}
-  @media(max-width:900px){
-    .layout{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-    .champion{padding:16px 6px 14px;border-radius:10px;min-width:0}
-    .rank-badge{width:24px;height:24px;font-size:13px;top:8px;left:8px}
-    .crown{width:42px}
-    .avatar{width:56px;height:56px;margin:4px auto 8px}
-    .champion .name{font-size:16px}
-    .level{display:block;margin:4px auto 0;width:max-content}
-    .champion .rows{margin:10px 0 2px}
-    .champion .row{font-size:11px;padding:6px 0;gap:1px;flex-direction:column;align-items:center;text-align:center}
-    .bar-label{flex-direction:column;gap:2px;font-size:10px}
-    .total-pill{font-size:15px;padding:6px 10px;margin-top:10px;max-width:100%}
-    .total-label{margin-top:10px}
-    .race{padding:16px 8px 10px}
-    body{padding:20px 10px 32px;overflow-x:hidden}
-    .wrap{max-width:100%}
-    .stat{min-width:0;flex:1;padding:8px 4px}
-    .stat b{font-size:16px}
-  }
   @media(max-width:560px){
     .entry,.board-head{grid-template-columns:44px 44px 1fr 92px;padding-left:12px;padding-right:12px}
     .mini-avatar{width:44px;height:44px}
@@ -145,6 +126,25 @@
   @keyframes drive{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
   .drive{animation:drive 1.6s ease-in-out infinite}
   @media(prefers-reduced-motion:reduce){.drive{animation:none}}
+  @media(max-width:900px){
+    .layout{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+    .champion{padding:16px 6px 14px;border-radius:10px;min-width:0}
+    .rank-badge{width:24px;height:24px;font-size:13px;top:8px;left:8px}
+    .crown{width:42px}
+    .avatar{width:56px;height:56px;margin:4px auto 8px}
+    .champion .name{font-size:16px}
+    .level{display:block;margin:4px auto 0;width:max-content}
+    .champion .rows{margin:10px 0 2px}
+    .champion .row{font-size:11px;padding:6px 0;gap:1px;flex-direction:column;align-items:center;text-align:center}
+    .bar-label{flex-direction:column;gap:2px;font-size:10px}
+    .total-pill{font-size:15px;padding:6px 10px;margin-top:10px;max-width:100%}
+    .total-label{margin-top:10px}
+    .race{padding:16px 8px 10px}
+    body{padding:20px 10px 32px;overflow-x:hidden}
+    .wrap{max-width:100%}
+    .stat{min-width:0;flex:1;padding:8px 4px}
+    .stat b{font-size:16px}
+  }
 </style>
 </head>
 <body>
