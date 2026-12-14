@@ -23,7 +23,7 @@
   .stat{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;padding:10px 18px;min-width:132px}
   .stat b{display:block;font-size:20px;color:var(--green)}
   .stat span{font-size:11px;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase}
-  .layout{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;align-items:start}
+  .layout{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:start}
   .champion.gold{border-color:rgba(255,217,77,.65);box-shadow:0 0 0 1px rgba(255,217,77,.15),0 18px 44px rgba(0,0,0,.5),0 0 42px rgba(255,217,77,.18)}
   .champion.gold .rank-badge{background:var(--gold);color:#3a2c00}
   .champion.gold .avatar{border-color:var(--gold)}
@@ -40,7 +40,7 @@
   #raceLabels{pointer-events:none}
   .racer:hover{filter:brightness(1.25)}
   @media(max-width:900px){
-    .layout{grid-template-columns:repeat(3,1fr);gap:8px}
+    .layout{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
     .champion{padding:16px 6px 14px;border-radius:10px;min-width:0}
     .rank-badge{width:24px;height:24px;font-size:13px;top:8px;left:8px}
     .crown{width:42px}
