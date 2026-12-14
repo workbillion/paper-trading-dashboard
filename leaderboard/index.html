@@ -321,7 +321,7 @@ function raceHtml(list){
     +'<path id="trackShadow" d="M60 300 C220 300 240 190 400 190 C560 190 580 300 720 285 C830 273 820 110 940 95" fill="none" stroke="#111" stroke-width="46" stroke-linecap="round"/>'
     +'<path id="track" d="M60 300 C220 300 240 190 400 190 C560 190 580 300 720 285 C830 273 820 110 940 95" fill="none" stroke="#333" stroke-width="40" stroke-linecap="round"/>'
     +'<path d="M60 300 C220 300 240 190 400 190 C560 190 580 300 720 285 C830 273 820 110 940 95" fill="none" stroke="#f2f2f2" stroke-width="3" stroke-dasharray="16 14" opacity="0.75"/>'
-    +'<g id="miles">'+mileSvg+'</g><g id="racers">'+racers+'</g>'
+    +'<g id="miles">'+mileSvg+'</g><g id="racers">'+racers+'</g><g id="raceLabels"></g>'
     +'</svg>'
     +'<p style="text-align:right">Skala dipadatkan supaya posisi awal tetap kelihatan. Pet kamu jadi pembalapnya.</p>';
 }
@@ -346,6 +346,17 @@ function placeRacers(){
     const dy=amount>0?-Math.floor(stack/2)*70:-stack*58;
     g.setAttribute("transform","translate("+(pt.x+dx)+","+(pt.y+dy)+")");
   });
+  const layer=document.getElementById("raceLabels");
+  if(layer){
+    layer.innerHTML="";
+    document.querySelectorAll("#racers .racer").forEach(function(g){
+      g.querySelectorAll("text").forEach(function(t){
+        const c=t.cloneNode(true);
+        c.setAttribute("transform",g.getAttribute("transform"));
+        layer.appendChild(c);
+      });
+    });
+  }
 }
 function render(data){
   document.getElementById("title").innerHTML="Leaderboard <span class=\"accent\">"+esc(data.title||"Turnamen")+"</span>";
