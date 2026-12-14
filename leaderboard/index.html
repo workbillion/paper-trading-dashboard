@@ -343,7 +343,7 @@ function placeRacers(){
     const eff=amount>0?0.10+pos*0.90:0.015+stack*0.021;
     const pt=track.getPointAtLength(eff*L);
     const dx=amount>0?(stack%2)*62-31:0;
-    const dy=amount>0?-Math.floor(stack/2)*70:-(stack%2)*66;
+    const dy=amount>0?-Math.floor(stack/2)*70:-stack*58;
     g.setAttribute("transform","translate("+(pt.x+dx)+","+(pt.y+dy)+")");
   });
 }
