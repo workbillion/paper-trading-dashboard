@@ -294,7 +294,7 @@ function racePos(amount){
 function carSvg(p,idx){
   let h=0;const str=String(p.name||"?");for(let i=0;i<str.length;i++)h=(h*31+str.charCodeAt(i))>>>0;
   const pal=PALETTES[h%PALETTES.length];
-  return '<g class="racer" data-pos="'+racePos(p.amount).toFixed(4)+'" data-lane="'+(idx%3)+'">'
+  return '<g class="racer" data-pos="'+racePos(p.amount).toFixed(4)+'" data-amount="'+(Number(p.amount)||0)+'" data-lane="'+(idx%3)+'">'
     +'<g class="drive" style="animation-delay:'+(idx*0.23)+'s">'
     +'<text class="racer-name" x="0" y="-52" text-anchor="middle">'+esc(p.name)+'</text>'
     +'<text class="racer-amt" x="0" y="-36" text-anchor="middle">'+fmt(p.amount)+'</text>'
@@ -330,7 +330,8 @@ function placeRacers(){
   if(!track)return;
   const L=track.getTotalLength();
   document.querySelectorAll("#miles .mile").forEach(function(g){
-    const pt=track.getPointAtLength(parseFloat(g.dataset.pos)*L);
+    const raw=parseFloat(g.dataset.pos);
+    const pt=track.getPointAtLength((0.10+raw*0.90)*L);
     g.setAttribute("transform","translate("+pt.x+","+pt.y+")");
   });
   const seen={};
@@ -338,9 +339,11 @@ function placeRacers(){
     const pos=parseFloat(g.dataset.pos);
     const key=pos.toFixed(3);
     const stack=seen[key]||0; seen[key]=stack+1;
-    const pt=track.getPointAtLength(pos*L);
-    const dx=(stack%2)*62-31;
-    const dy=-Math.floor(stack/2)*70;
+    const amount=parseFloat(g.dataset.amount)||0;
+    const eff=amount>0?0.10+pos*0.90:0.015+stack*0.021;
+    const pt=track.getPointAtLength(eff*L);
+    const dx=amount>0?(stack%2)*62-31:0;
+    const dy=amount>0?-Math.floor(stack/2)*70:-(stack%2)*66;
     g.setAttribute("transform","translate("+(pt.x+dx)+","+(pt.y+dy)+")");
   });
 }
