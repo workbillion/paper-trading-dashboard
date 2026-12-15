@@ -1,6 +1,6 @@
 {
- "updatedAt": "2026-12-16T06:12:47+07:00",
- "updatedLabel": "16 Dec 2026, 06:12 WIB",
+ "updatedAt": "2026-12-16T06:41:34+07:00",
+ "updatedLabel": "16 Dec 2026, 06:41 WIB",
  "equity": 149.5,
  "peak": 149.5,
  "target": 500,
@@ -1051,7 +1051,7 @@
   "l": 42,
   "ev": 0.0
  },
- "status": "FLAT",
+ "status": "OPEN #104 DOGE LONG",
  "openPosition": null,
  "cooldownUntil": "",
  "deadline": "30 Des 2026 08:26 WIB",
