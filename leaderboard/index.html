@@ -61,6 +61,7 @@
   .champion .row span:last-child{font-weight:700}
   .total-pill{display:inline-block;background:linear-gradient(92deg,#c9f27e,var(--green));box-shadow:0 8px 22px rgba(166,227,77,.35);color:#16210a;font-weight:800;font-size:24px;border-radius:999px;padding:8px 26px;margin-top:16px}
   .total-label{font-size:11px;letter-spacing:2px;color:var(--muted);margin-top:14px}
+  .total-rp{font-size:14px;color:var(--muted);font-weight:600;margin-top:6px;font-variant-numeric:tabular-nums}
   /* Table */
   .board{background:linear-gradient(180deg,#212121,var(--panel));border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 18px 44px rgba(0,0,0,.45)}
   .board-head{display:grid;grid-template-columns:56px 52px 1fr 130px;gap:10px;background:linear-gradient(92deg,#b9ec6d,var(--green) 60%,#8fd63f);color:#16210a;font-weight:800;font-size:13px;letter-spacing:1px;padding:12px 18px;text-transform:uppercase}
@@ -179,6 +180,8 @@ const FALLBACK = {"title":"Turnamen Picsart Creator","subtitle":"Race menuju $1.
 
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function fmt(n){return "$"+Number(n||0).toLocaleString("id-ID",{maximumFractionDigits:2})}
+const KURS_IDR=18385.5;
+function fmtRp(n){return "≈ Rp"+Math.round(Number(n||0)*KURS_IDR).toLocaleString("id-ID")}
 function milestone(amount){
   const a=Math.max(0,Number(amount)||0);
   const level=Math.floor(a/1000)+1;
@@ -424,6 +427,7 @@ function render(data){
     +'</div>'
     +barHtml(p)
     +'<div class="total-label">TOTAL</div><div class="total-pill">'+fmt(p.amount)+'</div>'
+    +'<div class="total-rp">'+fmtRp(p.amount)+'</div>'
     +'</section>';
   }).join("");
 }
