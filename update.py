@@ -202,6 +202,24 @@ for m in re.finditer(r'\d+\s+closed\s+\(#(\d+)\s+(?:SIDE|BEAR|BULL)\s+(\w+)\s+(L
     n = int(m.group(1))
     if n > max_n and n not in found:
         found[n] = (n, cur_ver, m.group(2), m.group(3), m.group(4), float(m.group(5).replace("$", "").replace("+", "")), close_date(text, m, n))
+# Newest format: header "1 closed (#N TP|SL ±$X)" with no coin/regime, body
+# "OPEN #N COIN LONG|SHORT TP|SL HIT on HH:MM candle (...), ±$X", and the
+# segment log "trade #N SIDE|BEAR|BULL COIN LONG|SHORT TP|SL ±$X (entry ...,
+# TP|SL ... hit HH:MM ...)" (#103, 16 Dec 2026 — none of the earlier patterns
+# matched, so the sync ABORTed on the equity guard). Parse the segment-log
+# form (it carries coin/direction/result/amount; OPEN trades write "OPEN"
+# instead of TP|SL there, so they cannot match), date from its hit time.
+for m in re.finditer(r'trade #(\d+)\s+(?:SIDE|BEAR|BULL)\s+(\w+)\s+(LONG|SHORT)\s+(TP|SL)\s+([+-]\$[\d.]+)\s*\(entry', text):
+    n = int(m.group(1))
+    if n > max_n and n not in found:
+        _hit = re.search(r'hit (\d{2}):(\d{2})', text[m.end():m.end() + 300])
+        if _hit:
+            _hh, _mm = int(_hit.group(1)), int(_hit.group(2))
+            _now = datetime.now(WIB)
+            _d = _now.strftime("%Y-%m-%d") if (_hh, _mm) <= (_now.hour, _now.minute) else (_now - timedelta(days=1)).strftime("%Y-%m-%d")
+        else:
+            _d = close_date(text, m, n)
+        found[n] = (n, cur_ver, m.group(2), m.group(3), m.group(4), float(m.group(5).replace("$", "").replace("+", "")), _d)
 new = [found[k] for k in sorted(found)]
 if new:
     trades.extend(new)
