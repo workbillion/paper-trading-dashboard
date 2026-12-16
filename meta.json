@@ -1,6 +1,7 @@
 {
- "updatedAt": "2026-12-16T06:41:34+07:00",
- "updatedLabel": "16 Dec 2026, 06:41 WIB",
+ "updatedAt": "2026-12-16T07:26:37+07:00",
+ "updatedLabel": "16 Dec 2026, 07:26 WIB",
  "status": "OPEN #104 DOGE LONG",
- "openPosition": null
+ "openPosition": null,
+ "cooldownUntil": "10:05 WIB"
 }
