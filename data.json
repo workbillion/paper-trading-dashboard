@@ -1,6 +1,6 @@
 {
- "updatedAt": "2026-12-17T02:11:32+07:00",
- "updatedLabel": "17 Dec 2026, 02:11 WIB",
+ "updatedAt": "2026-12-17T07:43:41+07:00",
+ "updatedLabel": "17 Dec 2026, 07:43 WIB",
  "equity": 152.5,
  "peak": 155.5,
  "target": 500,
@@ -1101,7 +1101,7 @@
   "l": 42,
   "ev": 0.0
  },
- "status": "FLAT",
+ "status": "OPEN #109 XRP SHORT",
  "openPosition": null,
  "cooldownUntil": "04:50 WIB",
  "deadline": "30 Des 2026 08:26 WIB",
