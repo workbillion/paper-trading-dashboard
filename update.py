@@ -220,6 +220,22 @@ for m in re.finditer(r'trade #(\d+)\s+(?:SIDE|BEAR|BULL)\s+(\w+)\s+(LONG|SHORT)\
         else:
             _d = close_date(text, m, n)
         found[n] = (n, cur_ver, m.group(2), m.group(3), m.group(4), float(m.group(5).replace("$", "").replace("+", "")), _d)
+# Newest format: segment log is now a single entry "#N SIDE|BEAR|BULL COIN
+# LONG|SHORT TP|SL ±$X (trig HH:MM WIB ..., SL|TP hit HH:MM candle ...)"
+# and header "CLOSE #N BEAR COIN LONG|SHORT TP|SL ±$X" (#109, 17 Dec 2026 —
+# no "trade" prefix and "(trig" instead of "(entry", so the #103 segment
+# pattern missed it and the sync ABORTed on the equity guard).
+for m in re.finditer(r'#(\d+)\s+(?:SIDE|BEAR|BULL)\s+(\w+)\s+(LONG|SHORT)\s+(TP|SL)\s+([+-]\$[\d.]+)\s*\((?:trig|entry)', text):
+    n = int(m.group(1))
+    if n > max_n and n not in found:
+        _hit = re.search(r'hit (\d{2}):(\d{2})', text[m.end():m.end() + 300])
+        if _hit:
+            _hh, _mm = int(_hit.group(1)), int(_hit.group(2))
+            _now = datetime.now(WIB)
+            _d = _now.strftime("%Y-%m-%d") if (_hh, _mm) <= (_now.hour, _now.minute) else (_now - timedelta(days=1)).strftime("%Y-%m-%d")
+        else:
+            _d = close_date(text, m, n)
+        found[n] = (n, cur_ver, m.group(2), m.group(3), m.group(4), float(m.group(5).replace("$", "").replace("+", "")), _d)
 new = [found[k] for k in sorted(found)]
 if new:
     trades.extend(new)
@@ -297,6 +313,12 @@ _close_all += [int(m.group(1)) for m in re.finditer(r'TRADE #(\d+)\s+(?:SIDE|BEA
 # phantom open position after the close.
 _close_all += [int(m.group(1)) for m in re.finditer(r'#(\d+)\s+(?:SIDE|BEAR|BULL)\s+\w+\s+(?:LONG|SHORT)\s+\([^)]*\)\s+(?:TP|SL)\s+HIT\s+on\s+\d{2}:\d{2}\s+candle', text)]
 _close_all += [int(m.group(1)) for m in re.finditer(r'\d+\s+closed\s+\(#(\d+)\s+(?:SIDE|BEAR|BULL)\s+\w+\s+(?:LONG|SHORT)\s+(?:TP|SL)\s+[+-]\$[\d.]+\)', text)]
+# "CLOSE #N SIDE|BEAR|BULL COIN LONG|SHORT TP|SL ±$X" header and segment-log
+# "#N SIDE|BEAR|BULL COIN LONG|SHORT TP|SL ±$X (trig ...)" forms (#109,
+# 17 Dec 2026) — without these the OPEN line for #109 wins and the dashboard
+# shows a phantom open position after the close.
+_close_all += [int(m.group(1)) for m in re.finditer(r'CLOSE #(\d+)\s+(?:SIDE|BEAR|BULL)\s+\w+\s+(?:LONG|SHORT)\s+(?:TP|SL)\s+[+-]\$[\d.]+', text)]
+_close_all += [int(m.group(1)) for m in re.finditer(r'#(\d+)\s+(?:SIDE|BEAR|BULL)\s+\w+\s+(?:LONG|SHORT)\s+(?:TP|SL)\s+[+-]\$[\d.]+\s*\((?:trig|entry)', text)]
 # Posisi open = trade OPEN bernomor tertinggi yang belum ada CLOSED bernomor >= itu.
 # JANGAN pakai re.search pertama: baris log forward-test menulis trade kronologis
 # #37..#45, jadi CLOSED pertama yang ketemu selalu #37 dan posisi tak pernah jadi FLAT.
@@ -345,9 +367,12 @@ meta["openPosition"] = op
 # 7 Dec line (until 22:55 WIB) long after that cooldown had ended — the
 # dashboard kept carrying a phantom cooldown. (Fix 9 Dec 2026.)
 _cd_stmts = []
-for _m in re.finditer(r'M4 COOLDOWN (?:STARTS[^\n]{0,80}?until|RE-ARMED[^\n]{0,40}?until|ACTIVE until|ACTIVE \d{2}:\d{2}[–\-])\s*(\d{2}:\d{2})\s*WIB', text):
+# Case-insensitive: newest scans write "M4 cooldown ACTIVE until HH:MM WIB"
+# (lowercase "cooldown", #109, 17 Dec 2026) — a case-sensitive search fell
+# through to the stale expired 04:50 WIB statement.
+for _m in re.finditer(r'M4 COOLDOWN (?:STARTS[^\n]{0,80}?until|RE-ARMED[^\n]{0,40}?until|ACTIVE until|ACTIVE \d{2}:\d{2}[–\-])\s*(\d{2}:\d{2})\s*WIB', text, re.IGNORECASE):
     _cd_stmts.append((_m.start(), _m.group(1)))
-for _m in re.finditer(r'M4 COOLDOWN (?:ENDED|EXPIRED)[^\n]{0,40}?(\d{2}:\d{2})\s*WIB', text):
+for _m in re.finditer(r'M4 COOLDOWN (?:ENDED|EXPIRED)[^\n]{0,40}?(\d{2}:\d{2})\s*WIB', text, re.IGNORECASE):
     _cd_stmts.append((_m.start(), None))
 if _cd_stmts:
     _cd_stmts.sort()
