@@ -1,7 +1,7 @@
 {
- "updatedAt": "2026-12-18T17:26:28+07:00",
- "updatedLabel": "18 Dec 2026, 17:26 WIB",
- "equity": 149.5,
+ "updatedAt": "2026-12-18T22:12:00+07:00",
+ "updatedLabel": "18 Dec 2026, 22:12 WIB",
+ "equity": 152.5,
  "peak": 155.5,
  "target": 500,
  "start": 100.0,
@@ -1125,10 +1125,30 @@
    "pnl": 6.0,
    "eq": 149.5,
    "date": "2026-12-18"
+  },
+  {
+   "n": 113,
+   "v": "Hybrid-3R",
+   "coin": "SOL",
+   "dir": "LONG",
+   "result": "TP",
+   "pnl": 6.0,
+   "eq": 155.5,
+   "date": "2026-12-18"
+  },
+  {
+   "n": 114,
+   "v": "Hybrid-3R",
+   "coin": "SOL",
+   "dir": "SHORT",
+   "result": "SL",
+   "pnl": -3.0,
+   "eq": 152.5,
+   "date": "2026-12-18"
   }
  ],
- "wins": 43,
- "losses": 69,
+ "wins": 44,
+ "losses": 70,
  "avgWin": 5.97,
  "avgLoss": -3.0,
  "v6": {
@@ -1141,9 +1161,9 @@
   "l": 42,
   "ev": 0.0
  },
- "status": "OPEN #113 SOL LONG",
+ "status": "FLAT",
  "openPosition": null,
- "cooldownUntil": "",
+ "cooldownUntil": "00:50 WIB",
  "deadline": "30 Des 2026 08:26 WIB",
  "marketSnapshot": {
   "BTC": {

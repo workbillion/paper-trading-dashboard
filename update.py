@@ -38,6 +38,10 @@ def close_date(text, m, n):
 
 trades = [tuple(t) for t in json.load(open(os.path.join(BASE, "trades.json")))]
 max_n = max(t[0] for t in trades)
+# Gap recovery: a partially-parsed batch (e.g. #114 written before an ABORT
+# while #113 was missed, 18 Dec 2026) leaves a hole below max_n; accept any
+# closed trade number not already recorded, not only numbers above max_n.
+existing = {t[0] for t in trades}
 text = open(TRACKER).read()
 
 # --- find newly closed trades ---
@@ -49,11 +53,11 @@ cur_ver = _cur.group(1) if _cur else "v6"
 found = {}
 for m in re.finditer(r'TRADE #(\d+)\s+CLOSED\s+(TP|SL)\s+([+-]\$[\d.]+)\s*\((\w+)\s+(LONG|SHORT)', text):
     n = int(m.group(1))
-    if n > max_n and n not in found:
+    if n not in existing and n not in found:
         found[n] = (n, cur_ver, m.group(4), m.group(5), m.group(2), float(m.group(3).replace("$", "").replace("+", "")), close_date(text, m, n))
 for m in re.finditer(r'TRADE #(\d+)\s+CLOSED\s+(TP|SL)\s+([+-]\$[\d.]+)[^\n]{0,80}?(\w+)\s+(LONG|SHORT)\s+entry', text):
     n = int(m.group(1))
-    if n > max_n and n not in found:
+    if n not in existing and n not in found:
         found[n] = (n, cur_ver, m.group(4), m.group(5), m.group(2), float(m.group(3).replace("$", "").replace("+", "")), close_date(text, m, n))
 # Fallback: newer verdict format "TRADE #N CLOSED TP +$6 — COIN LONG, trigger ..."
 # (separator "—" / "***" between amount and coin, no "(" and no "entry" right
@@ -61,7 +65,7 @@ for m in re.finditer(r'TRADE #(\d+)\s+CLOSED\s+(TP|SL)\s+([+-]\$[\d.]+)[^\n]{0,8
 # sync kept ABORTing on the equity guard (16:26 WIB 1 Dec).
 for m in re.finditer(r'TRADE #(\d+)\s+CLOSED\s+(TP|SL)\s+([+-]\$[\d.]+)[^\n]{0,80}?(\w+)\s+(LONG|SHORT)', text):
     n = int(m.group(1))
-    if n > max_n and n not in found:
+    if n not in existing and n not in found:
         found[n] = (n, cur_ver, m.group(4), m.group(5), m.group(2), float(m.group(3).replace("$", "").replace("+", "")), close_date(text, m, n))
 # Newest verdict format "TRADE #N COIN LONG|SHORT closed TP|SL +$X"
 # (coin+direction BEFORE "closed", "closed" lowercase — #58, 3 Dec 2026).
@@ -69,7 +73,7 @@ for m in re.finditer(r'TRADE #(\d+)\s+CLOSED\s+(TP|SL)\s+([+-]\$[\d.]+)[^\n]{0,8
 # on the equity guard.
 for m in re.finditer(r'TRADE #(\d+)\s+(\w+)\s+(LONG|SHORT)\s+closed\s+(TP|SL)\s+([+-]\$[\d.]+)', text, re.IGNORECASE):
     n = int(m.group(1))
-    if n > max_n and n not in found:
+    if n not in existing and n not in found:
         found[n] = (n, cur_ver, m.group(2), m.group(3), m.group(4), float(m.group(5).replace("$", "").replace("+", "")), close_date(text, m, n))
 # Newest verdict format "LIVE TRADE #N COIN LONG|SHORT OPENED + CLOSED TP|SL -$X"
 # (#64, 7 Dec 2026 — the monitor wrote OPENED + CLOSED in a single verdict
@@ -78,7 +82,7 @@ for m in re.finditer(r'TRADE #(\d+)\s+(\w+)\s+(LONG|SHORT)\s+closed\s+(TP|SL)\s+
 # ABORTing on the equity guard.
 for m in re.finditer(r'TRADE #(\d+)\s+(\w+)\s+(LONG|SHORT)\s+OPENED\s*\+\s*CLOSED\s+(TP|SL)\s+([+-]\$[\d.]+)', text, re.IGNORECASE):
     n = int(m.group(1))
-    if n > max_n and n not in found:
+    if n not in existing and n not in found:
         found[n] = (n, cur_ver, m.group(2), m.group(3), m.group(4), float(m.group(5).replace("$", "").replace("+", "")), close_date(text, m, n))
 # Newest verdict format "TRADE #N CLOSED SL on the HH:MM candle (H ... >= SL ...) -$X"
 # (#68, 7 Dec 2026 — amount follows the parenthetical, not the TP/SL token, and
@@ -87,7 +91,7 @@ for m in re.finditer(r'TRADE #(\d+)\s+(\w+)\s+(LONG|SHORT)\s+OPENED\s*\+\s*CLOSE
 # SL close was never parsed and the sync kept ABORTing on the equity guard.
 for m in re.finditer(r'TRADE #(\d+)\s+CLOSED\s+(TP|SL)\s+on the (\d{2}):(\d{2}) candle[^$\n]{0,80}?([+-]\$[\d.]+)', text):
     n = int(m.group(1))
-    if n > max_n and n not in found:
+    if n not in existing and n not in found:
         cd = (re.search(rf'LIVE TRADE #{n}\s+OPENED\s+[—\-–]\s+(\w+)\s+(LONG|SHORT)', text)
               or re.search(rf'POST-MORTEM #{n}\s+\((\w+)\s+(LONG|SHORT)', text))
         if cd:
@@ -102,7 +106,7 @@ for m in re.finditer(r'TRADE #(\d+)\s+CLOSED\s+(TP|SL)\s+on the (\d{2}):(\d{2}) 
 # sync kept ABORTing on the equity guard.
 for m in re.finditer(r'TRADE #(\d+)\s+CLOSED\s+(TP|SL)\s+([+-]\$[\d.]+)\s+on the (\d{2}):(\d{2}) candle', text):
     n = int(m.group(1))
-    if n > max_n and n not in found:
+    if n not in existing and n not in found:
         cd = (re.search(rf'LIVE TRADE #{n}\s+OPENED\s+[—\-–]\s+(\w+)\s+(LONG|SHORT)', text)
               or re.search(rf'POST-MORTEM #{n}\s+\((\w+)\s+(LONG|SHORT)', text))
         if cd:
@@ -119,7 +123,7 @@ for m in re.finditer(r'TRADE #(\d+)\s+CLOSED\s+(TP|SL)\s+([+-]\$[\d.]+)\s+on the
 # and the sync kept ABORTing on the equity guard.
 for m in re.finditer(r'TRADE #(\d+)\s+CLOSED\s+(TP|SL)\s+[—\-–]\s+(\w+)\s+(LONG|SHORT)\s*:', text):
     n = int(m.group(1))
-    if n > max_n and n not in found:
+    if n not in existing and n not in found:
         _line_end = text.find('\n', m.start())
         _line = text[m.start():_line_end if _line_end != -1 else m.start() + 3000]
         _amt = re.search(rf'{m.group(2)} HIT[^$\n]{{0,80}}?([+-]\$[\d.]+)', _line)
@@ -132,7 +136,7 @@ for m in re.finditer(r'TRADE #(\d+)\s+CLOSED\s+(TP|SL)\s+[—\-–]\s+(\w+)\s+(L
 # equity guard). Amount is on the same line, right after TP|SL.
 for m in re.finditer(r'TRADE #(\d+)\s+OPENED\s*\+\s*CLOSED\s+(TP|SL)\s+([+-]\$[\d.]+)\s*[—\-–]\s+(\w+)\s+(LONG|SHORT)', text):
     n = int(m.group(1))
-    if n > max_n and n not in found:
+    if n not in existing and n not in found:
         found[n] = (n, cur_ver, m.group(4), m.group(5), m.group(2), float(m.group(3).replace("$", "").replace("+", "")), close_date(text, m, n))
 # Newest verdict format "TRADE #N CLOSED TP|SL ±$X: TP|SL HIT on entry candle
 # HH:MM (...)" (#86, 11 Dec 2026, first Hybrid-3R trade — amount right after
@@ -142,7 +146,7 @@ for m in re.finditer(r'TRADE #(\d+)\s+OPENED\s*\+\s*CLOSED\s+(TP|SL)\s+([+-]\$[\
 # on the equity guard.
 for m in re.finditer(r'TRADE #(\d+)\s+CLOSED\s+(TP|SL)\s+([+-]\$[\d.]+)\s*:', text):
     n = int(m.group(1))
-    if n > max_n and n not in found:
+    if n not in existing and n not in found:
         cd = (re.search(rf'TRADE #{n}\s+OPEN\b[^\n]{{0,80}}?(\w+)\s+(LONG|SHORT)', text)
               or re.search(rf'TRADE #{n}\s+OPENED\b[^\n]{{0,80}}?(\w+)\s+(LONG|SHORT)', text)
               or re.search(rf'POST-MORTEM #{n}\s+\((\w+)\s+(LONG|SHORT)', text))
@@ -156,7 +160,7 @@ for m in re.finditer(r'TRADE #(\d+)\s+CLOSED\s+(TP|SL)\s+([+-]\$[\d.]+)\s*:', te
 # scan, so the sync pushed a dashboard missing #87 instead of aborting.
 for m in re.finditer(r'TRADE #(\d+)\s+CLOSED\s+(TP|SL)\s+(?:SIDE|BEAR|BULL)\s+(\w+)\s+(LONG|SHORT)\s*:', text):
     n = int(m.group(1))
-    if n > max_n and n not in found:
+    if n not in existing and n not in found:
         _line_end = text.find('\n', m.start())
         _line = text[m.start():_line_end if _line_end != -1 else m.start() + 3000]
         _amt = re.search(r'PNL\s+([+-]\$[\d.]+)', _line)
@@ -168,7 +172,7 @@ for m in re.finditer(r'TRADE #(\d+)\s+CLOSED\s+(TP|SL)\s+(?:SIDE|BEAR|BULL)\s+(\
 # was never parsed and the sync kept ABORTing on the equity guard.)
 for m in re.finditer(r'TRADE #(\d+)\s+(?:SIDE|BEAR|BULL)\s+(\w+)\s+(LONG|SHORT)\s+CLOSED\s+(TP|SL)\s+([+-]\$[\d.]+)', text):
     n = int(m.group(1))
-    if n > max_n and n not in found:
+    if n not in existing and n not in found:
         found[n] = (n, cur_ver, m.group(2), m.group(3), m.group(4), float(m.group(5).replace("$", "").replace("+", "")), close_date(text, m, n))
 # Newest verdict format "TRADE #N COIN LONG|SHORT TP|SL HIT ±$X"
 # (#94, 13 Dec 2026 — no "CLOSED" word; scan header writes TP HIT.
@@ -176,7 +180,7 @@ for m in re.finditer(r'TRADE #(\d+)\s+(?:SIDE|BEAR|BULL)\s+(\w+)\s+(LONG|SHORT)\
 # ABORTing on the equity guard.)
 for m in re.finditer(r'TRADE #(\d+)\s+(\w+)\s+(LONG|SHORT)\s+(TP|SL)\s+HIT\s+([+-]\$[\d.]+)', text):
     n = int(m.group(1))
-    if n > max_n and n not in found:
+    if n not in existing and n not in found:
         found[n] = (n, cur_ver, m.group(2), m.group(3), m.group(4), float(m.group(5).replace("$", "").replace("+", "")), close_date(text, m, n))
 # Newest verdict format "TRADE #N SIDE|BEAR|BULL COIN LONG|SHORT TP|SL HIT ±$X"
 # (#95, 14 Dec 2026 — regime word between trade number and coin, as in #89,
@@ -184,7 +188,7 @@ for m in re.finditer(r'TRADE #(\d+)\s+(\w+)\s+(LONG|SHORT)\s+(TP|SL)\s+HIT\s+([+
 # was never parsed and the sync kept ABORTing on the equity guard.)
 for m in re.finditer(r'TRADE #(\d+)\s+(?:SIDE|BEAR|BULL)\s+(\w+)\s+(LONG|SHORT)\s+(TP|SL)\s+HIT\s+([+-]\$[\d.]+)', text):
     n = int(m.group(1))
-    if n > max_n and n not in found:
+    if n not in existing and n not in found:
         found[n] = (n, cur_ver, m.group(2), m.group(3), m.group(4), float(m.group(5).replace("$", "").replace("+", "")), close_date(text, m, n))
 # Newest verdict format "#N SIDE|BEAR|BULL COIN LONG|SHORT (entry ...) TP|SL
 # HIT on HH:MM candle (...), ±$X" and header "1 closed (#N SIDE COIN LONG|SHORT
@@ -193,14 +197,14 @@ for m in re.finditer(r'TRADE #(\d+)\s+(?:SIDE|BEAR|BULL)\s+(\w+)\s+(LONG|SHORT)\
 # sync kept ABORTing on the equity guard.)
 for m in re.finditer(r'#(\d+)\s+(?:SIDE|BEAR|BULL)\s+(\w+)\s+(LONG|SHORT)\s+\([^)]*\)\s+(TP|SL)\s+HIT\s+on\s+(\d{2}):(\d{2})\s+candle[^$\n]{0,120}?([+-]\$[\d.]+)', text):
     n = int(m.group(1))
-    if n > max_n and n not in found:
+    if n not in existing and n not in found:
         _hh, _mm = int(m.group(5)), int(m.group(6))
         _now = datetime.now(WIB)
         _d = _now.strftime("%Y-%m-%d") if (_hh, _mm) <= (_now.hour, _now.minute) else (_now - timedelta(days=1)).strftime("%Y-%m-%d")
         found[n] = (n, cur_ver, m.group(2), m.group(3), m.group(4), float(m.group(7).replace("$", "").replace("+", "")), _d)
 for m in re.finditer(r'\d+\s+closed\s+\(#(\d+)\s+(?:SIDE|BEAR|BULL)\s+(\w+)\s+(LONG|SHORT)\s+(TP|SL)\s+([+-]\$[\d.]+)\)', text):
     n = int(m.group(1))
-    if n > max_n and n not in found:
+    if n not in existing and n not in found:
         found[n] = (n, cur_ver, m.group(2), m.group(3), m.group(4), float(m.group(5).replace("$", "").replace("+", "")), close_date(text, m, n))
 # Newest format: header "1 closed (#N TP|SL ±$X)" with no coin/regime, body
 # "OPEN #N COIN LONG|SHORT TP|SL HIT on HH:MM candle (...), ±$X", and the
@@ -211,7 +215,7 @@ for m in re.finditer(r'\d+\s+closed\s+\(#(\d+)\s+(?:SIDE|BEAR|BULL)\s+(\w+)\s+(L
 # instead of TP|SL there, so they cannot match), date from its hit time.
 for m in re.finditer(r'trade #(\d+)\s+(?:SIDE|BEAR|BULL)\s+(\w+)\s+(LONG|SHORT)\s+(TP|SL)\s+([+-]\$[\d.]+)\s*\(entry', text):
     n = int(m.group(1))
-    if n > max_n and n not in found:
+    if n not in existing and n not in found:
         _hit = re.search(r'hit (\d{2}):(\d{2})', text[m.end():m.end() + 300])
         if _hit:
             _hh, _mm = int(_hit.group(1)), int(_hit.group(2))
@@ -225,9 +229,9 @@ for m in re.finditer(r'trade #(\d+)\s+(?:SIDE|BEAR|BULL)\s+(\w+)\s+(LONG|SHORT)\
 # and header "CLOSE #N BEAR COIN LONG|SHORT TP|SL ±$X" (#109, 17 Dec 2026 —
 # no "trade" prefix and "(trig" instead of "(entry", so the #103 segment
 # pattern missed it and the sync ABORTed on the equity guard).
-for m in re.finditer(r'#(\d+)\s+(?:SIDE|BEAR|BULL)\s+(\w+)\s+(LONG|SHORT)\s+(TP|SL)\s+([+-]\$[\d.]+)\s*\((?:trig|entry)', text):
+for m in re.finditer(r'#(\d+)\s+(?:SIDE|BEAR|BULL)\s+(\w+)\s+(LONG|SHORT)\s+(TP|SL)\s+([+-]\$[\d.]+)\s*\((?:trig|entry|closed)', text):
     n = int(m.group(1))
-    if n > max_n and n not in found:
+    if n not in existing and n not in found:
         _hit = re.search(r'hit (\d{2}):(\d{2})', text[m.end():m.end() + 300])
         if _hit:
             _hh, _mm = int(_hit.group(1)), int(_hit.group(2))
@@ -318,7 +322,7 @@ _close_all += [int(m.group(1)) for m in re.finditer(r'\d+\s+closed\s+\(#(\d+)\s+
 # 17 Dec 2026) — without these the OPEN line for #109 wins and the dashboard
 # shows a phantom open position after the close.
 _close_all += [int(m.group(1)) for m in re.finditer(r'CLOSE #(\d+)\s+(?:SIDE|BEAR|BULL)\s+\w+\s+(?:LONG|SHORT)\s+(?:TP|SL)\s+[+-]\$[\d.]+', text)]
-_close_all += [int(m.group(1)) for m in re.finditer(r'#(\d+)\s+(?:SIDE|BEAR|BULL)\s+\w+\s+(?:LONG|SHORT)\s+(?:TP|SL)\s+[+-]\$[\d.]+\s*\((?:trig|entry)', text)]
+_close_all += [int(m.group(1)) for m in re.finditer(r'#(\d+)\s+(?:SIDE|BEAR|BULL)\s+\w+\s+(?:LONG|SHORT)\s+(?:TP|SL)\s+[+-]\$[\d.]+\s*\((?:trig|entry|closed)', text)]
 # Posisi open = trade OPEN bernomor tertinggi yang belum ada CLOSED bernomor >= itu.
 # JANGAN pakai re.search pertama: baris log forward-test menulis trade kronologis
 # #37..#45, jadi CLOSED pertama yang ketemu selalu #37 dan posisi tak pernah jadi FLAT.
