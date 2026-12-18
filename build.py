@@ -73,7 +73,7 @@ data = {
         "ENA": {"price": 0.1024, "rsi": 50.4},
         "DOGE": {"price": 0.05682, "rsi": 42.3},
         "SUI": {"price": 0.6689, "rsi": 50.9},
-        "XRP": {"price": 0.9422, "rsi": 38.0},
+        "SOL": {"price": 56.12, "rsi": 33.6},
         "LINK": {"price": 9.175, "rsi": 52.4},
     },
 }
@@ -302,7 +302,7 @@ __SVG__
 <section class="panel"><h2>Strategi Aktif — v5 <span class="tag">Mean-Reversion &middot; MR murni</span></h2>
 <div class="kv">
 <div><span>Setup</span><b>MR RSI14 30 / 70 di range edge</b></div>
-<div><span>Coin</span><b>ENA &middot; DOGE &middot; SUI &middot; XRP &middot; LINK</b></div>
+<div><span>Coin</span><b>ENA &middot; DOGE &middot; SUI &middot; SOL &middot; LINK</b></div>
 <div><span>Entry / SL / TP</span><b class="mono">next open / 0.30% / 0.60%</b></div>
 <div><span>Risiko / Reward</span><b class="mono">$3 / +$6 &middot; RR 1:2</b></div>
 <div><span>MR-long</span><b>opsi C diperketat + flush filter</b></div>
@@ -343,7 +343,7 @@ Paper trading only. Bukan uang asli, bukan saran beli/jual. &middot; zupin.tech<
 </div>
 <script>
 var SNAPSHOT = __SNAPSHOT__;
-var COINS = ["BTC","ENA","DOGE","SUI","XRP","LINK"];
+var COINS = ["BTC","ENA","DOGE","SUI","SOL","LINK"];
 function fmt(n,d){ if(n==null||isNaN(n)) return "&ndash;"; return n.toLocaleString("en-US",{minimumFractionDigits:(d==null?2:d),maximumFractionDigits:(d==null?2:d)}); }
 function fmtPrice(sym,p){ if(p==null) return "&ndash;"; return sym==="BTC" ? "$"+fmt(p,2) : (p<1 ? "$"+fmt(p,5).replace(/0+$/,"").replace(/\.$/,"") : "$"+fmt(p,4)); }
 function rsi(closes,period){ period=period||14; if(closes.length<period+1) return null;

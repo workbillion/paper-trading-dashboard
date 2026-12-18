@@ -82,7 +82,7 @@ const SNAPSHOT = {
     trades: 51, updated: '01 Dec 2026, 11:46 WIB', status: 'FLAT',
     coins: { BTC: { price: 59678.29, rsi: 44.3 }, ENA: { price: 0.1024, rsi: 50.4 },
       DOGE: { price: 0.05682, rsi: 42.3 }, SUI: { price: 0.6689, rsi: 50.9 },
-      XRP: { price: 0.9422, rsi: 38.0 }, LINK: { price: 9.175, rsi: 52.4 } } },
+      SOL: { price: 56.12, rsi: 33.6 }, LINK: { price: 9.175, rsi: 52.4 } } },
   lp: { equity: 100, peak: 100, fees: 0, flips: 0, closed: 0, gas: 0,
     updated: '05 Dec 2026, 22:15 WIB', status: 'BELUM MULAI',
     openCoin: null, openList: [], closedList: [],
@@ -109,7 +109,7 @@ const SNAPSHOT = {
       affiliate: { label: 'Zupin Media Affiliate', amount: 7040, note: '15 Des: 4 pesanan, komisi kotor ±Rp7.040' },
       video: { label: 'Zupin Media Monetisasi', amount: 992817, note: '11 Des: Picsart $52.00 total pendapatan monetisasi — naik dari $16.00' } } }
 };
-const COINS = ['BTC','ENA','DOGE','SUI','XRP','LINK'];
+const COINS = ['BTC','ENA','DOGE','SUI','SOL','LINK'];
 const ACCENT = { trade: 0x0ecb81, affiliate: 0xf0b90b, video: 0x2e86ff };
 const ACCENT_CSS = { trade: '#0ecb81', affiliate: '#f0b90b', video: '#2e86ff' };
 
@@ -1583,7 +1583,7 @@ function paintPaperFutures(s, d) {
   ctx.fillStyle = '#0ecb81'; ctx.fillRect(28, 200, (W - 56) * Math.min(d.equity / 500, 1), 12);
   const lines = [
     ['Strategi', 'v5 \u00b7 MR RSI 30/70 \u00b7 SL 0,30% / TP 0,60%'],
-    ['Coin', 'ENA \u00b7 DOGE \u00b7 SUI \u00b7 XRP \u00b7 LINK'],
+    ['Coin', 'ENA \u00b7 DOGE \u00b7 SUI \u00b7 SOL \u00b7 LINK'],
     ['Risiko', '$3/trade \u00b7 stop $70'],
     ['M4 cooldown', '3 jam setelah SL'],
     ['Deadline', '30 Des 2026 \u00b7 target $500']];
