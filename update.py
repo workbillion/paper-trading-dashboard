@@ -240,6 +240,22 @@ for m in re.finditer(r'#(\d+)\s+(?:SIDE|BEAR|BULL)\s+(\w+)\s+(LONG|SHORT)\s+(TP|
         else:
             _d = close_date(text, m, n)
         found[n] = (n, cur_ver, m.group(2), m.group(3), m.group(4), float(m.group(5).replace("$", "").replace("+", "")), _d)
+# Newest format: segment log "#N SIDE|BEAR|BULL COIN LONG|SHORT CLOSED TP|SL
+# ±$X trig HH:MM ..." and header "CLOSED #N SIDE COIN LONG|SHORT TP|SL ±$X"
+# (#115, 19 Dec 2026 — "CLOSED" between direction and TP|SL, no parenthesis,
+# so the #109 segment pattern missed it and the sync ABORTed on the equity
+# guard). Date from the "TP|SL hit HH:MM" later on the same segment line.
+for m in re.finditer(r'#(\d+)\s+(?:SIDE|BEAR|BULL)\s+(\w+)\s+(LONG|SHORT)\s+CLOSED\s+(TP|SL)\s+([+-]\$[\d.]+)', text):
+    n = int(m.group(1))
+    if n not in existing and n not in found:
+        _hit = re.search(r'hit (\d{2}):(\d{2})', text[m.end():m.end() + 400])
+        if _hit:
+            _hh, _mm = int(_hit.group(1)), int(_hit.group(2))
+            _now = datetime.now(WIB)
+            _d = _now.strftime("%Y-%m-%d") if (_hh, _mm) <= (_now.hour, _now.minute) else (_now - timedelta(days=1)).strftime("%Y-%m-%d")
+        else:
+            _d = close_date(text, m, n)
+        found[n] = (n, cur_ver, m.group(2), m.group(3), m.group(4), float(m.group(5).replace("$", "").replace("+", "")), _d)
 new = [found[k] for k in sorted(found)]
 if new:
     trades.extend(new)
@@ -323,6 +339,10 @@ _close_all += [int(m.group(1)) for m in re.finditer(r'\d+\s+closed\s+\(#(\d+)\s+
 # shows a phantom open position after the close.
 _close_all += [int(m.group(1)) for m in re.finditer(r'CLOSE #(\d+)\s+(?:SIDE|BEAR|BULL)\s+\w+\s+(?:LONG|SHORT)\s+(?:TP|SL)\s+[+-]\$[\d.]+', text)]
 _close_all += [int(m.group(1)) for m in re.finditer(r'#(\d+)\s+(?:SIDE|BEAR|BULL)\s+\w+\s+(?:LONG|SHORT)\s+(?:TP|SL)\s+[+-]\$[\d.]+\s*\((?:trig|entry|closed)', text)]
+# "#N SIDE|BEAR|BULL COIN LONG|SHORT CLOSED TP|SL ±$X" segment form (#115,
+# 19 Dec 2026) — without this the OPEN line for #115 wins and the dashboard
+# shows a phantom open position after the close.
+_close_all += [int(m.group(1)) for m in re.finditer(r'#(\d+)\s+(?:SIDE|BEAR|BULL)\s+\w+\s+(?:LONG|SHORT)\s+CLOSED\s+(?:TP|SL)\s+[+-]\$[\d.]+', text)]
 # Posisi open = trade OPEN bernomor tertinggi yang belum ada CLOSED bernomor >= itu.
 # JANGAN pakai re.search pertama: baris log forward-test menulis trade kronologis
 # #37..#45, jadi CLOSED pertama yang ketemu selalu #37 dan posisi tak pernah jadi FLAT.
