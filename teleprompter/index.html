@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0b0f">
+<link rel="manifest" href="manifest.json">
+<title>Teleprompter Teguh</title>
+<style>
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body { margin:0; font-family:system-ui,Roboto,Arial,sans-serif; background:#0b0b0f; color:#fff; }
+  #cam { position:fixed; inset:0; width:100%; height:100%; object-fit:cover; display:none; background:#000; }
+  #cam.mirror { transform:scaleX(-1); }
+  #shade { position:fixed; inset:0; display:none; pointer-events:none;
+    background:linear-gradient(rgba(0,0,0,.62), rgba(0,0,0,0) 48%); }
+  #stage { position:fixed; inset:0; overflow:hidden; display:none; }
+  #scroll { position:absolute; left:50%; top:0; width:min(78vw,560px); padding-top:7vh;
+    transform:translateX(-50%); will-change:transform; }
+  #text { font-size:34px; line-height:1.35; font-weight:650; text-align:center;
+    white-space:pre-wrap; text-shadow:0 2px 10px rgba(0,0,0,.95),0 0 2px #000; }
+  #panel { position:relative; z-index:5; max-width:640px; margin:0 auto; padding:18px 16px 40px; }
+  h1 { font-size:22px; margin:4px 0 6px; }
+  .hint { color:#c9c9d4; font-size:14px; line-height:1.5; }
+  textarea { width:100%; min-height:190px; border-radius:14px; border:1px solid #333344;
+    background:#15151f; color:#fff; padding:14px; font-size:17px; line-height:1.5; }
+  .row { display:flex; align-items:center; gap:12px; margin:14px 0; font-size:14px; }
+  .row label { width:118px; color:#c9c9d4; }
+  .row output { width:52px; text-align:right; }
+  input[type=range] { flex:1; accent-color:#ffd640; height:32px; }
+  button { border:0; border-radius:14px; padding:15px 16px; font-size:16px; font-weight:700; }
+  .primary { background:#ffd640; color:#111; width:100%; margin-top:8px; }
+  .secondary { background:#23232f; color:#fff; width:100%; margin-top:10px; }
+  #controls { position:fixed; z-index:6; left:0; right:0; bottom:0; display:none; gap:8px;
+    padding:12px 12px calc(12px + env(safe-area-inset-bottom));
+    background:linear-gradient(transparent, rgba(0,0,0,.78) 35%); }
+  #controls button { flex:1; background:rgba(35,35,47,.94); color:#fff; padding:13px 4px; font-size:14px; }
+  #recBtn { background:#c62828 !important; }
+  #recBtn.recording { background:#fff !important; color:#c62828 !important; }
+  #count { position:fixed; inset:0; z-index:9; display:none; align-items:center;
+    justify-content:center; font-size:110px; font-weight:800; text-shadow:0 4px 24px #000; pointer-events:none; }
+  #timer { position:fixed; z-index:7; top:calc(10px + env(safe-area-inset-top)); right:14px;
+    display:none; background:rgba(198,40,40,.92); padding:5px 12px; border-radius:999px;
+    font-weight:700; font-variant-numeric:tabular-nums; }
+  #status { min-height:20px; color:#ffd640; font-size:14px; margin-top:10px; line-height:1.45; }
+  #download { display:none; margin-top:12px; background:#2e7d32; color:#fff; text-decoration:none;
+    text-align:center; border-radius:14px; padding:15px 16px; font-weight:700; }
+</style>
+</head>
+<body>
+<video id="cam" autoplay playsinline muted></video>
+<div id="shade"></div>
+<div id="stage"><div id="scroll"><div id="text"></div></div></div>
+<div id="count"></div>
+<div id="timer">00:00</div>
+
+<main id="panel">
+  <h1>Teleprompter</h1>
+  <p class="hint">Tempel naskah di bawah. Teks tampil sempit di atas layar dekat kamera depan,
+  jadi mata tetap menghadap kamera. Teks tidak ikut terekam.</p>
+  <textarea id="script" placeholder="Tempel naskah di sini. Satu kalimat per baris biar enak dibaca."></textarea>
+  <div class="row"><label>Kecepatan</label><input id="speed" type="range" min="10" max="140" value="42"><output id="speedOut"></output></div>
+  <div class="row"><label>Ukuran font</label><input id="font" type="range" min="22" max="56" value="34"><output id="fontOut"></output></div>
+  <div class="row"><label>Lebar teks</label><input id="width" type="range" min="55" max="95" value="78"><output id="widthOut"></output></div>
+  <button class="primary" id="startCam">Mulai + kamera depan</button>
+  <button class="secondary" id="startText">Mulai teks saja (tanpa kamera)</button>
+  <div id="status"></div>
+  <a id="download" download="rekaman-teleprompter.mp4">Unduh hasil rekaman</a>
+  <p class="hint">Pasang jadi aplikasi: menu Chrome titik tiga, lalu "Tambahkan ke layar utama" / "Instal aplikasi".</p>
+</main>
+
+<div id="controls">
+  <button id="playBtn">Pause</button>
+  <button id="slowerBtn">Lambat</button>
+  <button id="fasterBtn">Cepat</button>
+  <button id="recBtn" style="display:none">Rekam</button>
+  <button id="exitBtn">Keluar</button>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+let playing=false, offset=0, lastTs=null, stream=null, recorder=null, chunks=[];
+let recStart=0, timerIv=null, wakeLock=null;
+
+try {
+  $('script').value = localStorage.getItem('tp-script') || '';
+  for (const id of ['speed','font','width']) {
+    const v = localStorage.getItem('tp-'+id); if (v) $(id).value = v;
+  }
+} catch(e) {}
+
+function sync() {
+  $('speedOut').textContent = $('speed').value;
+  $('fontOut').textContent = $('font').value;
+  $('widthOut').textContent = $('width').value + '%';
+  $('text').style.fontSize = $('font').value + 'px';
+  $('scroll').style.width = 'min(' + $('width').value + 'vw,560px)';
+  try {
+    localStorage.setItem('tp-script', $('script').value);
+    for (const id of ['speed','font','width']) localStorage.setItem('tp-'+id, $(id).value);
+  } catch(e) {}
+}
+for (const id of ['speed','font','width']) $(id).addEventListener('input', sync);
+$('script').addEventListener('input', sync);
+sync();
+
+function tick(ts) {
+  if (!playing) { lastTs = null; return; }
+  if (lastTs !== null) {
+    offset += Number($('speed').value) * (ts - lastTs) / 1000;
+    $('scroll').style.transform = 'translateX(-50%) translateY(' + (-offset) + 'px)';
+    if (offset > $('scroll').scrollHeight) pause();
+  }
+  lastTs = ts;
+  if (playing) requestAnimationFrame(tick);
+}
+function play() { playing = true; $('playBtn').textContent = 'Pause'; requestAnimationFrame(tick); }
+function pause() { playing = false; $('playBtn').textContent = 'Play'; }
+
+async function start(withCamera) {
+  const script = $('script').value.trim();
+  if (!script) { $('status').textContent = 'Naskahnya masih kosong. Tempel dulu teksnya.'; return; }
+  $('text').textContent = script;
+  offset = 0;
+  $('scroll').style.transform = 'translateX(-50%) translateY(0px)';
+
+  if (withCamera) {
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode:'user', width:{ideal:1080}, height:{ideal:1920}, frameRate:{ideal:30} },
+        audio: { echoCancellation:true, noiseSuppression:true }
+      });
+      $('cam').srcObject = stream;
+      $('cam').classList.add('mirror');   // preview saja yang mirror, rekaman tidak
+      $('cam').style.display = 'block';
+      $('shade').style.display = 'block';
+      $('recBtn').style.display = 'block';
+    } catch(e) {
+      $('status').textContent = 'Kamera tidak bisa menyala (' + e.name + '). Lanjut teks saja.';
+      withCamera = false;
+    }
+  }
+  $('panel').style.display = 'none';
+  $('stage').style.display = 'block';
+  $('controls').style.display = 'flex';
+  if (document.documentElement.requestFullscreen)
+    document.documentElement.requestFullscreen().catch(()=>{});
+  try { wakeLock = await navigator.wakeLock.request('screen'); } catch(e) {}
+
+  let n = 3;
+  const count = $('count');
+  count.style.display = 'flex'; count.textContent = n;
+  const iv = setInterval(() => {
+    n -= 1;
+    if (n <= 0) { clearInterval(iv); count.style.display = 'none'; play(); }
+    else count.textContent = n;
+  }, 800);
+}
+
+function exit() {
+  pause();
+  if (recorder && recorder.state !== 'inactive') recorder.stop();
+  if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+  if (wakeLock) { wakeLock.release().catch(()=>{}); wakeLock = null; }
+  $('cam').style.display = 'none';
+  $('shade').style.display = 'none';
+  $('stage').style.display = 'none';
+  $('controls').style.display = 'none';
+  $('timer').style.display = 'none';
+  $('panel').style.display = 'block';
+  if (document.fullscreenElement) document.exitFullscreen().catch(()=>{});
+}
+
+$('startCam').addEventListener('click', () => start(true));
+$('startText').addEventListener('click', () => start(false));
+$('playBtn').addEventListener('click', () => playing ? pause() : play());
+$('stage').addEventListener('click', () => playing ? pause() : play());
+$('exitBtn').addEventListener('click', exit);
+$('slowerBtn').addEventListener('click', () => { $('speed').value = Math.max(10, Number($('speed').value)-6); sync(); });
+$('fasterBtn').addEventListener('click', () => { $('speed').value = Math.min(140, Number($('speed').value)+6); sync(); });
+
+$('recBtn').addEventListener('click', () => {
+  if (!stream) return;
+  if (recorder && recorder.state === 'recording') { recorder.stop(); return; }
+  chunks = [];
+  const mime = ['video/mp4;codecs=avc1,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm']
+    .find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m));
+  recorder = new MediaRecorder(stream, Object.assign(
+    { videoBitsPerSecond: 12000000, audioBitsPerSecond: 192000 },
+    mime ? { mimeType: mime } : {}));
+  recorder.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+  recorder.onstop = () => {
+    clearInterval(timerIv);
+    $('timer').style.display = 'none';
+    $('recBtn').textContent = 'Rekam';
+    $('recBtn').classList.remove('recording');
+    const type = recorder.mimeType || 'video/webm';
+    const a = $('download');
+    a.href = URL.createObjectURL(new Blob(chunks, { type }));
+    a.download = 'rekaman-teleprompter.' + (type.includes('mp4') ? 'mp4' : 'webm');
+    a.style.display = 'block';
+    $('status').textContent = 'Rekaman selesai. Keluar, lalu tap tombol hijau buat unduh dan kirim ke aku.';
+  };
+  recorder.start(1000);
+  recStart = Date.now();
+  $('timer').style.display = 'block';
+  timerIv = setInterval(() => {
+    const s = Math.floor((Date.now()-recStart)/1000);
+    $('timer').textContent = String(Math.floor(s/60)).padStart(2,'0') + ':' + String(s%60).padStart(2,'0');
+  }, 250);
+  $('recBtn').textContent = 'Stop';
+  $('recBtn').classList.add('recording');
+  if (!playing) play();
+});
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
