@@ -5,6 +5,22 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Leaderboard Turnamen Picsart Creator — zupin.tech</title>
 <meta name="description" content="Leaderboard turnamen Picsart Creator: race menuju $1.000 pertama dan seterusnya.">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
+<script>
+// Bump PAGE_VERSION on every leaderboard page change so phones stuck on a
+// cached old page reload once into the fresh version.
+(function(){
+  var PAGE_VERSION="2026-12-20-edit-nama";
+  try{
+    if(localStorage.getItem("leaderboard-version")!==PAGE_VERSION){
+      localStorage.setItem("leaderboard-version",PAGE_VERSION);
+      if(!/[?&]v=/.test(location.search)){
+        location.replace(location.pathname+"?v="+PAGE_VERSION);
+      }
+    }
+  }catch(e){}
+})();
+</script>
 <style>
   :root{
     --bg:#262626; --panel:#1c1c1c; --panel2:#222; --line:#3a3a3a;
@@ -117,7 +133,7 @@
   .modal .cancel{background:transparent;border:1px solid var(--line);color:var(--muted);font-weight:700;border-radius:10px;padding:13px 18px;cursor:pointer}
   .name-row{display:flex;align-items:center;gap:8px}
   .name-row h2{flex:1;min-width:0;overflow-wrap:anywhere}
-  .pencil-btn{flex:none;width:38px;height:38px;border-radius:50%;border:1px solid var(--green-dim);background:rgba(166,227,77,.08);color:var(--green);cursor:pointer;display:flex;align-items:center;justify-content:center}
+  .pencil-btn{flex:none;height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--green-dim);background:rgba(166,227,77,.12);color:var(--green);cursor:pointer;display:flex;align-items:center;gap:7px;font-weight:800;font-size:13px;white-space:nowrap}
   .pencil-btn:hover{background:rgba(166,227,77,.18)}
   .pencil-btn svg{width:18px;height:18px}
   #nameEditWrap{display:none}
@@ -164,6 +180,7 @@
       <h2 id="modalTitle">Update pencapaian</h2>
       <button class="pencil-btn" id="editNameBtn" type="button" aria-label="Edit nama" title="Edit nama">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
+        <span>Edit nama</span>
       </button>
     </div>
     <p>Masukkan PIN kamu dan total pencapaian terbaru dalam dolar. Klik pensil untuk ganti nama, PIN tetap sama.</p>
