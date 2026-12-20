@@ -783,9 +783,7 @@ function drawCounter(n) {
   roundRectPath(g, 6, 6, 500, 156, 28); g.stroke();
   g.textAlign = 'center'; g.textBaseline = 'middle';
   g.fillStyle = '#ffffff'; g.font = '700 50px system-ui, sans-serif';
-  g.fillText(n + ' FOLLOWERS', 256, 62);
-  g.fillStyle = '#9aa5b3'; g.font = '500 38px system-ui, sans-serif';
-  g.fillText('= ' + Math.min(n, RUNNER_MAX) + ' PELARI', 256, 118);
+  g.fillText(n + ' FOLLOWERS', 256, 84);
   counterTex.needsUpdate = true;
 }
 function applyFollowerCount(n) {
