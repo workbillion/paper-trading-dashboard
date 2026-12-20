@@ -115,6 +115,14 @@
   .modal .actions{display:flex;gap:10px;margin-top:14px}
   .modal .save{flex:1;background:linear-gradient(92deg,#c9f27e,var(--green));border:none;color:#16210a;font-weight:800;font-size:16px;border-radius:10px;padding:13px;cursor:pointer}
   .modal .cancel{background:transparent;border:1px solid var(--line);color:var(--muted);font-weight:700;border-radius:10px;padding:13px 18px;cursor:pointer}
+  .name-row{display:flex;align-items:center;gap:8px}
+  .name-row h2{flex:1;min-width:0;overflow-wrap:anywhere}
+  .pencil-btn{flex:none;width:38px;height:38px;border-radius:50%;border:1px solid var(--green-dim);background:rgba(166,227,77,.08);color:var(--green);cursor:pointer;display:flex;align-items:center;justify-content:center}
+  .pencil-btn:hover{background:rgba(166,227,77,.18)}
+  .pencil-btn svg{width:18px;height:18px}
+  #nameEditWrap{display:none}
+  #nameEditWrap.open{display:block}
+  .modal .hint{color:#888;font-size:12px;margin-top:6px}
   footer{text-align:center;color:#777;font-size:12px;margin-top:26px}
   footer a{color:#999}
   .race{background:linear-gradient(180deg,#212121,var(--panel));border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 44px rgba(0,0,0,.45);margin-top:18px;padding:20px 18px 12px}
@@ -152,8 +160,18 @@
 <canvas id="fireworks"></canvas>
 <div class="modal-bg" id="modalBg">
   <div class="modal">
-    <h2 id="modalTitle">Update pencapaian</h2>
-    <p>Masukkan PIN kamu dan total pencapaian terbaru dalam dolar.</p>
+    <div class="name-row">
+      <h2 id="modalTitle">Update pencapaian</h2>
+      <button class="pencil-btn" id="editNameBtn" type="button" aria-label="Edit nama" title="Edit nama">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
+      </button>
+    </div>
+    <p>Masukkan PIN kamu dan total pencapaian terbaru dalam dolar. Klik pensil untuk ganti nama, PIN tetap sama.</p>
+    <div id="nameEditWrap">
+      <label for="nameInput">Nama baru</label>
+      <input id="nameInput" type="text" autocomplete="off" maxlength="24" placeholder="Nama baru">
+      <div class="hint">1-24 karakter. Nama tidak boleh sama dengan peserta lain.</div>
+    </div>
     <label for="pinInput">PIN</label>
     <input id="pinInput" type="password" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="••••••">
     <label for="amountInput">Pencapaian ($)</label>
@@ -286,12 +304,18 @@ function startFireworks(){
 }
 
 const API="https://zupin-leaderboard-api.zupin.workers.dev";
-let updateName="";
-function openUpdate(name,amount){
-  updateName=name;
-  document.getElementById("modalTitle").textContent="Update pencapaian "+name;
+let currentList=[];
+let updateId="", updateName="";
+function openUpdate(idx){
+  const p=currentList[idx];
+  if(!p)return;
+  updateId=p.id||p.name;
+  updateName=p.name;
+  document.getElementById("modalTitle").textContent="Update pencapaian "+p.name;
+  document.getElementById("nameInput").value=p.name;
+  document.getElementById("nameEditWrap").classList.remove("open");
   document.getElementById("pinInput").value="";
-  document.getElementById("amountInput").value=amount;
+  document.getElementById("amountInput").value=Number(p.amount)||0;
   document.getElementById("modalErr").textContent="";
   document.getElementById("modalBg").classList.add("open");
   setTimeout(function(){document.getElementById("pinInput").focus()},60);
@@ -299,17 +323,42 @@ function openUpdate(name,amount){
 function closeUpdate(){document.getElementById("modalBg").classList.remove("open")}
 document.getElementById("modalCancel").addEventListener("click",closeUpdate);
 document.getElementById("modalBg").addEventListener("click",function(e){if(e.target===this)closeUpdate()});
+document.getElementById("editNameBtn").addEventListener("click",function(){
+  const wrap=document.getElementById("nameEditWrap");
+  wrap.classList.toggle("open");
+  if(wrap.classList.contains("open")){
+    const input=document.getElementById("nameInput");
+    input.focus();input.select();
+  }
+});
+function postJson(path,payload){
+  return fetch(API+path,{method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify(payload)})
+    .then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j}})});
+}
 document.getElementById("modalSave").addEventListener("click",function(){
   const pin=document.getElementById("pinInput").value.trim();
   const amount=Number(document.getElementById("amountInput").value);
   const err=document.getElementById("modalErr");
+  const nameWrap=document.getElementById("nameEditWrap");
+  const newName=nameWrap.classList.contains("open")
+    ? document.getElementById("nameInput").value.trim().replace(/\s+/g," ")
+    : updateName;
   if(!pin){err.textContent="PIN belum diisi.";return}
   if(!isFinite(amount)||amount<0){err.textContent="Angka pencapaian tidak valid.";return}
+  if(newName!==updateName && (newName.length<1||newName.length>24||!/^[\p{L}\p{N}][\p{L}\p{N} ._-]*$/u.test(newName))){
+    err.textContent="Nama 1-24 karakter, huruf/angka/spasi/titik/strip saja.";return;
+  }
   err.textContent="Menyimpan...";
-  fetch(API+"/update",{method:"POST",headers:{"Content-Type":"application/json"},
-    body:JSON.stringify({name:updateName,pin:pin,amount:amount})})
-    .then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j}})})
+  const renameStep=(newName!==updateName)
+    ? postJson("/rename",{id:updateId,pin:pin,new_name:newName})
+    : Promise.resolve({ok:true,j:{}});
+  renameStep.then(function(res){
+      if(!res.ok){err.textContent=res.j.error||"Gagal ganti nama.";return null}
+      return postJson("/update",{id:updateId,pin:pin,amount:amount});
+    })
     .then(function(res){
+      if(!res)return;
       if(!res.ok){err.textContent=res.j.error||"Gagal menyimpan.";return}
       closeUpdate();render(res.j.data);
       if(window.__celebrate)window.__celebrate(true);
@@ -322,14 +371,14 @@ function racePos(amount){
   return Math.min(1,Math.log10(within+1)/Math.log10(1001));
 }
 function carSvg(p,idx){
-  let h=0;const str=String(p.name||"?");for(let i=0;i<str.length;i++)h=(h*31+str.charCodeAt(i))>>>0;
+  let h=0;const str=String(p.id||p.name||"?");for(let i=0;i<str.length;i++)h=(h*31+str.charCodeAt(i))>>>0;
   const pal=PALETTES[h%PALETTES.length];
-  return '<g class="racer" onclick="openUpdate(\''+esc(p.name)+'\','+(Number(p.amount)||0)+')" data-pos="'+racePos(p.amount).toFixed(4)+'" data-amount="'+(Number(p.amount)||0)+'" data-lane="'+(idx%3)+'">'
+  return '<g class="racer" onclick="openUpdate('+idx+')" data-pos="'+racePos(p.amount).toFixed(4)+'" data-amount="'+(Number(p.amount)||0)+'" data-lane="'+(idx%3)+'">'
     +'<g class="drive" style="animation-delay:'+(idx*0.23)+'s">'
     +'<text class="racer-name" x="0" y="-52" text-anchor="middle">'+esc(p.name)+'</text>'
     +'<text class="racer-amt" x="0" y="-36" text-anchor="middle">'+fmt(p.amount)+'</text>'
     +'<circle cx="0" cy="-14" r="17" fill="#111" stroke="'+pal[0]+'" stroke-width="2.5"/>'
-    +'<g transform="translate(-15,-29) scale(0.3)">'+avatarSvg(p.name).replace('<svg class="avatar-svg" viewBox="0 0 100 100" role="img" aria-label="Avatar '+esc(str)+'">','').replace(/<\/svg>$/,'')+'</g>'
+    +'<g transform="translate(-15,-29) scale(0.3)">'+avatarSvg(p.id||p.name).replace('<svg class="avatar-svg" viewBox="0 0 100 100" role="img" aria-label="Avatar '+esc(str)+'">','').replace(/<\/svg>$/,'')+'</g>'
     +'<path d="M-30 14 Q-32 2 -18 0 L-10 -8 Q0 -13 12 -8 L20 0 Q32 2 30 14 L26 16 L-26 16 Z" fill="'+pal[0]+'" stroke="'+pal[1]+'" stroke-width="2"/>'
     +'<circle cx="-17" cy="17" r="7" fill="#141414" stroke="#555" stroke-width="2"/><circle cx="17" cy="17" r="7" fill="#141414" stroke="#555" stroke-width="2"/>'
     +'<circle cx="-17" cy="17" r="2.6" fill="#cfd6dd"/><circle cx="17" cy="17" r="2.6" fill="#cfd6dd"/>'
@@ -353,7 +402,7 @@ function raceHtml(list){
     +'<path d="M60 300 C220 300 240 190 400 190 C560 190 580 300 720 285 C830 273 820 110 940 95" fill="none" stroke="#f2f2f2" stroke-width="3" stroke-dasharray="16 14" opacity="0.75"/>'
     +'<g id="miles">'+mileSvg+'</g><g id="racers">'+racers+'</g><g id="raceLabels"></g>'
     +'</svg>'
-    +'<p style="text-align:right">Klik mobilmu untuk update earning. Skala dipadatkan supaya posisi awal tetap kelihatan.</p>';
+    +'<p style="text-align:right">Klik mobilmu untuk update earning atau ganti nama lewat ikon pensil. Skala dipadatkan supaya posisi awal tetap kelihatan.</p>';
 }
 function placeRacers(){
   const track=document.getElementById("track");
@@ -396,6 +445,7 @@ function render(data){
     document.getElementById("updated").textContent="Terakhir diperbarui "+d.toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"});
   }
   const list=(data.participants||[]).slice().sort((a,b)=>(Number(b.amount)||0)-(Number(a.amount)||0));
+  currentList=list;
   const totalAll=list.reduce((t,p)=>t+(Number(p.amount)||0),0);
   document.getElementById("stats").innerHTML=
     '<div class="stat"><b>'+fmt(totalAll)+'</b><span>Total grup</span></div>'
@@ -417,7 +467,7 @@ function render(data){
     return '<section class="champion '+medals[i]+'">'
     +'<div class="rank-badge">'+(i+1)+'</div>'
     +'<svg class="crown" viewBox="0 0 100 56" aria-hidden="true"><path d="M6 48 L14 14 L34 34 L50 8 L66 34 L86 14 L94 48 Z" fill="'+cc+'"/><circle cx="14" cy="10" r="5" fill="'+cc+'"/><circle cx="50" cy="5" r="5" fill="'+cc+'"/><circle cx="86" cy="10" r="5" fill="'+cc+'"/><rect x="6" y="48" width="88" height="6" rx="3" fill="'+cc+'"/></svg>'
-    +'<div class="avatar">'+avatarSvg(p.name,true)+'</div>'
+    +'<div class="avatar">'+avatarSvg(p.id||p.name,true)+'</div>'
     +'<div class="name">'+esc(p.name)+'<span class="level">Level '+mm.level+'</span></div>'
     +igHtml(p)
     +'<div class="rows">'
