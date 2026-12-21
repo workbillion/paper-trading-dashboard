@@ -1,6 +1,6 @@
 {
- "updatedAt": "2026-12-21T08:56:29+07:00",
- "updatedLabel": "21 Dec 2026, 08:56 WIB",
+ "updatedAt": "2026-12-21T13:56:27+07:00",
+ "updatedLabel": "21 Dec 2026, 13:56 WIB",
  "equity": 134.5,
  "peak": 155.5,
  "target": 500,
@@ -1251,7 +1251,7 @@
   "l": 42,
   "ev": 0.0
  },
- "status": "FLAT",
+ "status": "OPEN #124 LINK SHORT",
  "openPosition": null,
  "cooldownUntil": "",
  "deadline": "30 Des 2026 08:26 WIB",
