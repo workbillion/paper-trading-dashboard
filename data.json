@@ -1,7 +1,7 @@
 {
- "updatedAt": "2026-12-22T09:56:26+07:00",
- "updatedLabel": "22 Dec 2026, 09:56 WIB",
- "equity": 143.5,
+ "updatedAt": "2026-12-22T12:41:26+07:00",
+ "updatedLabel": "22 Dec 2026, 12:41 WIB",
+ "equity": 149.5,
  "peak": 155.5,
  "target": 500,
  "start": 100.0,
@@ -1265,9 +1265,19 @@
    "pnl": 6.0,
    "eq": 143.5,
    "date": "2026-12-22"
+  },
+  {
+   "n": 127,
+   "v": "Hybrid-3R",
+   "coin": "LINK",
+   "dir": "SHORT",
+   "result": "TP",
+   "pnl": 6.0,
+   "eq": 149.5,
+   "date": "2026-12-22"
   }
  ],
- "wins": 47,
+ "wins": 48,
  "losses": 79,
  "avgWin": 5.97,
  "avgLoss": -3.0,
