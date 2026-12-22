@@ -1,8 +1,8 @@
 {
- "updatedAt": "2026-12-22T21:56:29+07:00",
- "updatedLabel": "22 Dec 2026, 21:56 WIB",
- "equity": 158.5,
- "peak": 158.5,
+ "updatedAt": "2026-12-23T03:11:25+07:00",
+ "updatedLabel": "23 Dec 2026, 03:11 WIB",
+ "equity": 164.5,
+ "peak": 164.5,
  "target": 500,
  "start": 100.0,
  "trades": [
@@ -1305,9 +1305,19 @@
    "pnl": 6.0,
    "eq": 158.5,
    "date": "2026-12-22"
+  },
+  {
+   "n": 131,
+   "v": "Hybrid-3R",
+   "coin": "SUI",
+   "dir": "LONG",
+   "result": "TP",
+   "pnl": 6.0,
+   "eq": 164.5,
+   "date": "2026-12-23"
   }
  ],
- "wins": 50,
+ "wins": 51,
  "losses": 80,
  "avgWin": 5.97,
  "avgLoss": -3.0,
