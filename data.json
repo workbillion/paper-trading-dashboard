@@ -1,8 +1,8 @@
 {
- "updatedAt": "2026-12-22T19:41:28+07:00",
- "updatedLabel": "22 Dec 2026, 19:41 WIB",
- "equity": 152.5,
- "peak": 155.5,
+ "updatedAt": "2026-12-22T21:56:29+07:00",
+ "updatedLabel": "22 Dec 2026, 21:56 WIB",
+ "equity": 158.5,
+ "peak": 158.5,
  "target": 500,
  "start": 100.0,
  "trades": [
@@ -1295,9 +1295,19 @@
    "pnl": 6.0,
    "eq": 152.5,
    "date": "2026-12-22"
+  },
+  {
+   "n": 130,
+   "v": "Hybrid-3R",
+   "coin": "ENA",
+   "dir": "LONG",
+   "result": "TP",
+   "pnl": 6.0,
+   "eq": 158.5,
+   "date": "2026-12-22"
   }
  ],
- "wins": 49,
+ "wins": 50,
  "losses": 80,
  "avgWin": 5.97,
  "avgLoss": -3.0,
