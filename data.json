@@ -1,6 +1,6 @@
 {
- "updatedAt": "2026-12-21T20:41:29+07:00",
- "updatedLabel": "21 Dec 2026, 20:41 WIB",
+ "updatedAt": "2026-12-22T08:26:25+07:00",
+ "updatedLabel": "22 Dec 2026, 08:26 WIB",
  "equity": 137.5,
  "peak": 155.5,
  "target": 500,
@@ -1271,7 +1271,7 @@
   "l": 42,
   "ev": 0.0
  },
- "status": "FLAT",
+ "status": "OPEN #126 SUI LONG",
  "openPosition": null,
  "cooldownUntil": "",
  "deadline": "30 Des 2026 08:26 WIB",
