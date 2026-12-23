@@ -1,7 +1,7 @@
 {
- "updatedAt": "2026-12-23T06:56:27+07:00",
- "updatedLabel": "23 Dec 2026, 06:56 WIB",
- "equity": 161.5,
+ "updatedAt": "2026-12-23T21:56:28+07:00",
+ "updatedLabel": "23 Dec 2026, 21:56 WIB",
+ "equity": 158.5,
  "peak": 164.5,
  "target": 500,
  "start": 100.0,
@@ -1325,10 +1325,20 @@
    "pnl": -3.0,
    "eq": 161.5,
    "date": "2026-12-23"
+  },
+  {
+   "n": 133,
+   "v": "Hybrid-3R",
+   "coin": "SUI",
+   "dir": "LONG",
+   "result": "SL",
+   "pnl": -3.0,
+   "eq": 158.5,
+   "date": "2026-12-23"
   }
  ],
  "wins": 51,
- "losses": 81,
+ "losses": 82,
  "avgWin": 5.97,
  "avgLoss": -3.0,
  "v6": {
@@ -1343,7 +1353,7 @@
  },
  "status": "FLAT",
  "openPosition": null,
- "cooldownUntil": "",
+ "cooldownUntil": "00:40 WIB",
  "deadline": "30 Des 2026 08:26 WIB",
  "marketSnapshot": {
   "BTC": {
