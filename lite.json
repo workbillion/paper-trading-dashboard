@@ -6,7 +6,7 @@
   "participants": 31,
   "top1_points": 200000,
   "gap_to_top1": 200000,
-  "balance_zkltc": 0.029708835105191483,
+  "balance_zkltc": 0.023876122478122753,
   "coin": {
     "name": "Zupin",
     "symbol": "ZUPIN",
@@ -14,5 +14,5 @@
     "url": "https://www.lite.family/token/0xDb18952C0679819362346692DEeCd00Ffc17742e"
   },
   "status": "grind harian: klaim faucet + volume trading, target top 1 sampai mainnet",
-  "updated_wib": "24 Dec 2026 20:07 WIB"
+  "updated_wib": "24 Dec 2026 20:12 WIB"
 }
