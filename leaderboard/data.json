@@ -1,1 +1,61 @@
-{"participants":[{"amount":329,"instagram":"","name":"Zupin","id":"Zupin"},{"amount":10,"instagram":"","name":"Jiyu","id":"Jiyu"},{"amount":178,"instagram":"","name":"Jeje","id":"Jeje"},{"amount":27,"instagram":"","name":"Uyy","id":"Uyy"},{"amount":71,"instagram":"","name":"Owi","id":"Owi"},{"amount":204,"instagram":"","name":"Ponyo","id":"Ponyo"},{"amount":20,"instagram":"","name":"Chaaaa","id":"Kajol"},{"amount":10,"instagram":"","name":"Muse","id":"Muse"},{"amount":0,"instagram":"","name":"Angel","id":"Angel"}],"subtitle":"Race menuju $1.000 pertama, lalu $1.000 berikutnya. Siapa paling cepat?","title":"Turnamen Picsart Creator","updated_at":"2026-12-22"}
+{
+    "participants": [
+        {
+            "amount": 335,
+            "instagram": "",
+            "name": "Zupin",
+            "id": "Zupin"
+        },
+        {
+            "amount": 24,
+            "instagram": "",
+            "name": "Jiyu",
+            "id": "Jiyu"
+        },
+        {
+            "amount": 274,
+            "instagram": "",
+            "name": "Jeje",
+            "id": "Jeje"
+        },
+        {
+            "amount": 27,
+            "instagram": "",
+            "name": "Uyy",
+            "id": "Uyy"
+        },
+        {
+            "amount": 71,
+            "instagram": "",
+            "name": "Owi",
+            "id": "Owi"
+        },
+        {
+            "amount": 204,
+            "instagram": "",
+            "name": "Ponyo",
+            "id": "Ponyo"
+        },
+        {
+            "amount": 20,
+            "instagram": "",
+            "name": "Chaaaa",
+            "id": "Kajol"
+        },
+        {
+            "amount": 10,
+            "instagram": "",
+            "name": "Muse",
+            "id": "Muse"
+        },
+        {
+            "amount": 0,
+            "instagram": "",
+            "name": "Angel",
+            "id": "Angel"
+        }
+    ],
+    "subtitle": "Race menuju $1.000 pertama, lalu $1.000 berikutnya. Siapa paling cepat?",
+    "title": "Turnamen Picsart Creator",
+    "updated_at": "2026-12-24"
+}
