@@ -26,6 +26,9 @@ padding:8px 12px;border-radius:999px;border:1px solid #2a3340}
 #fundChip{font-size:12.5px;color:#8a94a3;background:rgba(18,22,28,.88);
 padding:8px 12px;border-radius:999px;border:1px solid #2a3340}
 #fundChip b{color:#0ecb81;font-family:ui-monospace,Menlo,Consolas,monospace}
+#liteChip{font-size:12.5px;color:#8a94a3;background:rgba(18,22,28,.88);padding:8px 12px;border-radius:999px;border:1px solid #2a3340;flex:0 0 auto}
+#liteChip b{color:#f0b90b;font-family:ui-monospace,Menlo,Consolas,monospace}
+
 .live-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#0ecb81;margin-right:6px;animation:pl 1.6s infinite}
 @keyframes pl{0%,100%{opacity:1}50%{opacity:.25}}
 #hint{position:fixed;left:16px;bottom:14px;font-size:12px;color:#8a94a3;z-index:5;
@@ -61,6 +64,7 @@ background:#0b0e11;text-align:center;padding:20px}
   <button class="btn vid" data-room="video">3 · Zupin Media Monetisasi</button>
   <button class="btn" id="btn2d">2D Trade ↗</button>
   <button class="btn" id="btnMeme">Journal LP ↗</button>
+  <div id="liteChip">LITE S1 · <b id="liteRank">…</b><span id="litePts"></span></div>
   <div id="fundChip">FUNDRAISING · <b id="fundTotal">Rp 0</b><span id="fundTarget"></span></div>
   <div id="clock"><span class="live-dot"></span>WIB <b id="clockTime">--:--:--</b></div>
 </div>
@@ -2445,5 +2449,14 @@ setInterval(fetchLive, 30000);
 tickClock(); setInterval(tickClock, 1000);
 fitCamera(); flyTo('overview');
 animate();
+</script>
+<script>
+fetch('lite.json?t='+Date.now()).then(r=>r.json()).then(d=>{
+  const rank=document.getElementById('liteRank'), pts=document.getElementById('litePts');
+  if(!rank) return;
+  rank.textContent = d.rank ? ('#'+d.rank+' dari '+d.participants) : 'belum masuk board';
+  pts.textContent = ' · '+Number(d.points||0).toLocaleString('id-ID')+' poin · top1 '+Number(d.top1_points||0).toLocaleString('id-ID')+' · '+d.updated_wib;
+  document.getElementById('liteChip').title = d.status+' | wallet '+d.wallet+' | saldo '+(d.balance_zkltc!=null?Number(d.balance_zkltc).toFixed(4)+' zkLTC':'-');
+}).catch(()=>{const e=document.getElementById('liteRank'); if(e) e.textContent='-';});
 </script>
 </body></html>
