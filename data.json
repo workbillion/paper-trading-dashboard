@@ -1,7 +1,7 @@
 {
- "updatedAt": "2026-12-26T20:41:26+07:00",
- "updatedLabel": "26 Dec 2026, 20:41 WIB",
- "equity": 146.5,
+ "updatedAt": "2026-12-27T04:56:28+07:00",
+ "updatedLabel": "27 Dec 2026, 04:56 WIB",
+ "equity": 143.5,
  "peak": 164.5,
  "target": 500,
  "start": 100.0,
@@ -1405,10 +1405,20 @@
    "pnl": -3.0,
    "eq": 146.5,
    "date": "2026-12-26"
+  },
+  {
+   "n": 141,
+   "v": "Hybrid-3R",
+   "coin": "DOGE",
+   "dir": "LONG",
+   "result": "SL",
+   "pnl": -3.0,
+   "eq": 143.5,
+   "date": "2026-12-27"
   }
  ],
  "wins": 52,
- "losses": 88,
+ "losses": 89,
  "avgWin": 5.97,
  "avgLoss": -3.0,
  "v6": {
@@ -1421,7 +1431,7 @@
   "l": 42,
   "ev": 0.0
  },
- "status": "OPEN #141 DOGE LONG",
+ "status": "FLAT",
  "openPosition": null,
  "cooldownUntil": "15:35 WIB",
  "deadline": "30 Des 2026 08:26 WIB",
