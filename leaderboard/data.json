@@ -1,7 +1,7 @@
 {
     "participants": [
         {
-            "amount": 335,
+            "amount": 358,
             "instagram": "",
             "name": "Zupin",
             "id": "Zupin"
@@ -19,7 +19,7 @@
             "id": "Jeje"
         },
         {
-            "amount": 27,
+            "amount": 54,
             "instagram": "",
             "name": "Uyy",
             "id": "Uyy"
@@ -57,5 +57,5 @@
     ],
     "subtitle": "Race menuju $1.000 pertama, lalu $1.000 berikutnya. Siapa paling cepat?",
     "title": "Turnamen Picsart Creator",
-    "updated_at": "2026-12-24"
+    "updated_at": "2026-12-27"
 }
