@@ -1,6 +1,7 @@
 {
- "updatedAt": "2026-12-30T01:41:28+07:00",
- "updatedLabel": "30 Dec 2026, 01:41 WIB",
- "status": "OPEN #147 ENA LONG",
- "openPosition": null
+ "updatedAt": "2026-12-30T02:41:27+07:00",
+ "updatedLabel": "30 Dec 2026, 02:41 WIB",
+ "status": "FLAT",
+ "openPosition": null,
+ "cooldownUntil": "05:25 WIB"
 }
