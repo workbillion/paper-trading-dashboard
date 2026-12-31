@@ -1,7 +1,7 @@
 {
- "updatedAt": "2026-12-30T05:41:27+07:00",
- "updatedLabel": "30 Dec 2026, 05:41 WIB",
- "equity": 134.5,
+ "updatedAt": "2027-01-01T06:54:00+07:00",
+ "updatedLabel": "1 Jan 2027, 06:54 WIB",
+ "equity": 146.99,
  "peak": 164.5,
  "target": 500,
  "start": 100.0,
@@ -1475,50 +1475,42 @@
    "pnl": -3.0,
    "eq": 134.5,
    "date": "2026-12-30"
+  },
+  {
+   "n": 148,
+   "v": "Hybrid-3R Jan",
+   "coin": "ENA",
+   "dir": "LONG",
+   "result": "TP",
+   "pnl": 4.0,
+   "eq": 138.5,
+   "date": "2027-01-01"
+  },
+  {
+   "n": 149,
+   "v": "Hybrid-3R Jan",
+   "coin": "ENA",
+   "dir": "LONG",
+   "result": "TP",
+   "pnl": 4.16,
+   "eq": 142.66,
+   "date": "2027-01-01"
+  },
+  {
+   "n": 150,
+   "v": "Hybrid-3R Jan",
+   "coin": "LINK",
+   "dir": "LONG",
+   "result": "TP",
+   "pnl": 4.33,
+   "eq": 146.99,
+   "date": "2027-01-01"
   }
  ],
- "wins": 53,
+ "wins": 56,
  "losses": 94,
- "avgWin": 5.97,
- "avgLoss": -3.0,
- "v6": {
-  "w": 6,
-  "l": 9,
-  "ev": 0.6
- },
- "v5": {
-  "w": 21,
-  "l": 42,
-  "ev": 0.0
- },
  "status": "FLAT",
  "openPosition": null,
- "cooldownUntil": "",
- "deadline": "30 Des 2026 08:26 WIB",
- "marketSnapshot": {
-  "BTC": {
-   "price": 59678.29,
-   "rsi": 44.3
-  },
-  "ENA": {
-   "price": 0.1024,
-   "rsi": 50.4
-  },
-  "DOGE": {
-   "price": 0.05682,
-   "rsi": 42.3
-  },
-  "SUI": {
-   "price": 0.6689,
-   "rsi": 50.9
-  },
-  "SOL": {
-   "price": 56.12,
-   "rsi": 33.6
-  },
-  "LINK": {
-   "price": 9.175,
-   "rsi": 52.4
-  }
- }
+ "deadline": "31 Jan 2027",
+ "marketSnapshot": {}
 }
