@@ -1,7 +1,7 @@
 {
- "updatedAt": "2027-01-01T22:05:00+07:00",
- "updatedLabel": "1 Jan 2027, 22:05 WIB",
- "equity": 147.52,
+ "updatedAt": "2027-01-01T23:05:00+07:00",
+ "updatedLabel": "1 Jan 2027, 23:05 WIB",
+ "equity": 153.42,
  "peak": 164.5,
  "target": 500,
  "start": 100.0,
@@ -1525,25 +1525,22 @@
    "pnl": -5.35,
    "eq": 147.52,
    "date": "2027-01-01"
+  },
+  {
+   "n": 153,
+   "v": "Hybrid-3R Jan",
+   "coin": "DOGE",
+   "dir": "LONG",
+   "result": "TP",
+   "pnl": 5.9,
+   "eq": 153.42,
+   "date": "2027-01-01"
   }
  ],
- "wins": 57,
+ "wins": 58,
  "losses": 95,
- "status": "OPEN",
- "openPosition": {
-  "n": 153,
-  "coin": "DOGE",
-  "dir": "LONG",
-  "leg": "SIDE",
-  "entry": 0.04606,
-  "sl": 0.04578364,
-  "tp": 0.04647454,
-  "openedAt": "1 Jan 2027 21:35 WIB",
-  "risk": 4.43,
-  "target": 6.64,
-  "fee": 0.74,
-  "notional": 737.58
- },
+ "status": "FLAT",
+ "openPosition": null,
  "deadline": "31 Jan 2027",
  "marketSnapshot": {}
 }
