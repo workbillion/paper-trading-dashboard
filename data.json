@@ -1,7 +1,7 @@
 {
- "updatedAt": "2027-01-01T23:05:00+07:00",
- "updatedLabel": "1 Jan 2027, 23:05 WIB",
- "equity": 153.42,
+ "updatedAt": "2027-01-02T00:05:00+07:00",
+ "updatedLabel": "2 Jan 2027, 00:05 WIB",
+ "equity": 159.55,
  "peak": 164.5,
  "target": 500,
  "start": 100.0,
@@ -1535,9 +1535,19 @@
    "pnl": 5.9,
    "eq": 153.42,
    "date": "2027-01-01"
+  },
+  {
+   "n": 154,
+   "v": "Hybrid-3R Jan",
+   "coin": "ENA",
+   "dir": "SHORT",
+   "result": "TP",
+   "pnl": 6.14,
+   "eq": 159.55,
+   "date": "2027-01-01"
   }
  ],
- "wins": 58,
+ "wins": 59,
  "losses": 95,
  "status": "FLAT",
  "openPosition": null,
