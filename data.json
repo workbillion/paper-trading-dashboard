@@ -1,6 +1,6 @@
 {
- "updatedAt": "2027-01-02T02:05:00+07:00",
- "updatedLabel": "2 Jan 2027, 02:05 WIB",
+ "updatedAt": "2027-01-02T04:05:00+07:00",
+ "updatedLabel": "2 Jan 2027, 04:05 WIB",
  "equity": 165.94,
  "peak": 165.94,
  "target": 500,
@@ -1559,8 +1559,21 @@
  ],
  "wins": 60,
  "losses": 95,
- "status": "FLAT",
- "openPosition": null,
+ "status": "OPEN",
+ "openPosition": {
+  "n": 156,
+  "coin": "DOGE",
+  "dir": "LONG",
+  "leg": "SIDE",
+  "entry": 0.0457,
+  "sl": 0.0454258,
+  "tp": 0.0461113,
+  "openedAt": "2 Jan 2027 03:55 WIB",
+  "risk": 4.98,
+  "target": 7.47,
+  "fee": 0.83,
+  "notional": 829.68
+ },
  "deadline": "31 Jan 2027",
  "marketSnapshot": {}
 }
