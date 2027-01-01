@@ -1,8 +1,8 @@
 {
- "updatedAt": "2027-01-02T01:05:00+07:00",
- "updatedLabel": "2 Jan 2027, 01:05 WIB",
- "equity": 159.55,
- "peak": 164.5,
+ "updatedAt": "2027-01-02T02:05:00+07:00",
+ "updatedLabel": "2 Jan 2027, 02:05 WIB",
+ "equity": 165.94,
+ "peak": 165.94,
  "target": 500,
  "start": 100.0,
  "trades": [
@@ -1545,25 +1545,22 @@
    "pnl": 6.14,
    "eq": 159.55,
    "date": "2027-01-01"
+  },
+  {
+   "n": 155,
+   "v": "Hybrid-3R Jan",
+   "coin": "SOL",
+   "dir": "SHORT",
+   "result": "TP",
+   "pnl": 6.38,
+   "eq": 165.94,
+   "date": "2027-01-02"
   }
  ],
- "wins": 59,
+ "wins": 60,
  "losses": 95,
- "status": "OPEN",
- "openPosition": {
-  "n": 155,
-  "coin": "SOL",
-  "dir": "SHORT",
-  "leg": "SIDE",
-  "entry": 61.28,
-  "sl": 61.64768,
-  "tp": 60.72848,
-  "openedAt": "2 Jan 2027 00:15 WIB",
-  "risk": 4.79,
-  "target": 7.18,
-  "fee": 0.8,
-  "notional": 797.77
- },
+ "status": "FLAT",
+ "openPosition": null,
  "deadline": "31 Jan 2027",
  "marketSnapshot": {}
 }
