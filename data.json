@@ -1,7 +1,7 @@
 {
- "updatedAt": "2027-01-01T13:05:00+07:00",
- "updatedLabel": "1 Jan 2027, 13:05 WIB",
- "equity": 146.99,
+ "updatedAt": "2027-01-01T14:05:00+07:00",
+ "updatedLabel": "1 Jan 2027, 14:05 WIB",
+ "equity": 152.87,
  "peak": 164.5,
  "target": 500,
  "start": 100.0,
@@ -1505,24 +1505,34 @@
    "pnl": 4.33,
    "eq": 146.99,
    "date": "2027-01-01"
+  },
+  {
+   "n": 151,
+   "v": "Hybrid-3R Jan",
+   "coin": "ENA",
+   "dir": "LONG",
+   "result": "TP",
+   "pnl": 5.88,
+   "eq": 152.87,
+   "date": "2027-01-01"
   }
  ],
- "wins": 56,
+ "wins": 57,
  "losses": 94,
  "status": "OPEN",
  "openPosition": {
-  "n": 151,
-  "coin": "ENA",
-  "dir": "LONG",
+  "n": 152,
+  "coin": "DOGE",
+  "dir": "SHORT",
   "leg": "SIDE",
-  "entry": 0.1205,
-  "sl": 0.119777,
-  "tp": 0.1215845,
-  "openedAt": "1 Jan 2027 12:20 WIB",
-  "risk": 4.41,
-  "target": 6.61,
-  "fee": 0.73,
-  "notional": 734.93
+  "entry": 0.04648,
+  "sl": 0.04675888,
+  "tp": 0.04606168,
+  "openedAt": "1 Jan 2027 13:35 WIB",
+  "risk": 4.59,
+  "target": 6.88,
+  "fee": 0.76,
+  "notional": 764.33
  },
  "deadline": "31 Jan 2027",
  "marketSnapshot": {}
